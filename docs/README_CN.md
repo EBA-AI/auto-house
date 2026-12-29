@@ -161,4 +161,4 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
 
 ## 许可协议
 
-基于 **[MIT + No Capture License（ `MITNC-1.1` ）](../LICENSE)** 发布 — © 2026 EBA AI。
+基于 **[MIT + No Capture License（ MITNC-1.1 ）](../LICENSE)** 发布 — © 2026 EBA AI。

@@ -161,4 +161,4 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 
 ## License
 
-Released under the **[MIT + No Capture License ( `MITNC-1.1` )](./LICENSE)** — © 2026 EBA AI.
+Released under the **[MIT + No Capture License ( MITNC-1.1 )](./LICENSE)** — © 2026 EBA AI.

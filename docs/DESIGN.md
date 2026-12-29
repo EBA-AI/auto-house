@@ -31,7 +31,7 @@
    - Crimson ( `--oc-err` ): gate blocks, `!raises`, `↺` cycle markers, and Diff `-` deletions.
 5. **Pure-English Monospace Typography & Editorial Parenthesis Rule**:
    - All CLI diagnostics, MCP instructions, plugin lifecycle hooks, MCP App cards, and `<agent-embed>` round widgets use pure-English monospace typography so every glyph shares a uniform OpenType metric spine with zero cross-script baseline drift.
-   - Every half-width `( a )` and full-width `（ a ）` parenthesis in UI copy, `README.md`, `DESIGN.md`, and plugin manifests/prompts MUST carry one inner space on both sides ( code syntax, CSS/JS functions, and Markdown link targets excluded ).
+   - Every half-width `( a )` and full-width `（ a ）` parenthesis across UI copy, CLI `--help`, MCP schemas, `README.md`, `docs/*.md`, SVG previews, and plugin manifests/prompts MUST carry one inner space on both sides ( code syntax, CSS/JS functions, Markdown link targets, and legal `LICENSE` text excluded ).
 
 ---
 
