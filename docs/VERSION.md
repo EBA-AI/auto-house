@@ -1,6 +1,6 @@
 # Version History
 
-[← Back to README](./README.md) · [简体中文首页](./README_CN.md) · [CLI & MCP Reference](./docs/CLI_AND_MCP.md) · [Python `[py]` Guide](./docs/PYTHON_PACK.md)
+[← Back Home](../README.md)
 
 ---
 
@@ -21,3 +21,13 @@
 ## v0.1.0 – v0.4.0
 
 - **Core AST & Resident Cache Foundation**: Built the `tree-sitter-python` structural scanner ( `-e` ), global call-topology builder ( `-t` ), folded source inspector ( `-s` ), MRO-aware reference finder ( `-r` ), 8-character head/tail anchor editor ( `-c` ), `<= 60`-char `@ah("...")` runtime package, and SHA-256 resident memory cache daemon.
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| **[CLI & MCP Reference](./CLI_AND_MCP.md)** | 16-tool matrix, TUI card previews, anchor edits & release flow |
+| **[Python [py] Guide](./PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
+| **[UI Design Spec](./DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |

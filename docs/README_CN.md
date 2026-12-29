@@ -1,4 +1,4 @@
-![AUTO HOUSE ( ah )](./docs/assets/hero-banner.svg)
+![AUTO HOUSE ( ah )](./assets/hero-banner.svg)
 
 <!-- 绑定 GitHub 仓库 <owner>/auto-house 并发布首版 GitHub Release 与 PyPI 后，可将前三枚徽章直接换为原生动态端点：
 https://github.com/<owner>/auto-house/actions/workflows/release.yml/badge.svg
@@ -8,13 +8,13 @@ https://img.shields.io/pypi/v/auto-house
 
 <div align="center">
 
-[![Build](https://img.shields.io/badge/build-passing-2ea44f?logo=github)](./.github/workflows/release.yml)
+[![Build](https://img.shields.io/badge/build-passing-2ea44f?logo=github)](../.github/workflows/release.yml)
 [![Release](https://img.shields.io/badge/release-v0.7.1-0969da)](./VERSION.md)
-[![PyPI](https://img.shields.io/badge/pypi-v0.7.1-0969da)](./docs/PYTHON_PACK_CN.md)
-[![CLI & MCP](https://img.shields.io/badge/CLI_%26_MCP-16_tools_1%3A1-2ea44f)](./docs/CLI_AND_MCP_CN.md)
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+[![PyPI](https://img.shields.io/badge/pypi-v0.7.1-0969da)](./PYTHON_PACK_CN.md)
+[![CLI & MCP](https://img.shields.io/badge/CLI_%26_MCP-16_tools_1%3A1-2ea44f)](./CLI_AND_MCP_CN.md)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](../LICENSE)
 
-[English](./README.md) · **简体中文**
+[English](../README.md) · **简体中文**
 
 </div>
 
@@ -28,6 +28,7 @@ https://img.shields.io/pypi/v/auto-house
 - [产品架构](#产品架构)
 - [模块分工](#模块分工)
 - [快速上手](#快速上手)
+- [路线图](#路线图)
 - [文档导航](#文档导航)
 - [项目作者](#项目作者)
 - [许可协议](#许可协议)
@@ -42,7 +43,7 @@ https://img.shields.io/pypi/v/auto-house
 - **30 轮时光机自愈**：`ah -u <ID>` 一键回滚任意回合，自动修复共享盘 `.git` 锁异常。
 - **自成一派零残留**：不依赖系统语言环境；模块按需装配，`ah --purge` 一键干净自毁。
 
-![MON Console 与 MANAGE 二级管理界面](./docs/assets/ui-console-pair.svg)
+![MON Console 与 MANAGE 二级管理界面](./assets/ui-console-pair.svg)
 
 ---
 
@@ -129,14 +130,24 @@ ah -u                                        # 查看 30 轮记录（ `ah -u <ID
 ah --purge                                   # 支持 `ah --purge py|antigravity` 单卸或全量自毁
 ```
 
+> [!TIP]
+> **周额度余量利用**：当你的周额度即将重置且剩余较多时，不妨对项目运行一次 `-f` / `ah_final`，将即将清零的余量转化为全项目逐文件深度体检。
+
+---
+
+## 路线图
+
+- [ ] **适配 Codex**：支持 Codex 宿主插件挂载与回合生命周期门禁。
+- [ ] **新增 JS / TS 语言包**：支持 JavaScript / TypeScript 的 AST 全局视野、调用树与双锚点修改。
+
 ---
 
 ## 文档导航
 
 | 文档 | 内容说明 |
 | :--- | :--- |
-| **[CLI 与 MCP 指令手册](./docs/CLI_AND_MCP_CN.md)** | `16` 项指令对照、TUI 卡片预览、锚点修改与发版用法 |
-| **[Python `[py]` 规范指南](./docs/PYTHON_PACK_CN.md)** | `@ah` 注释包、PEP 与隔离检查器门禁、共享盘 `.git` 自愈 |
+| **[CLI 与 MCP 指令手册](./CLI_AND_MCP_CN.md)** | `16` 项指令对照、TUI 卡片预览、锚点修改与发版用法 |
+| **[Python [py] 规范指南](./PYTHON_PACK_CN.md)** | `@ah` 注释包、PEP 与隔离检查器门禁、共享盘 `.git` 自愈 |
 | **[UI 设计规范](./DESIGN.md)** | TUI 黑白荧光绿设计令牌与跨平台光学对齐算法 |
 | **[VERSION.md](./VERSION.md)** | 各版本核心架构演进与变更记录 |
 
@@ -144,10 +155,10 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
 
 ## 项目作者
 
-**`youba`** · **`Gemini Carbon`**
+[youba](mailto:youba@ebaai.win) & [Gemini Carbon](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/)
 
 ---
 
 ## 许可协议
 
-基于 **[MIT + No Capture License（ `MITNC-1.1` ）](./LICENSE)** 发布 — © 2026 EBA AI。
+基于 **[MIT + No Capture License（ `MITNC-1.1` ）](../LICENSE)** 发布 — © 2026 EBA AI。

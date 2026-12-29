@@ -9,12 +9,12 @@ https://img.shields.io/pypi/v/auto-house
 <div align="center">
 
 [![Build](https://img.shields.io/badge/build-passing-2ea44f?logo=github)](./.github/workflows/release.yml)
-[![Release](https://img.shields.io/badge/release-v0.7.1-0969da)](./VERSION.md)
+[![Release](https://img.shields.io/badge/release-v0.7.1-0969da)](./docs/VERSION.md)
 [![PyPI](https://img.shields.io/badge/pypi-v0.7.1-0969da)](./docs/PYTHON_PACK.md)
 [![CLI & MCP](https://img.shields.io/badge/CLI_%26_MCP-16_tools_1%3A1-2ea44f)](./docs/CLI_AND_MCP.md)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
 
-**English** · [简体中文](./README_CN.md)
+**English** · [简体中文](./docs/README_CN.md)
 
 </div>
 
@@ -28,6 +28,7 @@ https://img.shields.io/pypi/v/auto-house
 - [Architecture](#architecture)
 - [Modular Layers](#modular-layers)
 - [Quick Start](#quick-start)
+- [Roadmap](#roadmap)
 - [Documentation](#documentation)
 - [Authors](#authors)
 - [License](#license)
@@ -129,6 +130,16 @@ ah -u                                        # List 30 rounds ( roll back via `a
 ah --purge                                   # Granular `ah --purge py|antigravity` or full self-destruct
 ```
 
+> [!TIP]
+> **Expiring Weekly Quota?** When your Weekly Usage limit is about to reset with plenty of quota remaining, run `-f` / `ah_final` to turn unused tokens into a full-project File `1..N` deep audit.
+
+---
+
+## Roadmap
+
+- [ ] **Codex Host Support**: Host plugin integration & turn-gate hooks for Codex.
+- [ ] **JS / TS Language Pack**: AST structural vision, call-flow topology & anchor-locked edits for JavaScript / TypeScript.
+
 ---
 
 ## Documentation
@@ -136,15 +147,15 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 | Document | Contents |
 | :--- | :--- |
 | **[CLI & MCP Reference](./docs/CLI_AND_MCP.md)** | 16-tool matrix, TUI card previews, anchor edits & release flow |
-| **[Python `[py]` Guide](./docs/PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
-| **[UI Design Spec](./DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
-| **[VERSION.md](./VERSION.md)** | Release history and architectural milestones |
+| **[Python [py] Guide](./docs/PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
+| **[UI Design Spec](./docs/DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
+| **[VERSION.md](./docs/VERSION.md)** | Release history and architectural milestones |
 
 ---
 
 ## Authors
 
-**`youba`** · **`Gemini Carbon`**
+[youba](mailto:youba@ebaai.win) & [Gemini Carbon](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/)
 
 ---
 

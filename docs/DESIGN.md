@@ -1,5 +1,9 @@
 # AutoHouse ( `ah` ) UI Design Specification
 
+[← Back Home](../README.md)
+
+---
+
 `AutoHouse` adopts a **Brutalist TUI-Editorial** visual system engineered for high-density AI-autonomous IDE cards and persistent side-pane telemetry consoles.
 
 ---
@@ -76,3 +80,13 @@
 - **Full Element Outline Frame ( `ah_elements` / `-e` )**: Renders all scanned `[pkg]`, `[mod]`, imports, module variables, functions, classes, attributes, methods, `!raises`, and `<= 60`-char `@ah` summaries inside a `max-height: 320px` syntax-colored terminal frame.
 - **TUI Executing Block ( `ontoolinput` )**: Left `2px solid var(--oc-link)` terminal rail, `$ ah ...` prompt with a `7×13px` blinking solid block cursor ( `█` ), and an 8-cell fluorescent green pixel-wave indicator.
 - **Expanded `<agent-embed>` End-of-Turn Widget ( `-n End`, `@ah_round` + `PreToolUse` Overwrite + `Stop` Guard )**: At the end of a modification turn in Antigravity, the AI emits a 2-token `"@ah_round"` placeholder via `write_file`; AutoHouse's `PreToolUse` hook automatically seals the round and overwrites `Content` with a native `<agent-embed>` `-n End` HTML card ( expanded by default to display per-file Red/Green Unified Diffs inside a `max-height: 320px` scroll-bounded frame, matching `-e` / `-t` / `-c` ), guarded by the `Stop` hook so it is never forgotten.
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| **[CLI & MCP Reference](./CLI_AND_MCP.md)** | 16-tool matrix, TUI card previews, anchor edits & release flow |
+| **[Python [py] Guide](./PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
+| **[VERSION.md](./VERSION.md)** | Release history and architectural milestones |

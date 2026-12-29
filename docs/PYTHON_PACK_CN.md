@@ -1,6 +1,6 @@
 # Python `[py]` 语言支持包与运行时规范
 
-[← 返回首页 README](../README_CN.md) · [English](./PYTHON_PACK.md) · **简体中文** · [CLI 与 MCP 指令手册](./CLI_AND_MCP_CN.md) · [UI 设计规范](../DESIGN.md)
+[← 返回首页](./README_CN.md) · [English](./PYTHON_PACK.md) · **简体中文**
 
 ---
 
@@ -65,3 +65,13 @@ class SettlementConfig:
 ```
 
 在每次回合结束（ `-n` ）与构建发版（ `-b` / `-y` ）前，AutoHouse 会自动巡检并自愈 Linux / macOS / Windows 共享挂载目录（ SMB / NFS / WSL ）常见的 `.git/` 异常：清除 `.git/` 内残留的 `._*`、`.DS_Store`、`Thumbs.db`、`Desktop.ini` 与 `:Zone.Identifier` 幽灵文件，经文件年龄与稳定性探测后安全清理崩溃遗留的 `.git/**/*.lock` 锁文件，自动写入 `core.trustctime=false`，并在 `.git/index` 损坏时通过无损 `git reset --mixed HEAD` 重建索引（ 100% 保留工作区未提交修改 ）。
+
+---
+
+## 文档导航
+
+| 文档 | 内容说明 |
+| :--- | :--- |
+| **[CLI 与 MCP 指令手册](./CLI_AND_MCP_CN.md)** | `16` 项指令对照、TUI 卡片预览、锚点修改与发版用法 |
+| **[UI 设计规范](./DESIGN.md)** | TUI 黑白荧光绿设计令牌与跨平台光学对齐算法 |
+| **[VERSION.md](./VERSION.md)** | 各版本核心架构演进与变更记录 |

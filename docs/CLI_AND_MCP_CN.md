@@ -1,6 +1,6 @@
 # AutoHouse CLI 与 MCP 1:1 指令手册
 
-[← 返回首页 README](../README_CN.md) · [English](./CLI_AND_MCP.md) · **简体中文** · [Python `[py]` 规范指南](./PYTHON_PACK_CN.md) · [UI 设计规范](../DESIGN.md)
+[← 返回首页](./README_CN.md) · [English](./CLI_AND_MCP.md) · **简体中文**
 
 ---
 
@@ -95,6 +95,9 @@ ah -f ./any-project
 ah -f --final-reset ./any-project
 ```
 
+> [!TIP]
+> **周额度余量利用**：当你的周额度即将重置且剩余较多时，不妨对项目运行一次 `-f` / `ah_final`，将即将清零的余量转化为全项目逐文件深度体检。
+
 ### 两步式 GitHub 构建发版（ `-b` -> `-y` ）
 
 ```bash
@@ -113,3 +116,13 @@ ah --purge py            # 仅卸载 [py] 语言包、隔离检查器与已注�
 ah --purge antigravity   # 仅卸载 Antigravity 插件目录（ 保留语言包与 30 轮修改历史 ）
 ah --purge -y            # 全量自毁：停守护进程、卸语言包与插件、清 PATH 与 ~/.autohouse 并删除 ah 自身
 ```
+
+---
+
+## 文档导航
+
+| 文档 | 内容说明 |
+| :--- | :--- |
+| **[Python [py] 规范指南](./PYTHON_PACK_CN.md)** | `@ah` 注释包、PEP 与隔离检查器门禁、共享盘 `.git` 自愈 |
+| **[UI 设计规范](./DESIGN.md)** | TUI 黑白荧光绿设计令牌与跨平台光学对齐算法 |
+| **[VERSION.md](./VERSION.md)** | 各版本核心架构演进与变更记录 |

@@ -3262,9 +3262,9 @@ fn test_editorial_parenthesis_inner_spacing_contract() {
     // 2. Enforce across root and `docs/` Markdown specifications
     for doc_name in [
         "README.md",
-        "README_CN.md",
-        "VERSION.md",
-        "DESIGN.md",
+        "docs/README_CN.md",
+        "docs/VERSION.md",
+        "docs/DESIGN.md",
         "docs/CLI_AND_MCP.md",
         "docs/CLI_AND_MCP_CN.md",
         "docs/PYTHON_PACK.md",

@@ -1,6 +1,6 @@
 # AutoHouse CLI & MCP 1-to-1 Reference
 
-[← Back to README](../README.md) · **English** · [简体中文](./CLI_AND_MCP_CN.md) · [Python `[py]` Pack Guide](./PYTHON_PACK.md) · [UI Design Spec](../DESIGN.md)
+[← Back Home](../README.md) · **English** · [简体中文](./CLI_AND_MCP_CN.md)
 
 ---
 
@@ -95,6 +95,9 @@ ah -f ./any-project
 ah -f --final-reset ./any-project
 ```
 
+> [!TIP]
+> **Expiring Weekly Quota?** When your Weekly Usage limit is about to reset with plenty of quota remaining, run `-f` / `ah_final` to turn unused tokens into a full-project File `1..N` deep audit.
+
 ### Two-Step GitHub Build & Push ( `-b` -> `-y` )
 
 ```bash
@@ -113,3 +116,13 @@ ah --purge py            # Remove [py] pack, isolated checkers & injected wheel;
 ah --purge antigravity   # Remove Antigravity plugin bundle only ( keeps language packs & 30-round history )
 ah --purge -y            # Full self-destruct: stop daemon, remove packs/plugins/PATH/~/.autohouse & unlink ah
 ```
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| **[Python [py] Guide](./PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
+| **[UI Design Spec](./DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
+| **[VERSION.md](./VERSION.md)** | Release history and architectural milestones |

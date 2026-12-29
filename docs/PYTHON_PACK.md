@@ -1,6 +1,6 @@
 # Python `[py]` Language Pack & Runtime Guide
 
-[← Back to README](../README.md) · **English** · [简体中文](./PYTHON_PACK_CN.md) · [CLI & MCP Reference](./CLI_AND_MCP.md) · [UI Design Spec](../DESIGN.md)
+[← Back Home](../README.md) · **English** · [简体中文](./PYTHON_PACK_CN.md)
 
 ---
 
@@ -65,3 +65,13 @@ class SettlementConfig:
 ```
 
 Before every Round End ( `-n` ) and Build ( `-b` / `-y` ), AutoHouse automatically heals Linux / macOS / Windows shared-mount ( SMB / NFS / WSL ) `.git/` hazards: removes `._*`, `.DS_Store`, `Thumbs.db`, `Desktop.ini`, and `:Zone.Identifier` metadata ghosts inside `.git/`, clears stale `.git/**/*.lock` files after age/stability probing, sets `core.trustctime=false`, and non-destructively rebuilds wedged `.git/index` state via `git reset --mixed HEAD` while preserving 100% of working-tree edits.
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| **[CLI & MCP Reference](./CLI_AND_MCP.md)** | 16-tool matrix, TUI card previews, anchor edits & release flow |
+| **[UI Design Spec](./DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
+| **[VERSION.md](./VERSION.md)** | Release history and architectural milestones |
