@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 468" width="1080" height="468">
+  <defs>
+    <pattern id="mon-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#1a1a1a"/>
+      <circle cx="4" cy="4" r="0.85" fill="#fafafa" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="468" fill="#0c0c0c"/>
+  <rect x="0" y="0" width="528" height="468" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="1" y="1" width="518" height="34" fill="url(#mon-dots)"/>
+  <line x1="1" y1="35" x2="519" y2="35" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(12,9) scale(0.070312)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="37" y="9" width="33" height="18" fill="#00ff66"/><text x="53.5" y="21.6" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#0c0c0c">MON</text>
+  <text x="78.00" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#00ff66">Console</text><text x="133.38" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text><text x="147.23" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse Monitor</text>
+  <rect x="275.0" y="9.0" width="51.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="300.5" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.1</text>
+  <rect x="439.2" y="9.0" width="68.8" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="473.6" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#fafafa">MANAGE →</text>
+  <rect x="519" y="1" width="8" height="466" fill="#1a1a1a"/><line x1="519" y1="1" x2="519" y2="467" stroke="#2e2e2e" stroke-width="1"/><rect x="520" y="1" width="6" height="148" fill="#5c5c5c"/>
+  <rect x="11" y="46" width="498" height="56" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="46" width="2" height="56" fill="#00ff66"/>
+  <text x="21" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">[1] SHA-256 RESIDENT MEMORY DAEMON</text>
+  <text x="499" y="63" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="700" fill="#fafafa">RUNNING · PID 48210</text>
+  <rect x="21" y="78" width="8" height="9" fill="#00ff66" stroke="#00ff66" stroke-width="1"/>
+  <rect x="31" y="78" width="8" height="9" fill="#00ff66" stroke="#00ff66" stroke-width="1"/>
+  <rect x="41" y="78" width="8" height="9" fill="#00ff66" stroke="#00ff66" stroke-width="1"/>
+  <rect x="51" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="61" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="71" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="81" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="91" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="101" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="111" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="121" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="131" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="141" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="151" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="161" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="171" y="78" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="499" y="87" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">18.40 / 800 MB ( 2.3% ) · 142 files</text>
+  <rect x="11" y="111" width="498" height="36" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="111" width="2" height="36" fill="#00ff66"/>
+  <text x="21" y="133" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">[2] INSTALLED LANGUAGE PACKS</text>
+  <rect x="425.0" y="120.0" width="30.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="440.0" y="132.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#00ff66">py</text>
+  <text x="499" y="133" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">ah -i</text>
+  <rect x="11" y="156" width="498" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="156" width="2" height="28" fill="#00ff66"/>
+  <rect x="19.0" y="161.0" width="56.8" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="47.4" y="173.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.8" font-weight="700" fill="#00ff66">HISTORY</text>
+  <text x="83.80000000000001" y="174" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.8" font-weight="600" fill="#fafafa">[3] ROUND MODIFICATION HISTORY ( 4 / 30 )</text>
+  <text x="500" y="174" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" fill="#8f8f8f">ah -u &lt;ID&gt;</text>
+  <rect x="11" y="193" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="20" y="214" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#00ff66">▶</text>
+  <rect x="34.0" y="201.0" width="74.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="71.0" y="213.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#fafafa">r4-9c2e1a</text>
+  <rect x="114.0" y="201.0" width="52.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="140.0" y="213.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#00ff66">LATEST</text>
+  <text x="174" y="214" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">2 files · …/python · 13:51:44</text>
+  <text x="464" y="214" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+48</text>
+  <text x="472" y="214" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">/</text>
+  <text x="500" y="214" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-12</text>
+  <rect x="11" y="234" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="20" y="255" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#00ff66">▶</text>
+  <rect x="34.0" y="242.0" width="74.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="71.0" y="254.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#fafafa">r3-7b40d8</text>
+  <text x="116" y="255" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">3 files · …/ebaai-server-core · 13:38:19</text>
+  <text x="464" y="255" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+94</text>
+  <text x="472" y="255" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">/</text>
+  <text x="500" y="255" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-16</text>
+  <rect x="11" y="275" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="20" y="296" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#00ff66">▶</text>
+  <rect x="34.0" y="283.0" width="74.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="71.0" y="295.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#fafafa">r2-51fa09</text>
+  <text x="116" y="296" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">1 file · …/ebaai-server-core · 13:22:05</text>
+  <text x="464" y="296" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+32</text>
+  <text x="472" y="296" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">/</text>
+  <text x="500" y="296" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-4</text>
+  <rect x="11" y="316" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="20" y="337" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#00ff66">▶</text>
+  <rect x="34.0" y="324.0" width="74.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="71.0" y="336.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#fafafa">r1-d310a6</text>
+  <text x="116" y="337" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">5 files · …/ebaai-server-core · 13:10:41</text>
+  <text x="464" y="337" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+126</text>
+  <text x="472" y="337" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">/</text>
+  <text x="500" y="337" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-0</text>
+  <rect x="11" y="362" width="498" height="92" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>  <text x="21" y="383" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" font-weight="600" fill="#fafafa">MON CONSOLE HIGHLIGHTS</text>  <text x="21" y="402" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">• Sticky top bar + persistent 8px right scrollbar ( zero shift )</text>  <text x="21" y="420" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">• All rounds collapsed by default; click Round ID to copy</text>  <text x="21" y="438" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">• 3s visibility-aware delta polling ( 0.0% idle CPU )</text>
+  <rect x="552" y="0" width="528" height="468" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="553" y="1" width="518" height="34" fill="url(#mon-dots)"/>
+  <line x1="553" y1="35" x2="1071" y2="35" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(564,9) scale(0.070312)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="589" y="9" width="33" height="18" fill="#00ff66"/><text x="605.5" y="21.6" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#0c0c0c">MON</text>
+  <text x="630.00" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#00ff66">Console</text><text x="685.38" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text><text x="699.23" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">Language Packs &amp; Host Plugins</text>
+  <rect x="911.0" y="9.0" width="51.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="936.5" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.1</text>
+  <rect x="984.6" y="9.0" width="75.4" height="18.0" fill="#0d2616" stroke="#00b347" stroke-width="1"/><text x="1022.3" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#00ff66">← MONITOR</text>
+  <rect x="1071" y="1" width="8" height="466" fill="#1a1a1a"/><line x1="1071" y1="1" x2="1071" y2="467" stroke="#2e2e2e" stroke-width="1"/><rect x="1072" y="1" width="6" height="132" fill="#5c5c5c"/>
+  <rect x="563" y="45" width="498" height="28" fill="#0d2215" stroke="#22683b" stroke-width="1"/>
+  <rect x="563" y="45" width="2" height="28" fill="#54d483"/>
+  <text x="573" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.3" fill="#54d483">✓ Synced [py] offline wheel &amp; updated Antigravity rules.</text>
+  <rect x="1036.0" y="50.0" width="20.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="1046.0" y="62.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#fafafa">×</text>
+  <rect x="563" y="81" width="498" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="81" width="2" height="28" fill="#00ff66"/>
+  <rect x="571.0" y="86.0" width="44.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="593.0" y="98.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.8" font-weight="700" fill="#00ff66">PACKS</text>
+  <text x="623.0" y="99" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.8" font-weight="600" fill="#fafafa">[1] LANGUAGE SUPPORT PACKS ( ah -l / --purge )</text>
+  <rect x="563" y="116" width="498" height="136" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="116" width="2" height="136" fill="#00ff66"/>
+  <rect x="573.0" y="125.0" width="28.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="587.0" y="137.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" font-weight="700" fill="#00ff66">py</text>
+  <text x="608" y="138" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">Python</text>
+  <rect x="658.0" y="125.0" width="114.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="715.0" y="137.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.1</text>
+  <rect x="912.0" y="125.0" width="86.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="955.0" y="137.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PYTHON</text>
+  <rect x="1004.0" y="125.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.0" y="137.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
+  <text x="573" y="158" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">AST scanner, call tree, scoped editor &amp; offline @ah wheel</text>
+  <line x1="573" y1="167" x2="1051" y2="167" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573.00" y="183" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">MARKERS</text><text x="633.20" y="183" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">.py, .pyi · pyproject.toml, setup.py, requirements.txt</text>
+  <text x="573.00" y="200" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">PYTHON</text><text x="633.20" y="200" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">…/miniforge3/bin/python3 · .venv auto-detected</text>
+  <text x="573.00" y="217" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">PACKAGE</text><text x="633.20" y="217" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">auto-house ( from auto_house import ah ) · offline wheel</text>
+  <text x="573.00" y="234" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">CHECKERS</text><text x="633.20" y="234" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#54d483">ruff: …/packs/py/tools/bin/ruff · basedpyright: ready</text>
+  <rect x="563" y="260" width="498" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="260" width="2" height="28" fill="#00ff66"/>
+  <rect x="571.0" y="265.0" width="44.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="593.0" y="277.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.8" font-weight="700" fill="#00ff66">HOSTS</text>
+  <text x="623.0" y="278" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.8" font-weight="600" fill="#fafafa">[2] AI HOST PLUGINS ( ah -p / --purge )</text>
+  <rect x="563" y="295" width="498" height="122" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="295" width="2" height="122" fill="#00ff66"/>
+  <text x="573" y="317" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.2" font-weight="600" fill="#fafafa">Google Antigravity</text>
+  <rect x="706.0" y="304.0" width="114.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="763.0" y="316.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.1</text>
+  <rect x="912.0" y="304.0" width="86.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="955.0" y="316.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PLUGIN</text>
+  <rect x="1004.0" y="304.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.0" y="316.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
+  <text x="573" y="338" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">MCP server, MON Console, turn gates &amp; dynamic AGENTS.md</text>
+  <line x1="573" y1="347" x2="1051" y2="347" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573.00" y="365" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">DIRECTORY</text><text x="633.20" y="365" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">~/.gemini/config/plugins/auto-house</text>
+  <text x="573.00" y="383" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">STANDARDS</text><text x="633.20" y="383" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#00ff66">Synced language packs: py</text>
+  <text x="573.00" y="401" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" font-weight="600" fill="#6a6a6a">HOOKS</text><text x="633.20" y="401" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">PreInvocation · PreToolUse · PostToolUse · Stop</text>
+  <rect x="563" y="425" width="498" height="29" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573.00" y="444" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">HOME</text><text x="603.10" y="444" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#fafafa">~/.autohouse</text><text x="687.38" y="444" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text><text x="705.44" y="444" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">BUNDLE</text><text x="747.58" y="444" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#54d483">offline wheel + rules active</text>
+</svg>

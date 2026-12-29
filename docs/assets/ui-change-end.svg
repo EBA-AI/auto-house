@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 368" width="1080" height="368">
+  <defs>
+    <pattern id="ce-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#1a1a1a"/>
+      <circle cx="4" cy="4" r="0.85" fill="#fafafa" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="368" fill="#0c0c0c"/>
+  <rect x="0" y="0" width="528" height="368" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="1" y="1" width="526" height="34" fill="url(#ce-dots)"/>
+  <line x1="1" y1="35" x2="527" y2="35" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(12,9) scale(0.070312)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="37" y="9" width="26" height="18" fill="#00ff66"/><text x="50.0" y="21.6" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#0c0c0c">-c</text>
+  <text x="71.00" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#00ff66">Change</text><text x="119.46" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text><text x="133.31" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">Anchor-Verified Diff</text>
+  <rect x="336.2" y="9.0" width="179.8" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="426.1" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="500" fill="#aeaeae">ah -c edit wallet_transfer</text>
+  <rect x="11" y="45" width="506" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="45" width="2" height="28" fill="#54d483"/>
+  <rect x="19.0" y="50.0" width="122.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="80.0" y="62.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#54d483">✓ AST &amp; @ah≤60 PASS</text>
+  <rect x="147.0" y="50.0" width="82.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="188.0" y="62.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#00ff66">EDIT ANCHOR</text>
+  <text x="237" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="600" fill="#fafafa">showcase_ledger.py</text>
+  <text x="464.75" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+3</text><text x="483.71" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#8f8f8f">/</text><text x="496.36" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-1</text>
+  <rect x="11" y="83" width="506" height="204" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="12" y="84" width="504" height="22" fill="#1a1a1a"/>
+  <line x1="11" y1="106" x2="517" y2="106" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="21" y="99" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">@@ -73,6 +73,8 @@ def wallet_transfer(...)</text>
+  <line x1="45" y1="106" x2="45" y2="126" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="106" x2="79" y2="126" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="120" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">74</text>
+  <text x="73" y="120" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">74</text>
+  
+  <text x="125.56" y="120" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">bps: int = FEE_BPS_DEFAULT,</text>
+  <line x1="45" y1="126" x2="45" y2="146" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="126" x2="79" y2="146" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="140" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">75</text>
+  <text x="73" y="140" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">75</text>
+  
+  <text x="101" y="140" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">) -&gt; tuple[WalletAccount, WalletAccount, int]:</text>
+  <rect x="12" y="146" width="504" height="20" fill="#2a1214"/>
+  <line x1="45" y1="146" x2="45" y2="166" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="146" x2="79" y2="166" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="160" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">76</text>
+  <text x="73" y="160" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="89" y="160" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-</text>
+  <text x="125.56" y="160" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#ed5a5a">fee_cents = fee_quote(amount_cents)</text>
+  <rect x="12" y="166" width="504" height="20" fill="#0f2618"/>
+  <line x1="45" y1="166" x2="45" y2="186" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="166" x2="79" y2="186" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="180" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="73" y="180" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">76</text>
+  <text x="89" y="180" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="125.56" y="180" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">if sender.currency != receiver.currency:</text>
+  <rect x="12" y="186" width="504" height="20" fill="#0f2618"/>
+  <line x1="45" y1="186" x2="45" y2="206" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="186" x2="79" y2="206" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="200" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="73" y="200" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">77</text>
+  <text x="89" y="200" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="150.12" y="200" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">raise LedgerLimitError(&quot;currency mismatch&quot;)</text>
+  <rect x="12" y="206" width="504" height="20" fill="#0f2618"/>
+  <line x1="45" y1="206" x2="45" y2="226" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="206" x2="79" y2="226" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="220" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="73" y="220" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">78</text>
+  <text x="89" y="220" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="125.56" y="220" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">fee_cents = fee_quote(amount_cents, bps=bps)</text>
+  <line x1="45" y1="226" x2="45" y2="246" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="226" x2="79" y2="246" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="240" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">77</text>
+  <text x="73" y="240" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">79</text>
+  
+  <text x="125.56" y="240" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">next_src = sender.account_debit(amount_cents, fee_cents)</text>
+  <line x1="45" y1="246" x2="45" y2="266" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="246" x2="79" y2="266" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="260" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">78</text>
+  <text x="73" y="260" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">80</text>
+  
+  <text x="125.56" y="260" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">next_dst = receiver.account_credit(amount_cents)</text>
+  <line x1="45" y1="266" x2="45" y2="286" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="79" y1="266" x2="79" y2="286" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="39" y="280" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">79</text>
+  <text x="73" y="280" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">81</text>
+  
+  <text x="125.56" y="280" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">return next_src, next_dst, fee_cents</text>
+  <rect x="11" y="297" width="506" height="58" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="21" y="317" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">GUARDRAILS VERIFIED BEFORE DISK WRITE:</text>
+  <text x="21" y="334" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">1. Object scope: L76-L76 inside `wallet_transfer` ( @69-79 )</text>
+  <text x="21" y="349" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">2. 8-char anchors: head=`fee_cent` · tail=`t_cents)` · PEP 8 spaced</text>
+  <rect x="552" y="0" width="528" height="368" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="553" y="1" width="526" height="34" fill="url(#ce-dots)"/>
+  <line x1="553" y1="35" x2="1079" y2="35" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(564,9) scale(0.070312)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="589" y="9" width="26" height="18" fill="#00ff66"/><text x="602.0" y="21.6" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#0c0c0c">-n</text>
+  <text x="623.00" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#00ff66">End</text><text x="650.69" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text><text x="664.54" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">r33-a84f12 · Currency Guard</text>
+  <rect x="951.2" y="9.0" width="116.8" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1009.6" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="500" fill="#aeaeae">ah -u r33-a84f12</text>
+  <rect x="563" y="45" width="506" height="44" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="571.0" y="61" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" fill="#8f8f8f">[1] ROUND ID</text>
+  <text x="571.0" y="80" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="13.5" font-weight="700" fill="#00ff66">r33-a84f12</text>
+  <line x1="689.5" y1="45" x2="689.5" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="697.5" y="61" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" fill="#8f8f8f">[2] FILES</text>
+  <text x="697.5" y="80" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="13.5" font-weight="700" fill="#fafafa">1</text>
+  <line x1="816.0" y1="45" x2="816.0" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="824.0" y="61" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" fill="#8f8f8f">[3] ADDED</text>
+  <text x="824.0" y="80" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="13.5" font-weight="700" fill="#fafafa">+3</text>
+  <line x1="942.5" y1="45" x2="942.5" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="950.5" y="61" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" fill="#8f8f8f">[4] REMOVED</text>
+  <text x="950.5" y="80" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="13.5" font-weight="700" fill="#fafafa">-1</text>
+  <rect x="563" y="99" width="506" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="99" width="2" height="28" fill="#f4b434"/>
+  <rect x="571.0" y="104.0" width="64.0" height="18.0" fill="#241c0c" stroke="#634b15" stroke-width="1"/><text x="603.0" y="116.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="700" fill="#f4b434">MODIFIED</text>
+  <text x="643" y="117" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.8" font-weight="600" fill="#fafafa">tests/showcase_ledger.py</text>
+  <text x="1016.75" y="117" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+3</text><text x="1035.71" y="117" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#8f8f8f">/</text><text x="1048.36" y="117" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-1</text>
+  <rect x="563" y="135" width="506" height="144" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="564" y="136" width="504" height="22" fill="#1a1a1a"/>
+  <line x1="563" y1="158" x2="1069" y2="158" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="151" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">@@ -74,5 +74,7 @@</text>
+  <line x1="597" y1="158" x2="597" y2="178" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="158" x2="631" y2="178" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="172" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">75</text>
+  <text x="625" y="172" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">75</text>
+  
+  <text x="653" y="172" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">) -&gt; tuple[WalletAccount, WalletAccount, int]:</text>
+  <rect x="564" y="178" width="504" height="20" fill="#2a1214"/>
+  <line x1="597" y1="178" x2="597" y2="198" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="178" x2="631" y2="198" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="192" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">76</text>
+  <text x="625" y="192" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="641" y="192" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#ed5a5a">-</text>
+  <text x="677.56" y="192" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#ed5a5a">fee_cents = fee_quote(amount_cents)</text>
+  <rect x="564" y="198" width="504" height="20" fill="#0f2618"/>
+  <line x1="597" y1="198" x2="597" y2="218" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="198" x2="631" y2="218" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="212" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="625" y="212" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">76</text>
+  <text x="641" y="212" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="677.56" y="212" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">if sender.currency != receiver.currency:</text>
+  <rect x="564" y="218" width="504" height="20" fill="#0f2618"/>
+  <line x1="597" y1="218" x2="597" y2="238" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="218" x2="631" y2="238" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="232" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="625" y="232" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">77</text>
+  <text x="641" y="232" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="702.12" y="232" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">raise LedgerLimitError(&quot;currency mismatch&quot;)</text>
+  <rect x="564" y="238" width="504" height="20" fill="#0f2618"/>
+  <line x1="597" y1="238" x2="597" y2="258" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="238" x2="631" y2="258" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="252" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">·</text>
+  <text x="625" y="252" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">78</text>
+  <text x="641" y="252" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+  <text x="677.56" y="252" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#54d483">fee_cents = fee_quote(amount_cents, bps=bps)</text>
+  <line x1="597" y1="258" x2="597" y2="278" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="631" y1="258" x2="631" y2="278" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="591" y="272" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">77</text>
+  <text x="625" y="272" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#6a6a6a">79</text>
+  
+  <text x="677.56" y="272" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">next_src = sender.account_debit(amount_cents, fee_cents)</text>
+  <rect x="563" y="297" width="506" height="58" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="318" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#54d483">✓ Sealed automatically from 2-token `@ah_round` placeholder</text>
+  <text x="573" y="335" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#aeaeae">✓ Guarded by Antigravity `Stop` hook ( never forgotten )</text>
+  <text x="573" y="350" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10" fill="#8f8f8f">✓ Roll back anytime via `ah -u r33-a84f12` ( up to 30 rounds )</text>
+</svg>

@@ -1,0 +1,35 @@
+[package]
+name = "auto-house"
+version = "0.7.1"
+edition = "2024"
+description = "AutoHouse standalone multi-language AST structural scanner ( -e ), call tree ( -t ), source inspector ( -s ), refs ( -r ), sequential full-project audit ( -f ), scoped editor ( -c ), quality builder ( -b ), Git release confirm ( -y ), round end ( -n ), 30-round undo ( -u ), language pack manager ( -l / -i ), plugin manager ( -p ), self-upgrade ( --upgrade ), and self-destruct purge ( --purge )"
+readme = "README.md"
+license-file = "LICENSE"
+
+[lib]
+name = "auto_house"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ah"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+ignore = "0.4.35"
+rayon = "1.12.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+tree-sitter = "0.27.3"
+tree-sitter-python = "0.25.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.192"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[profile.dev]
+split-debuginfo = "unpacked"

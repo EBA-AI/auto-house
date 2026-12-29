@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-house"
+version = "0.7.1"
+description = "AutoHouse Python @ah structural annotation and zero-overhead runtime metadata helpers ( from auto_house import ah )"
+requires-python = ">=3.10"
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
+keywords = ["autohouse", "ast", "python", "ai", "annotations"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+auto_house = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+ignore = ["EXE002"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+reportUnusedCallResult = false

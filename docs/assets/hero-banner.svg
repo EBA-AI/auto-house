@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 264" width="1080" height="264">
+  <defs>
+    <pattern id="bp-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1c1c1c" stroke-width="1"/>
+    </pattern>
+    <pattern id="halftone" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="0.9" fill="#fafafa" fill-opacity="0.10"/>
+    </pattern>
+    <radialGradient id="center-glow" cx="50%" cy="50%" r="44%">
+      <stop offset="0%" stop-color="#00ff66" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#00ff66" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base Carbon Frame & Blueprint Grid -->
+  <rect width="1080" height="264" fill="#0c0c0c"/>
+  <rect x="1" y="1" width="1078" height="262" fill="#121212" stroke="#2a2a2a" stroke-width="1"/>
+  <rect x="2" y="2" width="1076" height="260" fill="url(#bp-grid)"/>
+  <rect x="2" y="2" width="210" height="260" fill="url(#halftone)"/>
+  <rect x="868" y="2" width="210" height="260" fill="url(#halftone)"/>
+  <rect x="180" y="12" width="720" height="240" fill="url(#center-glow)"/>
+
+  <!-- 4 Corner Registration L-Brackets -->
+  <path d="M 14 28 L 14 14 L 28 14" fill="none" stroke="#00ff66" stroke-width="2"/>
+  <path d="M 1052 14 L 1066 14 L 1066 28" fill="none" stroke="#00ff66" stroke-width="2"/>
+  <path d="M 14 236 L 14 250 L 28 250" fill="none" stroke="#00ff66" stroke-width="2"/>
+  <path d="M 1052 250 L 1066 250 L 1066 236" fill="none" stroke="#00ff66" stroke-width="2"/>
+
+  <!-- Top Micro-Coordinate Rail -->
+  <text x="38" y="27" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="600" fill="#6a6a6a" letter-spacing="1.2">// COMPILER-GRADE AI CODE GOVERNANCE</text>
+  <text x="1042" y="27" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9.5" font-weight="600" fill="#6a6a6a" letter-spacing="1.2">RUST · TREE-SITTER · MCP APPS</text>
+
+  <!-- Left Ornament: Geometric AST Topology Schematic -->
+  <g opacity="0.72" transform="translate(0, 20)">
+    <path d="M 64 82 L 108 82 L 108 112 L 156 112" fill="none" stroke="#2e2e2e" stroke-width="1.2"/>
+    <path d="M 108 112 L 108 142 L 144 142" fill="none" stroke="#1f6b3b" stroke-width="1.2"/>
+    <path d="M 64 142 L 90 142" fill="none" stroke="#2e2e2e" stroke-width="1.2"/>
+    <rect x="58" y="78" width="8" height="8" fill="#fafafa"/>
+    <rect x="104" y="108" width="8" height="8" fill="#00ff66"/>
+    <rect x="154" y="108" width="8" height="8" fill="#242424" stroke="#4b4b4b" stroke-width="1"/>
+    <rect x="142" y="138" width="8" height="8" fill="#00ff66" fill-opacity="0.45"/>
+    <rect x="58" y="138" width="8" height="8" fill="#3a3a3a"/>
+    <text x="58" y="68" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9" font-weight="700" fill="#00ff66">-e / -t</text>
+    <text x="58" y="164" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="8.5" fill="#6a6a6a">AST.GRAPH</text>
+  </g>
+
+  <!-- Right Ornament: 30-Round Time Machine & SHA-256 Pulse -->
+  <g opacity="0.72" transform="translate(0, 20)">
+    <path d="M 1016 82 L 972 82 L 972 112 L 924 112" fill="none" stroke="#2e2e2e" stroke-width="1.2"/>
+    <path d="M 972 112 L 972 142 L 936 142" fill="none" stroke="#1f6b3b" stroke-width="1.2"/>
+    <rect x="1014" y="78" width="8" height="8" fill="#fafafa"/>
+    <rect x="968" y="108" width="8" height="8" fill="#00ff66"/>
+    <rect x="918" y="108" width="8" height="8" fill="#242424" stroke="#4b4b4b" stroke-width="1"/>
+    <rect x="930" y="138" width="8" height="8" fill="#00ff66" fill-opacity="0.45"/>
+    <!-- Signal Wave Bars -->
+    <rect x="962" y="154" width="6" height="8" fill="#00ff66" fill-opacity="0.25"/>
+    <rect x="971" y="154" width="6" height="8" fill="#00ff66" fill-opacity="0.50"/>
+    <rect x="980" y="154" width="6" height="8" fill="#00ff66" fill-opacity="0.80"/>
+    <rect x="989" y="154" width="6" height="8" fill="#00ff66"/>
+    <rect x="998" y="154" width="6" height="8" fill="#00ff66" fill-opacity="0.60"/>
+    <rect x="1007" y="154" width="6" height="8" fill="#00ff66" fill-opacity="0.30"/>
+    <rect x="1016" y="154" width="6" height="8" fill="#2e2e2e"/>
+    <text x="1022" y="68" text-anchor="end" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="9" font-weight="700" fill="#00ff66">-c / -f / -u</text>
+  </g>
+
+  <!-- Pure Centered ALL-CAPS "AUTO HOUSE" Wordmark: y = 106.0 .. 158.0, x = 235.58 .. 844.42 -->
+  <g transform="translate(236.12,106.00) scale(2.166667)" fill="#fafafa" aria-label="AUTO HOUSE">
+      <!-- A -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 4 0 H 22 L 26 4 V 24 H 18.5 V 16 H 7.5 V 24 H 0 V 4 L 4 0 Z M 7.5 5 V 11.5 H 18.5 V 5 H 7.5 Z"/>
+      <!-- U -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 31.5 0 H 39 V 19 H 50 V 0 H 57.5 V 20 L 53.5 24 H 35.5 L 31.5 20 V 0 Z"/>
+      <!-- T -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 61.5 0 H 85.5 V 5 H 77.25 V 24 H 69.75 V 5 H 61.5 V 0 Z"/>
+      <!-- O -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 93.5 0 H 111.5 L 115.5 4 V 20 L 111.5 24 H 93.5 L 89.5 20 V 4 L 93.5 0 Z M 97 5 V 19 H 108 V 5 H 97 Z"/>
+      <!-- H -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 129.5 0 H 137 V 9.75 H 148 V 0 H 155.5 V 24 H 148 V 14.25 H 137 V 24 H 129.5 V 0 Z"/>
+      <!-- O -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 165 0 H 183 L 187 4 V 20 L 183 24 H 165 L 161 20 V 4 L 165 0 Z M 168.5 5 V 19 H 179.5 V 5 H 168.5 Z"/>
+      <!-- U -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 192.5 0 H 200 V 19 H 211 V 0 H 218.5 V 20 L 214.5 24 H 196.5 L 192.5 20 V 0 Z"/>
+      <!-- S -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 228 0 H 250 V 5 H 231.5 V 9.75 H 246 L 250 13.75 V 20 L 246 24 H 224 V 19 H 242.5 V 14.25 H 228 L 224 10.25 V 4 L 228 0 Z"/>
+      <!-- E -->
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 259.5 0 H 280.5 V 5 H 263 V 9.75 H 278 V 14.25 H 263 V 19 H 280.5 V 24 H 259.5 L 255.5 20 V 4 L 259.5 0 Z"/>
+  </g>
+
+  <!-- 3-Segment Light-Weight Centered Tagline -->
+  <text x="279.45" y="203" font-family="-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="300" letter-spacing="2.0" fill="#a8a8a8">AST TOPOLOGY</text>
+  <circle cx="400.91" cy="199.1" r="1.7" fill="#00ff66"/>
+  <text x="414.91" y="203" font-family="-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="300" letter-spacing="2.0" fill="#a8a8a8">ANCHOR-VERIFIED EDITS</text>
+  <circle cx="604.03" cy="199.1" r="1.7" fill="#00ff66"/>
+  <text x="618.03" y="203" font-family="-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="300" letter-spacing="2.0" fill="#a8a8a8">30-ROUND TIME MACHINE</text>
+
+</svg>

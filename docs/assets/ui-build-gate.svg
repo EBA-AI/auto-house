@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 294" width="1080" height="294">
+  <defs>
+    <pattern id="bg-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#1a1a1a"/>
+      <circle cx="4" cy="4" r="0.85" fill="#fafafa" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="294" fill="#0c0c0c"/>
+  <rect x="0" y="0" width="1080" height="294" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="1" y="1" width="1078" height="34" fill="url(#bg-dots)"/>
+  <line x1="1" y1="35" x2="1079" y2="35" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(12,9) scale(0.070312)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="37" y="9" width="26" height="18" fill="#00ff66"/><text x="50.0" y="21.6" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.5" font-weight="700" fill="#0c0c0c">-b</text>
+  <text x="71.00" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#00ff66">Build</text><text x="112.54" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text><text x="126.38" y="22" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.5" font-weight="600" fill="#fafafa">AST Formatting &amp; Build Gate</text>
+  <rect x="894.5" y="9.0" width="173.5" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="981.2" y="21.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="500" fill="#aeaeae">ah -b ./ebaai-server-core</text>
+  <rect x="11" y="45" width="1058" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="45" width="2" height="42" fill="#54d483"/>
+  <rect x="21.0" y="57.0" width="54.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="48.0" y="69.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#54d483">[01 ✓]</text>
+  <text x="86" y="63" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.2" font-weight="600" fill="#fafafa">AST Blank-Line &amp; Object Spacing Normalization</text>
+  <text x="86" y="79" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">Checked 12 modules · formatted 1 files ( PEP 8 2-blank top-level / 1-blank method )</text>
+  <rect x="11" y="88" width="1058" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="88" width="2" height="42" fill="#54d483"/>
+  <rect x="21.0" y="100.0" width="54.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="48.0" y="112.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#54d483">[02 ✓]</text>
+  <text x="86" y="106" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.2" font-weight="600" fill="#fafafa">PEP 8/440/621, &lt;=60-Char @ah &amp; Ruff / Basedpyright Gate</text>
+  <text x="86" y="122" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">PEP + @ah&lt;=60 passed · ruff: passed · basedpyright: passed ( 0 errors )</text>
+  <rect x="11" y="131" width="1058" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="131" width="2" height="42" fill="#54d483"/>
+  <rect x="21.0" y="143.0" width="54.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="48.0" y="155.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#54d483">[03 ✓]</text>
+  <text x="86" y="149" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.2" font-weight="600" fill="#fafafa">Distributable Package Build ( v0.2.0 )</text>
+  <text x="86" y="165" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">Builder uv · artifacts dist/ebaai_server_core-0.2.0-py3-none-any.whl</text>
+  <rect x="11" y="174" width="1058" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="174" width="2" height="42" fill="#f4b434"/>
+  <rect x="21.0" y="186.0" width="54.0" height="18.0" fill="#241c0c" stroke="#634b15" stroke-width="1"/><text x="48.0" y="198.5" text-anchor="middle" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" font-weight="700" fill="#f4b434">[04 ?]</text>
+  <text x="86" y="192" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="11.2" font-weight="600" fill="#fafafa">GitHub Release Staged: &quot;Upgrade to 0.2.0&quot; ( Awaiting ah -y )</text>
+  <text x="86" y="208" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#8f8f8f">main -&gt; https://github.com/ebaai/ebaai-server-core.git · 4 staged · confirm via ah -y</text>
+  <rect x="11" y="224" width="1058" height="58" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="11" y="224" width="2" height="58" fill="#00ff66"/>
+  <text x="21.00" y="244" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" font-weight="700" fill="#54d483">[git:healed]</text><text x="100.83" y="244" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">purged 2 OS/SMB metadata ghosts inside .git · removed stale lock .git/index.lock</text>
+  <text x="21.00" y="261" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" font-weight="700" fill="#f4b434">[hint:cohesion]</text><text x="119.25" y="261" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.2" fill="#aeaeae">( non-mandatory heuristic ) internal logic overlap ( ~68% ) between `invoice_create` &amp; `invoice_cancel`</text>
+  <text x="21" y="276" font-family="Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace" font-size="10.0" fill="#8f8f8f">Next step for Git-bound release: review `git_status_lines`, then run `ah -y` ( or MCP `ah_build` with `confirm_push: true` ).</text>
+</svg>
