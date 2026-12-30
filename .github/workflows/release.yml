@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             target: aarch64-apple-darwin
             archive: tar.gz
-          - os: macos-14
+          - os: macos-latest
             target: x86_64-apple-darwin
             archive: tar.gz
           - os: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
             archive: zip
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -82,7 +82,7 @@ jobs:
           $Hash = (Get-FileHash -LiteralPath "dist/$Name" -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -LiteralPath "dist/$Name.sha256" -Value "$Hash  $Name"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bin-${{ matrix.target }}
           path: dist/*
@@ -91,8 +91,8 @@ jobs:
     name: Build Python @ah Annotation Wheel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build universal pure-Python annotation wheel ( no CLI or plugin bundled )
@@ -103,7 +103,7 @@ jobs:
           for f in ../dist-py/*.whl; do
             (cd ../dist-py && sha256sum "$(basename "$f")" > "$(basename "$f").sha256")
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-annotation-wheel
           path: dist-py/*
@@ -116,7 +116,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
@@ -124,10 +124,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" release-assets/* \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "AutoHouse ${GITHUB_REF_NAME}" \
-            --generate-notes
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" release-assets/* \
+              --clobber \
+              --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${GITHUB_REF_NAME}" release-assets/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "AutoHouse ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
 
   publish-pypi-annotations:
     name: Publish Python @ah Annotation Package to PyPI ( Optional )
@@ -138,7 +144,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: python-annotation-wheel
           path: dist-py
@@ -147,6 +153,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist-py/
+          skip-existing: true
 
   sync-homebrew-tap:
     name: Sync Homebrew Tap Formula ( Optional )
@@ -154,9 +161,9 @@ jobs:
     needs: [build-binaries, publish-github-release]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: bin-*
           path: release-assets
