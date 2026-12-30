@@ -152,96 +152,93 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 ## Acknowledgements
 
 <p align="center">
-  <a href="https://github.com/Debian/apt" title="APT"><img alt="APT" src="./docs/assets/oss/debian.svg" width="100" height="100"></a>
-  <a href="https://github.com/python-attrs/attrs" title="attrs"><img alt="attrs" src="./docs/assets/oss/attrs.svg" width="100" height="100"></a>
-  <a href="https://github.com/DetachHead/basedpyright" title="Basedpyright"><img alt="Basedpyright" src="./docs/assets/oss/basedpyright.svg" width="100" height="100"></a>
-  <a href="https://github.com/oven-sh/bun" title="Bun"><img alt="Bun" src="./docs/assets/oss/bun.svg" width="100" height="100"></a>
-  <a href="https://en.cppreference.com/w/c" title="C"><img alt="C" src="./docs/assets/oss/c.svg" width="100" height="100"></a>
-  <a href="https://github.com/isocpp" title="C++"><img alt="C++" src="./docs/assets/oss/cplusplus.svg" width="100" height="100"></a>
+  <a href="https://github.com/Debian/apt" title="APT"><img alt="APT" src="./docs/assets/oss/debian.svg" width="90" height="90"></a>
+  <a href="https://github.com/python-attrs/attrs" title="attrs"><img alt="attrs" src="./docs/assets/oss/attrs.svg" width="90" height="90"></a>
+  <a href="https://github.com/DetachHead/basedpyright" title="Basedpyright"><img alt="Basedpyright" src="./docs/assets/oss/basedpyright.svg" width="90" height="90"></a>
+  <a href="https://github.com/oven-sh/bun" title="Bun"><img alt="Bun" src="./docs/assets/oss/bun.svg" width="90" height="90"></a>
+  <a href="https://en.cppreference.com/w/c" title="C"><img alt="C" src="./docs/assets/oss/c.svg" width="90" height="90"></a>
+  <a href="https://github.com/isocpp" title="C++"><img alt="C++" src="./docs/assets/oss/cplusplus.svg" width="90" height="90"></a>
+  <a href="https://github.com/celery/celery" title="Celery"><img alt="Celery" src="./docs/assets/oss/celery.svg" width="90" height="90"></a>
+  <a href="https://github.com/clap-rs/clap" title="Clap"><img alt="Clap" src="./docs/assets/oss/clap.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/celery/celery" title="Celery"><img alt="Celery" src="./docs/assets/oss/celery.svg" width="100" height="100"></a>
-  <a href="https://github.com/clap-rs/clap" title="Clap"><img alt="Clap" src="./docs/assets/oss/clap.svg" width="100" height="100"></a>
-  <a href="https://github.com/openai/codex" title="Codex"><img alt="Codex" src="./docs/assets/oss/codex.svg" width="100" height="100"></a>
-  <a href="https://github.com/conda/conda" title="Conda"><img alt="Conda" src="./docs/assets/oss/conda.svg" width="100" height="100"></a>
-  <a href="https://github.com/w3c/csswg-drafts" title="CSS3"><img alt="CSS3" src="./docs/assets/oss/css3.svg" width="100" height="100"></a>
-  <a href="https://github.com/curl/curl" title="cURL"><img alt="cURL" src="./docs/assets/oss/curl.svg" width="100" height="100"></a>
+  <a href="https://github.com/openai/codex" title="Codex"><img alt="Codex" src="./docs/assets/oss/codex.svg" width="90" height="90"></a>
+  <a href="https://github.com/conda/conda" title="Conda"><img alt="Conda" src="./docs/assets/oss/conda.svg" width="90" height="90"></a>
+  <a href="https://github.com/w3c/csswg-drafts" title="CSS3"><img alt="CSS3" src="./docs/assets/oss/css3.svg" width="90" height="90"></a>
+  <a href="https://github.com/curl/curl" title="cURL"><img alt="cURL" src="./docs/assets/oss/curl.svg" width="90" height="90"></a>
+  <a href="https://github.com/moby/moby" title="Docker"><img alt="Docker" src="./docs/assets/oss/docker.svg" width="90" height="90"></a>
+  <a href="https://github.com/evanw/esbuild" title="esbuild"><img alt="esbuild" src="./docs/assets/oss/esbuild.svg" width="90" height="90"></a>
+  <a href="https://github.com/fastapi/fastapi" title="FastAPI"><img alt="FastAPI" src="./docs/assets/oss/fastapi.svg" width="90" height="90"></a>
+  <a href="https://github.com/fish-shell/fish-shell" title="Fish"><img alt="Fish" src="./docs/assets/oss/fish.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/moby/moby" title="Docker"><img alt="Docker" src="./docs/assets/oss/docker.svg" width="100" height="100"></a>
-  <a href="https://github.com/evanw/esbuild" title="esbuild"><img alt="esbuild" src="./docs/assets/oss/esbuild.svg" width="100" height="100"></a>
-  <a href="https://github.com/fastapi/fastapi" title="FastAPI"><img alt="FastAPI" src="./docs/assets/oss/fastapi.svg" width="100" height="100"></a>
-  <a href="https://github.com/fish-shell/fish-shell" title="Fish"><img alt="Fish" src="./docs/assets/oss/fish.svg" width="100" height="100"></a>
-  <a href="https://github.com/pallets/flask" title="Flask"><img alt="Flask" src="./docs/assets/oss/flask.svg" width="100" height="100"></a>
-  <a href="https://github.com/git/git" title="Git"><img alt="Git" src="./docs/assets/oss/git.svg" width="100" height="100"></a>
+  <a href="https://github.com/pallets/flask" title="Flask"><img alt="Flask" src="./docs/assets/oss/flask.svg" width="90" height="90"></a>
+  <a href="https://github.com/git/git" title="Git"><img alt="Git" src="./docs/assets/oss/git.svg" width="90" height="90"></a>
+  <a href="https://github.com/actions" title="GitHub Actions"><img alt="GitHub Actions" src="./docs/assets/oss/github-actions.svg" width="90" height="90"></a>
+  <a href="https://github.com/cli/cli" title="GitHub CLI"><img alt="GitHub CLI" src="./docs/assets/oss/github-cli.svg" width="90" height="90"></a>
+  <a href="https://www.gnu.org/software/bash/" title="GNU Bash"><img alt="GNU Bash" src="./docs/assets/oss/bash.svg" width="90" height="90"></a>
+  <a href="https://github.com/golang/go" title="Go"><img alt="Go" src="./docs/assets/oss/go.svg" width="90" height="90"></a>
+  <a href="https://github.com/gradle/gradle" title="Gradle"><img alt="Gradle" src="./docs/assets/oss/gradle.svg" width="90" height="90"></a>
+  <a href="https://github.com/pypa/hatch" title="Hatch"><img alt="Hatch" src="./docs/assets/oss/hatch.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/actions" title="GitHub Actions"><img alt="GitHub Actions" src="./docs/assets/oss/github-actions.svg" width="100" height="100"></a>
-  <a href="https://github.com/cli/cli" title="GitHub CLI"><img alt="GitHub CLI" src="./docs/assets/oss/github-cli.svg" width="100" height="100"></a>
-  <a href="https://www.gnu.org/software/bash/" title="GNU Bash"><img alt="GNU Bash" src="./docs/assets/oss/bash.svg" width="100" height="100"></a>
-  <a href="https://github.com/golang/go" title="Go"><img alt="Go" src="./docs/assets/oss/go.svg" width="100" height="100"></a>
-  <a href="https://github.com/gradle/gradle" title="Gradle"><img alt="Gradle" src="./docs/assets/oss/gradle.svg" width="100" height="100"></a>
-  <a href="https://github.com/pypa/hatch" title="Hatch"><img alt="Hatch" src="./docs/assets/oss/hatch.svg" width="100" height="100"></a>
+  <a href="https://github.com/Homebrew/brew" title="Homebrew"><img alt="Homebrew" src="./docs/assets/oss/homebrew.svg" width="90" height="90"></a>
+  <a href="https://github.com/whatwg/html" title="HTML5"><img alt="HTML5" src="./docs/assets/oss/html5.svg" width="90" height="90"></a>
+  <a href="https://github.com/encode/httpx" title="HTTPX"><img alt="HTTPX" src="./docs/assets/oss/httpx.svg" width="90" height="90"></a>
+  <a href="https://github.com/HypothesisWorks/hypothesis" title="Hypothesis"><img alt="Hypothesis" src="./docs/assets/oss/hypothesis.svg" width="90" height="90"></a>
+  <a href="https://github.com/tc39/ecma262" title="JavaScript"><img alt="JavaScript" src="./docs/assets/oss/javascript.svg" width="90" height="90"></a>
+  <a href="https://github.com/JetBrains/JetBrainsMono" title="JetBrains Mono"><img alt="JetBrains Mono" src="./docs/assets/oss/jetbrains.svg" width="90" height="90"></a>
+  <a href="https://github.com/jqlang/jq" title="jq"><img alt="jq" src="./docs/assets/oss/jq.svg" width="90" height="90"></a>
+  <a href="https://www.json.org" title="JSON"><img alt="JSON" src="./docs/assets/oss/json.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/Homebrew/brew" title="Homebrew"><img alt="Homebrew" src="./docs/assets/oss/homebrew.svg" width="100" height="100"></a>
-  <a href="https://github.com/whatwg/html" title="HTML5"><img alt="HTML5" src="./docs/assets/oss/html5.svg" width="100" height="100"></a>
-  <a href="https://github.com/encode/httpx" title="HTTPX"><img alt="HTTPX" src="./docs/assets/oss/httpx.svg" width="100" height="100"></a>
-  <a href="https://github.com/HypothesisWorks/hypothesis" title="Hypothesis"><img alt="Hypothesis" src="./docs/assets/oss/hypothesis.svg" width="100" height="100"></a>
-  <a href="https://github.com/tc39/ecma262" title="JavaScript"><img alt="JavaScript" src="./docs/assets/oss/javascript.svg" width="100" height="100"></a>
-  <a href="https://github.com/JetBrains/JetBrainsMono" title="JetBrains Mono"><img alt="JetBrains Mono" src="./docs/assets/oss/jetbrains.svg" width="100" height="100"></a>
+  <a href="https://daringfireball.net/projects/markdown/" title="Markdown"><img alt="Markdown" src="./docs/assets/oss/markdown.svg" width="90" height="90"></a>
+  <a href="https://github.com/PyO3/maturin" title="Maturin"><img alt="Maturin" src="./docs/assets/oss/maturin.svg" width="90" height="90"></a>
+  <a href="https://github.com/modelcontextprotocol" title="MCP"><img alt="MCP" src="./docs/assets/oss/mcp.svg" width="90" height="90"></a>
+  <a href="https://github.com/mermaid-js/mermaid" title="Mermaid"><img alt="Mermaid" src="./docs/assets/oss/mermaid.svg" width="90" height="90"></a>
+  <a href="https://github.com/python/mypy" title="Mypy"><img alt="Mypy" src="./docs/assets/oss/mypy.svg" width="90" height="90"></a>
+  <a href="https://github.com/dotnet/runtime" title=".NET"><img alt=".NET" src="./docs/assets/oss/dotnet.svg" width="90" height="90"></a>
+  <a href="https://github.com/vercel/next.js" title="Next.js"><img alt="Next.js" src="./docs/assets/oss/nextjs.svg" width="90" height="90"></a>
+  <a href="https://github.com/nodejs/node" title="Node.js"><img alt="Node.js" src="./docs/assets/oss/nodejs.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/jqlang/jq" title="jq"><img alt="jq" src="./docs/assets/oss/jq.svg" width="100" height="100"></a>
-  <a href="https://www.json.org" title="JSON"><img alt="JSON" src="./docs/assets/oss/json.svg" width="100" height="100"></a>
-  <a href="https://daringfireball.net/projects/markdown/" title="Markdown"><img alt="Markdown" src="./docs/assets/oss/markdown.svg" width="100" height="100"></a>
-  <a href="https://github.com/PyO3/maturin" title="Maturin"><img alt="Maturin" src="./docs/assets/oss/maturin.svg" width="100" height="100"></a>
-  <a href="https://github.com/modelcontextprotocol" title="MCP"><img alt="MCP" src="./docs/assets/oss/mcp.svg" width="100" height="100"></a>
-  <a href="https://github.com/mermaid-js/mermaid" title="Mermaid"><img alt="Mermaid" src="./docs/assets/oss/mermaid.svg" width="100" height="100"></a>
+  <a href="https://github.com/npm/cli" title="npm"><img alt="npm" src="./docs/assets/oss/npm.svg" width="90" height="90"></a>
+  <a href="https://github.com/nuxt/nuxt" title="Nuxt"><img alt="Nuxt" src="./docs/assets/oss/nuxt.svg" width="90" height="90"></a>
+  <a href="https://github.com/pandas-dev/pandas" title="Pandas"><img alt="Pandas" src="./docs/assets/oss/pandas.svg" width="90" height="90"></a>
+  <a href="https://github.com/pdm-project/pdm" title="PDM"><img alt="PDM" src="./docs/assets/oss/pdm.svg" width="90" height="90"></a>
+  <a href="https://github.com/pnpm/pnpm" title="pnpm"><img alt="pnpm" src="./docs/assets/oss/pnpm.svg" width="90" height="90"></a>
+  <a href="https://github.com/python-poetry/poetry" title="Poetry"><img alt="Poetry" src="./docs/assets/oss/poetry.svg" width="90" height="90"></a>
+  <a href="https://github.com/PowerShell/PowerShell" title="PowerShell"><img alt="PowerShell" src="./docs/assets/oss/powershell.svg" width="90" height="90"></a>
+  <a href="https://github.com/protocolbuffers/protobuf" title="Protobuf"><img alt="Protobuf" src="./docs/assets/oss/protobuf.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/python/mypy" title="Mypy"><img alt="Mypy" src="./docs/assets/oss/mypy.svg" width="100" height="100"></a>
-  <a href="https://github.com/dotnet/runtime" title=".NET"><img alt=".NET" src="./docs/assets/oss/dotnet.svg" width="100" height="100"></a>
-  <a href="https://github.com/vercel/next.js" title="Next.js"><img alt="Next.js" src="./docs/assets/oss/nextjs.svg" width="100" height="100"></a>
-  <a href="https://github.com/nodejs/node" title="Node.js"><img alt="Node.js" src="./docs/assets/oss/nodejs.svg" width="100" height="100"></a>
-  <a href="https://github.com/npm/cli" title="npm"><img alt="npm" src="./docs/assets/oss/npm.svg" width="100" height="100"></a>
-  <a href="https://github.com/nuxt/nuxt" title="Nuxt"><img alt="Nuxt" src="./docs/assets/oss/nuxt.svg" width="100" height="100"></a>
+  <a href="https://github.com/pydantic/pydantic" title="Pydantic"><img alt="Pydantic" src="./docs/assets/oss/pydantic.svg" width="90" height="90"></a>
+  <a href="https://github.com/pypa" title="PyPA"><img alt="PyPA" src="./docs/assets/oss/pypa.svg" width="90" height="90"></a>
+  <a href="https://github.com/pypi/warehouse" title="PyPI"><img alt="PyPI" src="./docs/assets/oss/pypi.svg" width="90" height="90"></a>
+  <a href="https://github.com/pytest-dev/pytest" title="Pytest"><img alt="Pytest" src="./docs/assets/oss/pytest.svg" width="90" height="90"></a>
+  <a href="https://github.com/python/cpython" title="Python"><img alt="Python" src="./docs/assets/oss/python.svg" width="90" height="90"></a>
+  <a href="https://github.com/rayon-rs/rayon" title="Rayon"><img alt="Rayon" src="./docs/assets/oss/rayon.svg" width="90" height="90"></a>
+  <a href="https://github.com/ruby/ruby" title="Ruby"><img alt="Ruby" src="./docs/assets/oss/ruby.svg" width="90" height="90"></a>
+  <a href="https://github.com/rubygems/rubygems" title="RubyGems"><img alt="RubyGems" src="./docs/assets/oss/rubygems.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/pandas-dev/pandas" title="Pandas"><img alt="Pandas" src="./docs/assets/oss/pandas.svg" width="100" height="100"></a>
-  <a href="https://github.com/pdm-project/pdm" title="PDM"><img alt="PDM" src="./docs/assets/oss/pdm.svg" width="100" height="100"></a>
-  <a href="https://github.com/pnpm/pnpm" title="pnpm"><img alt="pnpm" src="./docs/assets/oss/pnpm.svg" width="100" height="100"></a>
-  <a href="https://github.com/python-poetry/poetry" title="Poetry"><img alt="Poetry" src="./docs/assets/oss/poetry.svg" width="100" height="100"></a>
-  <a href="https://github.com/PowerShell/PowerShell" title="PowerShell"><img alt="PowerShell" src="./docs/assets/oss/powershell.svg" width="100" height="100"></a>
-  <a href="https://github.com/protocolbuffers/protobuf" title="Protobuf"><img alt="Protobuf" src="./docs/assets/oss/protobuf.svg" width="100" height="100"></a>
+  <a href="https://github.com/astral-sh/ruff" title="Ruff"><img alt="Ruff" src="./docs/assets/oss/ruff.svg" width="90" height="90"></a>
+  <a href="https://github.com/rust-lang/rust" title="Rust"><img alt="Rust" src="./docs/assets/oss/rust.svg" width="90" height="90"></a>
+  <a href="https://github.com/RustCrypto/hashes" title="RustCrypto"><img alt="RustCrypto" src="./docs/assets/oss/rustcrypto.svg" width="90" height="90"></a>
+  <a href="https://github.com/serde-rs/serde" title="Serde"><img alt="Serde" src="./docs/assets/oss/serde.svg" width="90" height="90"></a>
+  <a href="https://github.com/pypa/setuptools" title="Setuptools"><img alt="Setuptools" src="./docs/assets/oss/setuptools.svg" width="90" height="90"></a>
+  <a href="https://github.com/badges/shields" title="Shields.io"><img alt="Shields.io" src="./docs/assets/oss/shields.svg" width="90" height="90"></a>
+  <a href="https://github.com/standard-schema/standard-schema" title="Standard Schema"><img alt="Standard Schema" src="./docs/assets/oss/standard-schema.svg" width="90" height="90"></a>
+  <a href="https://github.com/apache/subversion" title="Subversion"><img alt="Subversion" src="./docs/assets/oss/subversion.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/pydantic/pydantic" title="Pydantic"><img alt="Pydantic" src="./docs/assets/oss/pydantic.svg" width="100" height="100"></a>
-  <a href="https://github.com/pypa" title="PyPA"><img alt="PyPA" src="./docs/assets/oss/pypa.svg" width="100" height="100"></a>
-  <a href="https://github.com/pypi/warehouse" title="PyPI"><img alt="PyPI" src="./docs/assets/oss/pypi.svg" width="100" height="100"></a>
-  <a href="https://github.com/pytest-dev/pytest" title="Pytest"><img alt="Pytest" src="./docs/assets/oss/pytest.svg" width="100" height="100"></a>
-  <a href="https://github.com/python/cpython" title="Python"><img alt="Python" src="./docs/assets/oss/python.svg" width="100" height="100"></a>
-  <a href="https://github.com/rayon-rs/rayon" title="Rayon"><img alt="Rayon" src="./docs/assets/oss/rayon.svg" width="100" height="100"></a>
+  <a href="https://github.com/w3c/svgwg" title="SVG"><img alt="SVG" src="./docs/assets/oss/svg.svg" width="90" height="90"></a>
+  <a href="https://github.com/toml-lang/toml" title="TOML"><img alt="TOML" src="./docs/assets/oss/toml.svg" width="90" height="90"></a>
+  <a href="https://github.com/tree-sitter/tree-sitter" title="Tree-sitter"><img alt="Tree-sitter" src="./docs/assets/oss/tree-sitter.svg" width="90" height="90"></a>
+  <a href="https://github.com/vercel/turborepo" title="Turborepo"><img alt="Turborepo" src="./docs/assets/oss/turborepo.svg" width="90" height="90"></a>
+  <a href="https://github.com/fastapi/typer" title="Typer"><img alt="Typer" src="./docs/assets/oss/typer.svg" width="90" height="90"></a>
+  <a href="https://github.com/microsoft/TypeScript" title="TypeScript"><img alt="TypeScript" src="./docs/assets/oss/typescript.svg" width="90" height="90"></a>
+  <a href="https://github.com/astral-sh/uv" title="uv"><img alt="uv" src="./docs/assets/oss/uv.svg" width="90" height="90"></a>
+  <a href="https://github.com/pypa/virtualenv" title="Virtualenv"><img alt="Virtualenv" src="./docs/assets/oss/virtualenv.svg" width="90" height="90"></a>
   <br>
-  <a href="https://github.com/ruby/ruby" title="Ruby"><img alt="Ruby" src="./docs/assets/oss/ruby.svg" width="100" height="100"></a>
-  <a href="https://github.com/rubygems/rubygems" title="RubyGems"><img alt="RubyGems" src="./docs/assets/oss/rubygems.svg" width="100" height="100"></a>
-  <a href="https://github.com/astral-sh/ruff" title="Ruff"><img alt="Ruff" src="./docs/assets/oss/ruff.svg" width="100" height="100"></a>
-  <a href="https://github.com/rust-lang/rust" title="Rust"><img alt="Rust" src="./docs/assets/oss/rust.svg" width="100" height="100"></a>
-  <a href="https://github.com/RustCrypto/hashes" title="RustCrypto"><img alt="RustCrypto" src="./docs/assets/oss/rustcrypto.svg" width="100" height="100"></a>
-  <a href="https://github.com/serde-rs/serde" title="Serde"><img alt="Serde" src="./docs/assets/oss/serde.svg" width="100" height="100"></a>
-  <br>
-  <a href="https://github.com/pypa/setuptools" title="Setuptools"><img alt="Setuptools" src="./docs/assets/oss/setuptools.svg" width="100" height="100"></a>
-  <a href="https://github.com/badges/shields" title="Shields.io"><img alt="Shields.io" src="./docs/assets/oss/shields.svg" width="100" height="100"></a>
-  <a href="https://github.com/standard-schema/standard-schema" title="Standard Schema"><img alt="Standard Schema" src="./docs/assets/oss/standard-schema.svg" width="100" height="100"></a>
-  <a href="https://github.com/apache/subversion" title="Subversion"><img alt="Subversion" src="./docs/assets/oss/subversion.svg" width="100" height="100"></a>
-  <a href="https://github.com/w3c/svgwg" title="SVG"><img alt="SVG" src="./docs/assets/oss/svg.svg" width="100" height="100"></a>
-  <a href="https://github.com/toml-lang/toml" title="TOML"><img alt="TOML" src="./docs/assets/oss/toml.svg" width="100" height="100"></a>
-  <br>
-  <a href="https://github.com/tree-sitter/tree-sitter" title="Tree-sitter"><img alt="Tree-sitter" src="./docs/assets/oss/tree-sitter.svg" width="100" height="100"></a>
-  <a href="https://github.com/vercel/turborepo" title="Turborepo"><img alt="Turborepo" src="./docs/assets/oss/turborepo.svg" width="100" height="100"></a>
-  <a href="https://github.com/fastapi/typer" title="Typer"><img alt="Typer" src="./docs/assets/oss/typer.svg" width="100" height="100"></a>
-  <a href="https://github.com/microsoft/TypeScript" title="TypeScript"><img alt="TypeScript" src="./docs/assets/oss/typescript.svg" width="100" height="100"></a>
-  <a href="https://github.com/astral-sh/uv" title="uv"><img alt="uv" src="./docs/assets/oss/uv.svg" width="100" height="100"></a>
-  <a href="https://github.com/pypa/virtualenv" title="Virtualenv"><img alt="Virtualenv" src="./docs/assets/oss/virtualenv.svg" width="100" height="100"></a>
-  <br>
-  <a href="https://github.com/microsoft/vscode" title="VS Code"><img alt="VS Code" src="./docs/assets/oss/vscode.svg" width="100" height="100"></a>
-  <a href="https://github.com/yaml/yaml-spec" title="YAML"><img alt="YAML" src="./docs/assets/oss/yaml.svg" width="100" height="100"></a>
-  <a href="https://github.com/yarnpkg/berry" title="Yarn"><img alt="Yarn" src="./docs/assets/oss/yarn.svg" width="100" height="100"></a>
-  <a href="https://github.com/zed-industries/zed" title="Zed"><img alt="Zed" src="./docs/assets/oss/zed.svg" width="100" height="100"></a>
-  <a href="https://github.com/colinhacks/zod" title="Zod"><img alt="Zod" src="./docs/assets/oss/zod.svg" width="100" height="100"></a>
-  <a href="https://github.com/zsh-users/zsh" title="Zsh"><img alt="Zsh" src="./docs/assets/oss/zsh.svg" width="100" height="100"></a>
+  <a href="https://github.com/microsoft/vscode" title="VS Code"><img alt="VS Code" src="./docs/assets/oss/vscode.svg" width="90" height="90"></a>
+  <a href="https://github.com/yaml/yaml-spec" title="YAML"><img alt="YAML" src="./docs/assets/oss/yaml.svg" width="90" height="90"></a>
+  <a href="https://github.com/yarnpkg/berry" title="Yarn"><img alt="Yarn" src="./docs/assets/oss/yarn.svg" width="90" height="90"></a>
+  <a href="https://github.com/zed-industries/zed" title="Zed"><img alt="Zed" src="./docs/assets/oss/zed.svg" width="90" height="90"></a>
+  <a href="https://github.com/colinhacks/zod" title="Zod"><img alt="Zod" src="./docs/assets/oss/zod.svg" width="90" height="90"></a>
+  <a href="https://github.com/zsh-users/zsh" title="Zsh"><img alt="Zsh" src="./docs/assets/oss/zsh.svg" width="90" height="90"></a>
 </p>
 
 <p align="center">
