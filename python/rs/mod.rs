@@ -29,7 +29,7 @@ pub const PYTHON_PACK_STANDARDS: &str = "\
 - **Restrained Native Comments & Inline Overrides**: use `\"\"\"...\"\"\"` and `#` sparingly for genuinely complex algorithms or invariants; inline suppression comments ( `# noqa: ...`, `# pyright: ignore[...]`, `# type: ignore[...]`, `# ah: ignore` ) are permitted when intentionally overriding a static lint or type diagnostic.
 - **Python Quality & Failsafe Gates**: Round End ( `-n` ) and optional Build ( `-b` ) enforce PEP 8 spacing & naming, PEP 440/621 `pyproject.toml`, `<= 60`-char `@ah`, and failsafes `ruff` + `basedpyright` ( auto-provisioned into `~/.autohouse/packs/py/tools` by `ah -l py` when missing ).";
 
-pub const PYTHON_PACK_VERSION: &str = "0.7.6";
+pub const PYTHON_PACK_VERSION: &str = "0.7.7";
 
 pub const PYTHON_LANGUAGE_PACK: LanguagePackDescriptor = LanguagePackDescriptor {
     code: "py",

@@ -2,7 +2,11 @@
 
 [← Back Home](../README.md)
 
-## v0.7.6 ( Current )
+## v0.7.7 ( Current )
+
+- **Non-Bypassable `<= 60`-Char `# @ah:` Contract Parity**: Removed the `# ah: ignore` length-exemption branch from `# @ah:` legacy comment parsing so zero-dependency `# @ah:` summaries enforce the exact same non-bypassable `<= 60`-char single-line limit as `.whl` `@ah("...")` decorators ( while retaining `# ah: ignore` for PEP 8 naming and indentation overrides ).
+
+## v0.7.6
 
 - **Zero-Read `( mtime, size )` Stat Fast Path & Merkle Call-Graph Cache**: Added `racy-git`-guarded ( `>= 3s` settled timestamp ) metadata short-circuiting in `MemoryCache` and `scanner.rs` so warm `-e` / `-t` / `-s` scans skip `fs::read` and `SHA-256` disk I/O across unchanged files, alongside Merkle tree-digest caching of `ProjectCallGraph` in `daemon.rs`.
 - **Two-Tier `.whl` `O(1)` AST Fast Path, `extract_ah_note()` & `# @ah:` Legacy Fallback**: Modules importing `auto_house` run strictly on the `O(1)` direct AST-node fast path ( skipping comment-trivia scanning ) and gain runtime class/function/property reflection via `extract_ah_note()`, while external zero-dependency legacy scripts without `auto_house` automatically fall back to `# @ah: <summary>` comments under the same `<= 60`-char gate.

@@ -9045,14 +9045,14 @@ def ping_gateway() -> bool:
         Some("Run legacy health ping")
     );
 
-    // 61-char `# @ah:` rejected unless `# ah: ignore` is present
+    // >60-char `# @ah:` is strictly rejected with zero `# ah: ignore` bypass (matching `@ah("...")`)
     let too_long = format!("# @ah: {}\ndef f() -> None:\n    pass\n", "x".repeat(61));
     assert!(parse_python_source(&too_long).is_err());
-    let suppressed = format!(
+    let attempted_bypass = format!(
         "# @ah: {}  # ah: ignore\ndef f() -> None:\n    pass\n",
         "x".repeat(61)
     );
-    assert!(parse_python_source(&suppressed).is_ok());
+    assert!(parse_python_source(&attempted_bypass).is_err());
 
     // 3. `racy-git` `(mtime, size)` fast path & `ProjectCallGraph` Merkle cache reuse:
     let tmp = TempDir::new().unwrap();

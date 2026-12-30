@@ -176,18 +176,12 @@ fn apply_legacy_comment_ah_fallbacks(
             continue;
         };
 
-        let mut summary_slice = after_tag.trim();
-        let mut ignore_len = false;
-        if let Some(idx) = summary_slice.to_ascii_lowercase().rfind("# ah: ignore") {
-            ignore_len = true;
-            summary_slice = summary_slice[..idx].trim();
-        }
-
+        let summary_slice = after_tag.trim();
         if summary_slice.is_empty() {
             bail!("line {line_no}: `# @ah:` summary cannot be empty");
         }
         let char_count = summary_slice.chars().count();
-        if !ignore_len && char_count > AH_MAX_SUMMARY_CHARS {
+        if char_count > AH_MAX_SUMMARY_CHARS {
             bail!(
                 "line {line_no}: `# @ah:` summary exceeds {} characters (got {} chars): {:?}",
                 AH_MAX_SUMMARY_CHARS,
