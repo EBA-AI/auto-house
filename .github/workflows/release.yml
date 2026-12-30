@@ -147,3 +147,101 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist-py/
+
+  sync-homebrew-tap:
+    name: Sync Homebrew Tap Formula ( Optional )
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-binaries, publish-github-release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bin-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Populate Formula/auto-house.rb SHA-256s & push to homebrew-tap
+        shell: bash
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HOMEBREW_TAP_TOKEN:-}" ]; then
+            echo "HOMEBREW_TAP_TOKEN secret is not configured; skipping automatic Homebrew tap sync."
+            exit 0
+          fi
+
+          VER="${GITHUB_REF_NAME#v}"
+          TAP_REPO="${HOMEBREW_TAP_REPO:-${GITHUB_REPOSITORY_OWNER}/homebrew-tap}"
+
+          read_sha() {
+            local target="$1"
+            local file="release-assets/auto-house-v${VER}-${target}.tar.gz.sha256"
+            if [ ! -f "${file}" ]; then
+              echo "::error::Missing checksum sidecar: ${file}"
+              exit 1
+            fi
+            local sha
+            sha="$(awk '{print $1}' "${file}" | tr '[:upper:]' '[:lower:]')"
+            if [[ ! "${sha}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Invalid 64-hex SHA-256 in ${file}: ${sha}"
+              exit 1
+            fi
+            printf '%s' "${sha}"
+          }
+
+          SHA_MAC_ARM="$(read_sha "aarch64-apple-darwin")"
+          SHA_MAC_X64="$(read_sha "x86_64-apple-darwin")"
+          SHA_LIN_ARM="$(read_sha "aarch64-unknown-linux-musl")"
+          SHA_LIN_X64="$(read_sha "x86_64-unknown-linux-musl")"
+
+          python3 - "${VER}" "${GITHUB_REPOSITORY}" "${SHA_MAC_ARM}" "${SHA_MAC_X64}" "${SHA_LIN_ARM}" "${SHA_LIN_X64}" <<'PY'
+          import pathlib, re, sys
+
+          ver, repo, mac_arm, mac_x64, lin_arm, lin_x64 = sys.argv[1:7]
+          src = pathlib.Path("Formula/auto-house.rb").read_text(encoding="utf-8")
+          src = re.sub(r'GITHUB_REPO\s*=\s*"[^"]+"\.freeze', f'GITHUB_REPO = "{repo}".freeze', src, count=1)
+          src = re.sub(r'version\s+"[^"]+"', f'version "{ver}"', src, count=1)
+          src = "\n".join(
+              line for line in src.splitlines()
+              if "# Template checksum slots" not in line
+          ) + "\n"
+          replacements = {
+              "__SHA256_MACOS_AARCH64__": mac_arm,
+              "__SHA256_MACOS_X86_64__": mac_x64,
+              "__SHA256_LINUX_AARCH64__": lin_arm,
+              "__SHA256_LINUX_X86_64__": lin_x64,
+          }
+          for placeholder, digest in replacements.items():
+              assert placeholder in src, f"Missing placeholder {placeholder} in Formula/auto-house.rb"
+              src = src.replace(placeholder, digest)
+          assert "__SHA256_" not in src, "Unreplaced __SHA256_ slot remained in rendered formula"
+          pathlib.Path("/tmp/rendered-auto-house.rb").write_text(src, encoding="utf-8")
+          PY
+
+          AUTH_B64="$(printf 'x-access-token:%s' "${HOMEBREW_TAP_TOKEN}" | base64 | tr -d '\n')"
+          rm -rf /tmp/homebrew-tap
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+            clone "https://github.com/${TAP_REPO}.git" /tmp/homebrew-tap
+
+          cd /tmp/homebrew-tap
+          if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git checkout -B main
+          fi
+          mkdir -p Formula
+          cp /tmp/rendered-auto-house.rb Formula/auto-house.rb
+          git add Formula/auto-house.rb
+          if git diff --cached --quiet; then
+            echo "Formula/auto-house.rb in ${TAP_REPO} is already up to date at v${VER}."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "auto-house ${VER}"
+          BRANCH="$(git symbolic-ref --short HEAD)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+            push -u origin "${BRANCH}"
