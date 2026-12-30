@@ -1,6 +1,6 @@
 [package]
 name = "auto-house"
-version = "0.7.3"
+version = "0.7.4"
 edition = "2024"
 description = "AutoHouse standalone multi-language AST structural scanner ( -e ), call tree ( -t ), source inspector ( -s ), refs ( -r ), sequential full-project audit ( -f ), scoped editor ( -c ), quality builder ( -b ), Git release confirm ( -y ), round end ( -n ), 30-round undo ( -u ), language pack manager ( -l / -i ), plugin manager ( -p ), self-upgrade ( --upgrade ), and self-destruct purge ( --purge )"
 readme = "README.md"

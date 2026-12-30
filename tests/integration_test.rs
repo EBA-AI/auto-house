@@ -6389,6 +6389,33 @@ fn test_v072_final_sequential_audit_chunking_gate_lock_post_edit_invalidation_an
 
     // ── 8. Bare Base Installation ( Zero Language Packs & Zero Host Plugins ): Commands Never Disappear, Base Works, `[py]` Prompts ──
     let bare_home = TempDir::new().unwrap();
+    let zero_arg_out = Command::new(ah_bin)
+        .env("AH_HOME", bare_home.path())
+        .output()
+        .unwrap();
+    assert!(
+        zero_arg_out.status.success(),
+        "bare `ah` with zero arguments should exit 0 with clean help overview"
+    );
+    let zero_arg_txt = String::from_utf8_lossy(&zero_arg_out.stdout);
+    assert!(zero_arg_txt.contains("Usage: ah <FLAG> [OPTIONS] [ARGS]..."));
+    assert!(zero_arg_txt.contains("AST Inspection & Audit:"));
+    assert!(zero_arg_txt.contains("Quick Start:"));
+    assert!(
+        !zero_arg_txt.contains("--hook") && !zero_arg_txt.contains("<--elements|"),
+        "bare `ah` must never leak hidden internal flags or raw ArgGroup walls"
+    );
+
+    let missing_flag_out = Command::new(ah_bin)
+        .env("AH_HOME", bare_home.path())
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(!missing_flag_out.status.success());
+    let missing_flag_err = String::from_utf8_lossy(&missing_flag_out.stderr);
+    assert!(missing_flag_err.contains("missing command flag"));
+    assert!(!missing_flag_err.contains("--hook"));
+
     let bare_help = Command::new(ah_bin)
         .env("AH_HOME", bare_home.path())
         .arg("--help")

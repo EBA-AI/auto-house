@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use anyhow::{Context, Result, bail};
-use clap::{ArgGroup, Parser};
+use clap::{CommandFactory, Parser};
 use serde_json::json;
 
 use auto_house::cache::{MemoryCache, load_config};
@@ -33,28 +33,29 @@ use auto_house::mcp::{build_monitor_mcp_payload, run_mcp_stdio_server};
 use auto_house::plugin::{install_plugin, run_hook_handler};
 use auto_house::scanner::scan_project;
 
+const CLI_AFTER_HELP: &str = "\
+Quick Start:
+  ah -l py                 Install Python [py] AST support & @ah runtime
+  ah -p antigravity        Install Google Antigravity MCP & UI plugin
+  ah -e <PATH>             Scan project AST structural outline
+  ah -t <PATH>             Build project-wide call-flow topology tree";
+
 /// AutoHouse Multi-Language AST Analyzer & Editor ( `ah` )
 #[derive(Debug, Parser)]
 #[command(
     name = "ah",
     version,
-    about = "AutoHouse AST structural scanner ( -e ), call tree ( -t ), source inspector ( -s ), refs ( -r ), sequential full-project audit ( -f ), scoped editor ( -c ), builder ( -b ), Git release confirm ( -y ), round end ( -n ), 30-round undo ( -u ), language pack manager ( -l / -i ), plugin manager ( -p ), self-upgrade ( --upgrade ), and self-destruct purge ( --purge )",
-    group(
-        ArgGroup::new("action")
-            .required(true)
-            .multiple(true)
-            .args([
-                "elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language",
-                "end", "undo", "installed", "upgrade", "purge", "monitor",
-                "mcp", "hook", "memory", "status", "stop", "daemon"
-            ])
-    )
+    about = "AutoHouse ( ah ) — Multi-language AST scanner, call tree, scoped AI editor & 30-round time machine",
+    override_usage = "ah <FLAG> [OPTIONS] [ARGS]...",
+    after_help = CLI_AFTER_HELP
 )]
 struct Cli {
+    // ── AST Inspection & Audit ───────────────────────────────────────────────
     /// Scan a project root ( or source file ) and output structural elements
     #[arg(
         short = 'e',
         long = "elements",
+        help_heading = "AST Inspection & Audit",
         conflicts_with_all = ["tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     elements: bool,
@@ -63,6 +64,7 @@ struct Cli {
     #[arg(
         short = 't',
         long = "tree",
+        help_heading = "AST Inspection & Audit",
         conflicts_with_all = ["elements", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "memory", "status", "stop", "daemon"]
     )]
     tree: bool,
@@ -71,14 +73,25 @@ struct Cli {
     #[arg(
         short = 's',
         long = "see",
+        help_heading = "AST Inspection & Audit",
         conflicts_with_all = ["elements", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "memory", "status", "stop", "daemon"]
     )]
     see: bool,
+
+    /// Disable folding in `-s` / `--see` and output complete, unomitted source code
+    #[arg(
+        short = 'a',
+        long = "all",
+        requires = "see",
+        help_heading = "AST Inspection & Audit"
+    )]
+    all: bool,
 
     /// Locate all exact AST reference/call sites of a symbol ( module, class, function, method, variable, or attribute ) across the project
     #[arg(
         short = 'r',
         long = "refs",
+        help_heading = "AST Inspection & Audit",
         conflicts_with_all = ["elements", "tree", "see", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     refs: bool,
@@ -87,60 +100,29 @@ struct Cli {
     #[arg(
         short = 'f',
         long = "final",
+        help_heading = "AST Inspection & Audit",
         conflicts_with_all = ["elements", "tree", "see", "refs", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     final_audit: bool,
 
     /// Restart `-f` / `--final` sequential audit back at File 1 Part 1
-    #[arg(long = "final-reset", requires = "final_audit")]
+    #[arg(
+        long = "final-reset",
+        requires = "final_audit",
+        help_heading = "AST Inspection & Audit"
+    )]
     final_reset: bool,
 
+    // ── Editing, History & Release ───────────────────────────────────────────
     /// Scaffold or modify source code ( `init`, `pkg`, `script`, `add`, `edit`, or `json` ) reading code payload from stdin Heredoc
     #[arg(
         short = 'c',
         long = "change",
         value_name = "ACTION",
+        help_heading = "Editing, History & Release",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     change: Option<String>,
-
-    /// Run language quality & failsafe gates, package distributable artifacts, and stage GitHub release ( `git add -A` + `git status` )
-    #[arg(
-        short = 'b',
-        long = "build",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    build: bool,
-
-    /// Confirm staged GitHub release prepared by `-b`, or confirm full `--purge` self-destruct non-interactively
-    #[arg(
-        short = 'y',
-        long = "yes",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "plugin", "language", "end", "undo", "installed", "upgrade", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    yes: bool,
-
-    /// Install or sync an AutoHouse AI host plugin ( e.g. `antigravity` ), or omit `<HOST>` to list host plugins
-    #[arg(
-        short = 'p',
-        long = "plugin",
-        value_name = "HOST",
-        num_args = 0..=1,
-        default_missing_value = "",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    plugin: Option<String>,
-
-    /// Install or sync a language support pack ( e.g. `py` ) and inject its runtime package into active toolchains, or omit `<LANG>` to list catalog
-    #[arg(
-        short = 'l',
-        long = "language",
-        value_name = "LANG",
-        num_args = 0..=1,
-        default_missing_value = "",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    language: Option<String>,
 
     /// Seal uncommitted file modifications from the current round into the persistent 30-round rollback history ( after running quality gates )
     #[arg(
@@ -149,6 +131,7 @@ struct Cli {
         value_name = "NOTE",
         num_args = 0..=1,
         default_missing_value = "",
+        help_heading = "Editing, History & Release",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     end: Option<String>,
@@ -160,21 +143,87 @@ struct Cli {
         value_name = "ROUND_ID",
         num_args = 0..=1,
         default_missing_value = "",
+        help_heading = "Editing, History & Release",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     undo: Option<String>,
+
+    /// Force `-u` / `--undo` rollback even if target files were modified outside AutoHouse since the last round
+    #[arg(
+        long = "force",
+        requires = "undo",
+        help_heading = "Editing, History & Release"
+    )]
+    force: bool,
+
+    /// Run language quality & failsafe gates, package distributable artifacts, and stage GitHub release ( `git add -A` + `git status` )
+    #[arg(
+        short = 'b',
+        long = "build",
+        help_heading = "Editing, History & Release",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    build: bool,
+
+    /// Format spacing and run all syntax / `@ah` gate checks in `-b` without building wheel artifacts
+    #[arg(
+        long = "check-only",
+        requires = "build",
+        help_heading = "Editing, History & Release"
+    )]
+    check_only: bool,
+
+    /// Confirm staged GitHub release prepared by `-b`, or confirm full `--purge` self-destruct non-interactively
+    #[arg(
+        short = 'y',
+        long = "yes",
+        help_heading = "Editing, History & Release",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "plugin", "language", "end", "undo", "installed", "upgrade", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    yes: bool,
+
+    // ── Extensions & Distribution ────────────────────────────────────────────
+    /// Install or sync a language support pack ( e.g. `py` ) and inject its runtime package into active toolchains, or omit `<LANG>` to list catalog
+    #[arg(
+        short = 'l',
+        long = "language",
+        value_name = "LANG",
+        num_args = 0..=1,
+        default_missing_value = "",
+        help_heading = "Extensions & Distribution",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    language: Option<String>,
 
     /// List currently installed AutoHouse language support packs ( e.g. `py` )
     #[arg(
         short = 'i',
         long = "installed",
+        help_heading = "Extensions & Distribution",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     installed: bool,
 
+    /// Install or sync an AutoHouse AI host plugin ( e.g. `antigravity` ), or omit `<HOST>` to list host plugins
+    #[arg(
+        short = 'p',
+        long = "plugin",
+        value_name = "HOST",
+        num_args = 0..=1,
+        default_missing_value = "",
+        help_heading = "Extensions & Distribution",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    plugin: Option<String>,
+
+    /// Override target plugins root directory for `-p`, `-l`, `--purge`, or `--upgrade` ( for custom or isolated installs )
+    #[arg(long = "plugin-dir", help_heading = "Extensions & Distribution")]
+    plugin_dir: Option<PathBuf>,
+
     /// Upgrade AutoHouse to the latest release ( delegates to Homebrew on `brew` installs, or GitHub Releases when standalone )
     #[arg(
         long = "upgrade",
+        help_heading = "Extensions & Distribution",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     upgrade: bool,
@@ -185,24 +234,10 @@ struct Cli {
         value_name = "TARGET",
         num_args = 0..=1,
         default_missing_value = "",
+        help_heading = "Extensions & Distribution",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "plugin", "language", "end", "undo", "installed", "upgrade", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
     )]
     purge: Option<String>,
-
-    /// Force `-u` / `--undo` rollback even if target files were modified outside AutoHouse since the last round
-    #[arg(long = "force", requires = "undo")]
-    force: bool,
-
-    /// Run as a standalone `stdio` JSON-RPC 2.0 Model Context Protocol ( MCP ) server ( works with or without Antigravity )
-    #[arg(
-        long = "mcp",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    mcp: bool,
-
-    /// Disable folding in `-s` / `--see` and output complete, unomitted source code
-    #[arg(short = 'a', long = "all", requires = "see")]
-    all: bool,
 
     /// Positional arguments ( `<PATH>`, `<TARGET> <PATH>`, etc. )
     #[arg(value_name = "ARGS")]
@@ -210,92 +245,135 @@ struct Cli {
 
     // ── `-c` / `--change` Modifier Flags ─────────────────────────────────────
     /// Explicit `.py` file path for `-c` / `--change`
-    #[arg(long = "file", requires = "change")]
+    #[arg(
+        long = "file",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
     file: Option<String>,
 
-    /// Package/project name override for `-c init`
-    #[arg(long = "name", requires = "change")]
-    name: Option<String>,
-
-    /// Concise single-line `<= 60`-char `ah("...")` module summary for `-c init|pkg|script`
-    #[arg(long = "summary", requires = "change")]
-    summary: Option<String>,
-
-    /// Mandatory author name for `-c init` `[project].authors` ( AI must ask user if unknown )
-    #[arg(long = "author-name", requires = "change")]
-    author_name: Option<String>,
-
-    /// Mandatory author email for `-c init` `[project].authors` ( AI must ask user if unknown )
-    #[arg(long = "author-email", requires = "change")]
-    author_email: Option<String>,
-
-    /// 1-based line number after which `-c add` inserts code ( `0` = top of file )
-    #[arg(long = "after", requires = "change")]
-    after: Option<usize>,
-
     /// 1-based inclusive line range `<START>-<END>` ( or `<LINE>` ) for `-c edit`
-    #[arg(long = "lines", requires = "change")]
+    #[arg(
+        long = "lines",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
     lines: Option<String>,
 
     /// First `min(8, len)` trimmed characters of `start_line` for `-c edit`
-    #[arg(long = "head", requires = "change")]
+    #[arg(
+        long = "head",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
     head: Option<String>,
 
     /// Last `min(8, len)` trimmed characters of `end_line` for `-c edit`
-    #[arg(long = "tail", requires = "change")]
+    #[arg(
+        long = "tail",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
     tail: Option<String>,
 
+    /// 1-based line number after which `-c add` inserts code ( `0` = top of file )
+    #[arg(
+        long = "after",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
+    after: Option<usize>,
+
+    /// Concise single-line `<= 60`-char `ah("...")` module summary for `-c init|pkg|script`
+    #[arg(
+        long = "summary",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
+    summary: Option<String>,
+
+    /// Package/project name override for `-c init`
+    #[arg(
+        long = "name",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
+    name: Option<String>,
+
+    /// Mandatory author name for `-c init` `[project].authors` ( AI must ask user if unknown )
+    #[arg(
+        long = "author-name",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
+    author_name: Option<String>,
+
+    /// Mandatory author email for `-c init` `[project].authors` ( AI must ask user if unknown )
+    #[arg(
+        long = "author-email",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
+    author_email: Option<String>,
+
     /// Allow overwriting existing files in `-c init|pkg|script`
-    #[arg(long = "overwrite", requires = "change")]
+    #[arg(
+        long = "overwrite",
+        requires = "change",
+        help_heading = "Change Modifiers ( -c )"
+    )]
     overwrite: bool,
 
-    // ── `-b` / `--build` & `-p` / `--plugin` Modifier Flags ──────────────────
-    /// Format spacing and run all syntax / `@ah` gate checks in `-b` without building wheel artifacts
-    #[arg(long = "check-only", requires = "build")]
-    check_only: bool,
+    // ── Daemon & Runtime Flags ───────────────────────────────────────────────
+    /// Show combined AutoHouse console snapshot ( daemon cache, installed language packs, extensions catalog, and 30-round history )
+    #[arg(
+        long = "monitor",
+        help_heading = "Daemon & Runtime",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    monitor: bool,
 
-    /// Override target plugins root directory for `-p`, `-l`, `--purge`, or `--upgrade` ( for custom or isolated installs )
-    #[arg(long = "plugin-dir")]
-    plugin_dir: Option<PathBuf>,
+    /// Show current background memory cache daemon status
+    #[arg(
+        long = "status",
+        help_heading = "Daemon & Runtime",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "mcp", "hook", "all", "memory", "stop", "daemon"]
+    )]
+    status: bool,
 
-    // ── Daemon & Output Flags ────────────────────────────────────────────────
     /// Set the resident in-memory cache limit in MB ( default: 800 MB )
     #[arg(
         short = 'm',
         long = "memory",
         value_name = "MB",
+        help_heading = "Daemon & Runtime",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "mcp", "hook", "all", "status", "stop", "daemon"]
     )]
     memory: Option<usize>,
 
-    /// Show current background memory cache daemon status
-    #[arg(
-        long = "status",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "mcp", "hook", "all", "memory", "stop", "daemon"]
-    )]
-    status: bool,
-
-    /// Show combined AutoHouse console snapshot ( daemon cache, installed language packs, extensions catalog, and 30-round history )
-    #[arg(
-        long = "monitor",
-        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "mcp", "hook", "all", "memory", "status", "stop", "daemon"]
-    )]
-    monitor: bool,
-
     /// Immediately release cached memory and stop the background daemon
     #[arg(
         long = "stop",
+        help_heading = "Daemon & Runtime",
         conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "mcp", "hook", "all", "memory", "status", "daemon"]
     )]
     stop: bool,
 
-    /// Output structured JSON for programmatic consumption ( default is ultra-compact AI format )
-    #[arg(short = 'j', long = "json")]
-    json: bool,
-
     /// Run in-process without starting or querying the background cache daemon
-    #[arg(long = "no-daemon")]
+    #[arg(long = "no-daemon", help_heading = "Daemon & Runtime")]
     no_daemon: bool,
+
+    /// Run as a standalone `stdio` JSON-RPC 2.0 Model Context Protocol ( MCP ) server ( works with or without Antigravity )
+    #[arg(
+        long = "mcp",
+        help_heading = "Daemon & Runtime",
+        conflicts_with_all = ["elements", "tree", "see", "refs", "final_audit", "change", "build", "yes", "plugin", "language", "end", "undo", "installed", "upgrade", "purge", "monitor", "hook", "all", "memory", "status", "stop", "daemon"]
+    )]
+    mcp: bool,
+
+    /// Output structured JSON for programmatic consumption ( default is ultra-compact AI format )
+    #[arg(short = 'j', long = "json", help_heading = "Daemon & Runtime")]
+    json: bool,
 
     /// Internal flag: execute Antigravity lifecycle hook ( `pre-invocation`, `pre-tool-use`, `post-tool-use`, `stop` )
     #[arg(long = "hook", hide = true)]
@@ -308,6 +386,33 @@ struct Cli {
     /// Internal flag: override daemon idle auto-shutdown timeout in seconds ( default: 2700 = 45m )
     #[arg(long = "idle-timeout-secs", hide = true)]
     idle_timeout_secs: Option<u64>,
+}
+
+impl Cli {
+    fn has_action(&self) -> bool {
+        self.elements
+            || self.tree
+            || self.see
+            || self.refs
+            || self.final_audit
+            || self.change.is_some()
+            || self.build
+            || self.yes
+            || self.plugin.is_some()
+            || self.language.is_some()
+            || self.end.is_some()
+            || self.undo.is_some()
+            || self.installed
+            || self.upgrade
+            || self.purge.is_some()
+            || self.monitor
+            || self.mcp
+            || self.hook.is_some()
+            || self.memory.is_some()
+            || self.status
+            || self.stop
+            || self.daemon
+    }
 }
 
 fn parse_cli_args() -> Cli {
@@ -354,7 +459,22 @@ fn parse_cli_args() -> Cli {
         }
         normalized.push(arg);
     }
-    Cli::parse_from(normalized)
+    if normalized.len() <= 1 {
+        let mut cmd = Cli::command();
+        let _ = cmd.print_help();
+        let _ = writeln!(io::stdout());
+        std::process::exit(0);
+    }
+    let cli = Cli::parse_from(normalized);
+    if !cli.has_action() {
+        let mut cmd = Cli::command();
+        cmd.error(
+            clap::error::ErrorKind::MissingRequiredArgument,
+            "missing command flag ( e.g. `ah -e <PATH>`, `ah -t <PATH>`, `ah -l py`, or `ah -p antigravity`; run `ah --help` for all flags )",
+        )
+        .exit();
+    }
+    cli
 }
 
 fn main() -> Result<()> {

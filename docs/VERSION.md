@@ -4,7 +4,11 @@
 
 ---
 
-## v0.7.3 ( Current )
+## v0.7.4 ( Current )
+
+- **Structured Zero-Argument CLI Overview & Grouped `--help` Layout**: Running bare `ah` now prints a clean, logically grouped command overview ( `AST Inspection & Audit`, `Editing, History & Release`, `Extensions & Distribution`, `Change Modifiers ( -c )`, `Daemon & Runtime` ) with a 4-line `Quick Start` footer instead of a raw `ArgGroup` error wall, and hides internal plumbing flags ( `--hook`, `--daemon` ) from `Usage:`.
+
+## v0.7.3
 
 - **Ubuntu Cloud Cross-Compilation for macOS & PyPI Metadata Refinement**: Switched `apple-darwin` release builds in `release.yml` to `ubuntu-latest` + `cargo-zigbuild` ( eliminating hosted macOS runner queue bottlenecks ), added `cargo-zigbuild` and `Zig` to the `A–Z` Open-Source Acknowledgements wall, and refined the Python `@ah` package summary description for PyPI.
 

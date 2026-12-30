@@ -1,5 +1,8 @@
 # Version History
 
+## 0.7.4
+- Synchronized `@ah` runtime package version with AutoHouse `v0.7.4`.
+
 ## 0.7.3
 - Refined PyPI package summary description and synchronized `@ah` runtime version with AutoHouse `v0.7.3`.
 
