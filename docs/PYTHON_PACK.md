@@ -6,15 +6,11 @@
 
 Installing the `[py]` support pack ( `ah -l py` ) activates AutoHouse's `tree-sitter-python` AST engine, offline `@ah` annotation wheel, and isolated `ruff` + `basedpyright` failsafe checkers.
 
----
-
 ## 1. Strict Managed-Project Scope Isolation
 
 - **Root Markers**: A directory is treated as a managed Python project **only** when it ( or an ancestor up to `.git` ) contains `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements.txt`, or `Pipfile` ( or when scaffolding via `ah -c init` ).
 - **Zero Impact Elsewhere**: Non-Python repositories ( Rust, TypeScript, Go, C++, static sites ) and standalone scratch scripts outside Python project roots have **zero** scan or edit restrictions.
 - **Per-Round Context & Source-Read Rule ( With Antigravity Plugin )**: Inside a managed Python project, the AI calls `ah_elements` ( `-e` ) and `ah_tree` ( `-t` ) once per modification turn before editing any file, reads `.py` / `.pyi` source exclusively via `ah_see` ( `-s` folded by default or `-sa` full source — blind full-file `read_file` is blocked ), modifies `.py` / `.pyi` files exclusively via `ah_change` ( `-c` ), and may read or edit auxiliary config/doc files ( `pyproject.toml`, `.env`, `README.md` ) freely afterward.
-
----
 
 ## 2. Offline `@ah("...")` Runtime Package & Isolated Checkers
 
@@ -40,8 +36,6 @@ class SettlementConfig:
 
 2. **Isolated Failsafe Checkers ( `~/.autohouse/packs/py/tools/` )**: Provisions `ruff` and `basedpyright` inside a private AutoHouse virtual environment so project and system Python environments stay completely unpolluted.
 
----
-
 ## 3. Coding Governance, Heuristic Advisories & Escape Hatches
 
 - **Hard Quality Gates ( Enforced on `-c`, `-n`, and `-b` )**:
@@ -51,8 +45,6 @@ class SettlementConfig:
   - Because static heuristics may misidentify edge cases, all overlap and version hints are explicitly **non-mandatory advisories** evaluated autonomously by the AI.
 - **Respected Inline Escape Hatches**:
   - Intentional static overrides ( `# noqa: ...`, `# pyright: ignore[...]`, `# type: ignore[...]`, `# ah: ignore` ) are honored across AutoHouse's AST validator, `ruff`, and `basedpyright`.
-
----
 
 ## 4. Self-Contained Storage & Cross-OS Shared-FS Git Auto-Heal
 
@@ -65,8 +57,6 @@ class SettlementConfig:
 ```
 
 Before every Round End ( `-n` ) and Build ( `-b` / `-y` ), AutoHouse automatically heals Linux / macOS / Windows shared-mount ( SMB / NFS / WSL ) `.git/` hazards: removes `._*`, `.DS_Store`, `Thumbs.db`, `Desktop.ini`, and `:Zone.Identifier` metadata ghosts inside `.git/`, clears stale `.git/**/*.lock` files after age/stability probing, sets `core.trustctime=false`, and non-destructively rebuilds wedged `.git/index` state via `git reset --mixed HEAD` while preserving 100% of working-tree edits.
-
----
 
 ## Documentation
 

@@ -28,8 +28,6 @@
 - [Authors](#authors)
 - [License](#license)
 
----
-
 ## Highlights
 
 - **`< 1ms` AST Vision**: Uses memory-cached AST structure & call trees on every turn ( `-e` / `-t` / `-s` ) to stop blind token burn.
@@ -39,8 +37,6 @@
 - **Standalone & Zero-Residue**: Zero runtime dependencies; modular packs & clean `ah --purge` uninstall.
 
 ![MON Console and MANAGE View](./docs/assets/ui-console-pair.svg)
-
----
 
 ## Architecture
 
@@ -78,8 +74,6 @@ flowchart LR
     TM & MGR --> REL
 ```
 
----
-
 ## Modular Layers
 
 Unmanaged directories always have **zero** scan or edit restrictions.
@@ -89,8 +83,6 @@ Unmanaged directories always have **zero** scan or edit restrictions.
 | **Base** `ah` | `brew` / `install.ps1` | `-f` audit, `ah_global` sweep, SHA-256 cache, 30-round rollback ( `-n` / `-u` ) & `--mcp` | Active out of the box ( `10` CLI / `11` MCP core tools ) |
 | **Python Pack** `[py]` | `ah -l py` | Python AST & call tree ( `-e/-t/-s/-r` ), anchor edits ( `-c` ), PEP/checker gates & release ( `-b/-y` ) | Tools stay visible; invoking prints `ah -l py` hint |
 | **Host Plugin** `antigravity` | `ah -p antigravity` | 4 turn-gate hooks, inline TUI cards, `MON Console` & dynamic rule sync | All `16` CLI & `17` `--mcp` tools work normally without IDE UI |
-
----
 
 ## Quick Start
 
@@ -129,14 +121,10 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 > - **Expiring Weekly Quota?** When your Weekly Usage limit is about to reset with plenty of quota remaining, run `-f` / `ah_final` to turn unused tokens into a full-project File `1..N` deep audit.
 > - **Urgent Rescue / Hotfix?** Do **not** invoke `-f` / `ah_final` or `ah_global` during urgent troubleshooting or hotfixes ( sequential File `1..N` streaming is significantly more time-consuming — stick to sub-millisecond `-e` / `-t` / `-s` / `-r` / `-c` ).
 
----
-
 ## Roadmap
 
 - [ ] **Codex Host Support**: Host plugin integration & turn-gate hooks for Codex.
 - [ ] **JS / TS Language Pack**: AST structural vision, call-flow topology & anchor-locked edits for JavaScript / TypeScript.
-
----
 
 ## Documentation
 
@@ -146,8 +134,6 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 | **[Python [py] Guide](./docs/PYTHON_PACK.md)** | `@ah` runtime, PEP / checker gates, cohesion hints & `.git` auto-heal |
 | **[UI Design Spec](./docs/DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
 | **[VERSION.md](./docs/VERSION.md)** | Release history and architectural milestones |
-
----
 
 ## Acknowledgements
 
@@ -246,13 +232,9 @@ ah --purge                                   # Granular `ah --purge py|antigravi
   <a href="https://github.com/actions/checkout">actions/checkout</a> · <a href="https://github.com/actions/download-artifact">actions/download-artifact</a> · <a href="https://github.com/actions/setup-python">actions/setup-python</a> · <a href="https://github.com/actions/upload-artifact">actions/upload-artifact</a> · <a href="https://github.com/dtolnay/anyhow">anyhow</a> · <a href="https://github.com/arktypeio/arktype">ArkType</a> · <a href="https://github.com/rust-lang/cargo">Cargo</a> · <a href="https://github.com/rust-cross/cargo-zigbuild">cargo-zigbuild</a> · <a href="https://github.com/pallets/click">Click</a> · <a href="https://github.com/rust-lang/rust-clippy">Clippy</a> · <a href="https://github.com/composer/composer">Composer</a> · <a href="https://github.com/nedbat/coveragepy">Coverage.py</a> · <a href="https://github.com/dtolnay/rust-toolchain">dtolnay/rust-toolchain</a> · <a href="https://github.com/PyCQA/flake8">Flake8</a> · <a href="https://github.com/vercel/geist-font">Geist Mono</a> · <a href="https://github.com/coreutils/coreutils">GNU Coreutils</a> · <a href="https://www.gnu.org/software/gzip/">gzip</a> · <a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore">ignore ( ripgrep )</a> · <a href="https://github.com/rsms/inter">Inter</a> · <a href="https://github.com/json-schema-org/json-schema-spec">JSON Schema</a> · <a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0</a> · <a href="https://github.com/rust-lang/libc">libc</a> · <a href="https://github.com/liberationfonts/liberation-fonts">Liberation Mono</a> · <a href="https://github.com/microsoft/language-server-protocol">LSP</a> · <a href="https://github.com/modelcontextprotocol/ext-apps">MCP Apps ( ext-apps )</a> · <a href="https://github.com/modelcontextprotocol/typescript-sdk">MCP TypeScript SDK</a> · <a href="https://www.mercurial-scm.org">Mercurial</a> · <a href="https://musl.libc.org">musl</a> · <a href="https://github.com/wntrblm/nox">Nox</a> · <a href="https://github.com/parcel-bundler/parcel">Parcel</a> · <a href="https://github.com/PyCQA/pep8-naming">pep8-naming</a> · <a href="https://github.com/python/peps">PEPs</a> · <a href="https://github.com/pypa/pip">pip</a> · <a href="https://github.com/pypa/pipenv">Pipenv</a> · <a href="https://github.com/pypa/build">pypa/build</a> · <a href="https://github.com/pypa/gh-action-pypi-publish">pypa/gh-action-pypi-publish</a> · <a href="https://github.com/microsoft/pyright">Pyright</a> · <a href="https://github.com/semver/semver">SemVer 2.0.0</a> · <a href="https://github.com/serde-rs/json">serde_json</a> · <a href="https://github.com/RustCrypto/hashes">sha2</a> · <a href="https://github.com/spdx/spdx-spec">SPDX</a> · <a href="https://www.gnu.org/software/tar/">tar</a> · <a href="https://github.com/Stebalien/tempfile">tempfile</a> · <a href="https://github.com/tox-dev/tox">tox</a> · <a href="https://github.com/tree-sitter/tree-sitter-python">tree-sitter-python</a> · <a href="https://github.com/fabian-hiller/valibot">Valibot</a> · <a href="https://github.com/webmachinelearning/webmcp">WebMCP</a>
 </p>
 
----
-
 ## Authors
 
 [youba](mailto:youba@ebaai.win) & [Gemini Carbon](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/)
-
----
 
 ## License
 

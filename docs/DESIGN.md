@@ -6,8 +6,6 @@
 
 `AutoHouse` adopts a **Brutalist TUI-Editorial** visual system engineered for high-density AI-autonomous IDE cards and persistent side-pane telemetry consoles.
 
----
-
 ## 1. Brand Emblem ( `AutoHouse / a` )
 
 - **Geometry**: `256×256` square canvas ( `0px` outer radius, zero tail dot ) featuring the modular **45°-chamfered geometric lowercase `a`** ( `174×126` glyph centered with exact `41px` left/right and `65px` top/bottom margins, `24×24` 45° corner cuts, and `90×24` rectangular inner counter ).
@@ -15,8 +13,6 @@
   - Pure monochrome white slab `#fafafa` ( borderless `0px` tile in dark mode; `1px` `--oc-border` hairline in light mode so edges stay crisp against `#f5f5f5` ).
   - High-contrast carbon ink `#0c0c0c` glyph ( `M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z`, `fill-rule="evenodd"` ), omitting `crispEdges` so the three 45° diagonal chamfers render smoothly at all sizes.
 - **Scaling & Optical Header Axis**: Rendered at `256×256` in the generated plugin bundle `assets/logo.svg` and `18×18` in every MCP App header bar on a strict `18px` horizontal axis alongside the `18px` CLI flag badge, unified single-baseline `Mode · Title` heading, and `18px` right-hand CLI command readout.
-
----
 
 ## 2. Core Principles
 
@@ -32,8 +28,6 @@
 5. **Pure-English Monospace Typography & Editorial Parenthesis Rule**:
    - All CLI diagnostics, MCP instructions, plugin lifecycle hooks, MCP App cards, and `<agent-embed>` round widgets use pure-English monospace typography so every glyph shares a uniform OpenType metric spine with zero cross-script baseline drift.
    - Every half-width `( a )` and full-width `（ a ）` parenthesis across UI copy, CLI `--help`, MCP schemas, `README.md`, `docs/*.md`, SVG previews, and plugin manifests/prompts MUST carry one inner space on both sides ( code syntax, CSS/JS functions, Markdown link targets, and legal `LICENSE` text excluded ).
-
----
 
 ## 3. Color Tokens ( `Dark` / `Light` )
 
@@ -58,8 +52,6 @@
 | `--oc-warn` | `#f4b434` | `#eb980a` | Script roots, `★` focus node, `var`/`attr` |
 | `--oc-err` | `#ed5a5a` | `#db2424` | Gate block, `↺` cycle, Diff `-` ( `12%` mixed row tint ) |
 
----
-
 ## 4. Typography & IDE Density Scale
 
 - **Font Stack**: `"Geist Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, ui-monospace, monospace` ( `font-variant-numeric: tabular-nums` )
@@ -68,8 +60,6 @@
   - `10.5px–11px`: `18px`-locked CLI flags, CLI command readouts, line gutters ( `38px–44px` fixed width ), timestamps.
   - `11.5px–12px`: Card titles, `-e` element outlines, `-t` AST call trees, `-s` source slices, and `-c` dual-column Unified Diffs ( `line-height: 1.5` ).
   - `13.5px`: Tabular metric counters ( `font-weight: 700`, `letter-spacing: -0.02em` ).
-
----
 
 ## 5. Signature Views & Motion
 
@@ -84,8 +74,6 @@
 - **Full Element Outline Frame ( `ah_elements` / `-e` )**: Renders all scanned `[pkg]`, `[mod]`, imports, module variables, functions, classes, attributes, methods, `!raises`, and `<= 60`-char `@ah` summaries inside a `max-height: 320px` syntax-colored terminal frame.
 - **TUI Executing Block ( `ontoolinput` )**: Left `2px solid var(--oc-link)` terminal rail, `$ ah ...` prompt with a `7×13px` blinking solid block cursor ( `█` ), and an 8-cell fluorescent green pixel-wave indicator.
 - **Expanded `<agent-embed>` End-of-Turn Widget ( `-n End`, `@ah_round` + `PreToolUse` Overwrite + `Stop` Guard )**: At the end of a modification turn in Antigravity, the AI emits a 2-token `"@ah_round"` placeholder via `write_file`; AutoHouse's `PreToolUse` hook automatically seals the round and overwrites `Content` with a native `<agent-embed>` `-n End` HTML card ( expanded by default to display per-file Red/Green Unified Diffs inside a `max-height: 320px` scroll-bounded frame, matching `-e` / `-t` / `-c` ), guarded by the `Stop` hook so it is never forgotten.
-
----
 
 ## Documentation
 

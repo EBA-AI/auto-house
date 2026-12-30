@@ -28,8 +28,6 @@
 - [项目作者](#项目作者)
 - [许可协议](#许可协议)
 
----
-
 ## 核心亮点
 
 - **`< 1ms` 全局视野**：每轮对话使用内存缓存 AST 结构与调用树（ `-e` / `-t` / `-s` ），告别盲读烧 Token。
@@ -39,8 +37,6 @@
 - **自成一派零残留**：不依赖系统语言环境；模块按需装配，`ah --purge` 一键干净自毁。
 
 ![MON Console 与 MANAGE 二级管理界面](./assets/ui-console-pair.svg)
-
----
 
 ## 产品架构
 
@@ -78,8 +74,6 @@ flowchart LR
     TM & MGR --> REL
 ```
 
----
-
 ## 模块分工
 
 非受管语言目录始终**没有任何扫描或修改限制**。
@@ -89,8 +83,6 @@ flowchart LR
 | **Base 基座** `ah` | `brew` / `install.ps1` | `-f` 全量审计、`ah_global` 定向检索、SHA-256 缓存、30 轮回滚（ `-n` / `-u` ）、`--mcp` | 默认自带 `10` CLI / `11` MCP 基座能力 |
 | **Python 包** `[py]` | `ah -l py` | AST 与调用树（ `-e/-t/-s/-r` ）、锚点修改（ `-c` ）、门禁发版（ `-b/-y` ） | 指令保留，调用提示 `ah -l py` |
 | **宿主插件** `antigravity` | `ah -p antigravity` | 4 大门禁钩子、内联 TUI 卡片、`MON Console` 面板与规范同步 | `16` CLI / `17` MCP 照常，仅无 IDE 面板 |
-
----
 
 ## 快速上手
 
@@ -129,14 +121,10 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
 > - **周额度余量利用**：当你的周额度即将重置且剩余较多时，不妨对项目运行一次 `-f` / `ah_final`，将即将清零的余量转化为全项目逐文件深度体检。
 > - **紧急救场切勿调用**：线上抢修或紧急救场时，请勿调用 `-f` / `ah_final` 与 `ah_global` 命令（ 逐文件全量流式扫描更耗时，紧急定位修改请直接使用毫秒级 `-e` / `-t` / `-s` / `-r` / `-c` ）。
 
----
-
 ## 路线图
 
 - [ ] **适配 Codex**：支持 Codex 宿主插件挂载与回合生命周期门禁。
 - [ ] **新增 JS / TS 语言包**：支持 JavaScript / TypeScript 的 AST 全局视野、调用树与双锚点修改。
-
----
 
 ## 文档导航
 
@@ -146,8 +134,6 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
 | **[Python [py] 规范指南](./PYTHON_PACK_CN.md)** | `@ah` 注释包、PEP 与隔离检查器门禁、共享盘 `.git` 自愈 |
 | **[UI 设计规范](./DESIGN.md)** | TUI 黑白荧光绿设计令牌与跨平台光学对齐算法 |
 | **[VERSION.md](./VERSION.md)** | 各版本核心架构演进与变更记录 |
-
----
 
 ## 开源致敬
 
@@ -246,13 +232,9 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
   <a href="https://github.com/actions/checkout">actions/checkout</a> · <a href="https://github.com/actions/download-artifact">actions/download-artifact</a> · <a href="https://github.com/actions/setup-python">actions/setup-python</a> · <a href="https://github.com/actions/upload-artifact">actions/upload-artifact</a> · <a href="https://github.com/dtolnay/anyhow">anyhow</a> · <a href="https://github.com/arktypeio/arktype">ArkType</a> · <a href="https://github.com/rust-lang/cargo">Cargo</a> · <a href="https://github.com/rust-cross/cargo-zigbuild">cargo-zigbuild</a> · <a href="https://github.com/pallets/click">Click</a> · <a href="https://github.com/rust-lang/rust-clippy">Clippy</a> · <a href="https://github.com/composer/composer">Composer</a> · <a href="https://github.com/nedbat/coveragepy">Coverage.py</a> · <a href="https://github.com/dtolnay/rust-toolchain">dtolnay/rust-toolchain</a> · <a href="https://github.com/PyCQA/flake8">Flake8</a> · <a href="https://github.com/vercel/geist-font">Geist Mono</a> · <a href="https://github.com/coreutils/coreutils">GNU Coreutils</a> · <a href="https://www.gnu.org/software/gzip/">gzip</a> · <a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore">ignore ( ripgrep )</a> · <a href="https://github.com/rsms/inter">Inter</a> · <a href="https://github.com/json-schema-org/json-schema-spec">JSON Schema</a> · <a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0</a> · <a href="https://github.com/rust-lang/libc">libc</a> · <a href="https://github.com/liberationfonts/liberation-fonts">Liberation Mono</a> · <a href="https://github.com/microsoft/language-server-protocol">LSP</a> · <a href="https://github.com/modelcontextprotocol/ext-apps">MCP Apps ( ext-apps )</a> · <a href="https://github.com/modelcontextprotocol/typescript-sdk">MCP TypeScript SDK</a> · <a href="https://www.mercurial-scm.org">Mercurial</a> · <a href="https://musl.libc.org">musl</a> · <a href="https://github.com/wntrblm/nox">Nox</a> · <a href="https://github.com/parcel-bundler/parcel">Parcel</a> · <a href="https://github.com/PyCQA/pep8-naming">pep8-naming</a> · <a href="https://github.com/python/peps">PEPs</a> · <a href="https://github.com/pypa/pip">pip</a> · <a href="https://github.com/pypa/pipenv">Pipenv</a> · <a href="https://github.com/pypa/build">pypa/build</a> · <a href="https://github.com/pypa/gh-action-pypi-publish">pypa/gh-action-pypi-publish</a> · <a href="https://github.com/microsoft/pyright">Pyright</a> · <a href="https://github.com/semver/semver">SemVer 2.0.0</a> · <a href="https://github.com/serde-rs/json">serde_json</a> · <a href="https://github.com/RustCrypto/hashes">sha2</a> · <a href="https://github.com/spdx/spdx-spec">SPDX</a> · <a href="https://www.gnu.org/software/tar/">tar</a> · <a href="https://github.com/Stebalien/tempfile">tempfile</a> · <a href="https://github.com/tox-dev/tox">tox</a> · <a href="https://github.com/tree-sitter/tree-sitter-python">tree-sitter-python</a> · <a href="https://github.com/fabian-hiller/valibot">Valibot</a> · <a href="https://github.com/webmachinelearning/webmcp">WebMCP</a>
 </p>
 
----
-
 ## 项目作者
 
 [youba](mailto:youba@ebaai.win) & [Gemini Carbon](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/)
-
----
 
 ## 许可协议
 

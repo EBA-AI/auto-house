@@ -9,8 +9,6 @@
 > [!NOTE]
 > **指令不消失、缺包即提示策略**：即便尚未安装任何语言支持包或宿主插件，全部 **16** 项 CLI 参数与 **17** 项 MCP 工具在 `ah --help` 和 `tools/list` 中始终完整可见、绝不隐藏。在未装 `[py]` 时调用 Python 专属指令会立即返回明确引导：``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``。
 
----
-
 ## 1. Base 基座通用工具（ 10 CLI / 11 MCP —— 不装任何语言包与插件即可直接使用 ）
 
 | CLI 指令 | MCP 工具名 | Antigravity UI | 核心职责 |
@@ -27,8 +25,6 @@
 | `ah --upgrade` | `ah_upgrade` | 终端 / MCP 报告 | 通过 Homebrew 或强制 SHA-256 校验的 GitHub Releases 自升级 `ah` |
 | `ah --purge [<TARGET>] [-y]` | `ah_purge` | 侧边栏两步 `PURGE` | 精准卸载单个语言包（ `py` ）/ 插件（ `antigravity` ），或全量零残留自毁卸载整个软件 |
 
----
-
 ## 2. Python `[py]` 语言包工具（ 6 项 —— 执行 `ah -l py` 后激活 ）
 
 | CLI 指令 | MCP 工具名 | Antigravity UI | 核心职责 |
@@ -40,8 +36,6 @@
 | `ah -c init\|pkg\|script\|add\|edit` | `ah_change` | 对话流 `-c` Diff | 可选克隆仓库模板初始化、建包、建脚本、兄弟紧邻新增与 8 字符双锚点局部编辑 |
 | `ah -b [--check-only]` / `ah -y` | `ah_build` | 对话流 `-b` 流水线 | PEP 8 空行格式化、全套静态 + `ruff` / `basedpyright` 门禁、打包 `dist/` 及两步式 GitHub 发版 |
 
----
-
 ## 3. 对话流内联可视化卡片预览（ Antigravity 插件 ）
 
 ### `-e Elements` 结构扫描与 `-t Tree` 调用拓扑
@@ -52,8 +46,6 @@
 
 ### `-b Build` 四阶段静态门禁与两步式发版流水线
 ![AST Formatting and Build Gate](./assets/ui-build-gate.svg)
-
----
 
 ## 4. 常用工作流示例
 
@@ -118,8 +110,6 @@ ah --purge py            # 仅卸载 [py] 语言包、隔离检查器与已注�
 ah --purge antigravity   # 仅卸载 Antigravity 插件目录（ 保留语言包与 30 轮修改历史 ）
 ah --purge -y            # 全量自毁：停守护进程、卸语言包与插件、清 PATH 与 ~/.autohouse 并删除 ah 自身
 ```
-
----
 
 ## 文档导航
 

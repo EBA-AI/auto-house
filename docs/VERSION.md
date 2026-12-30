@@ -2,8 +2,6 @@
 
 [← Back Home](../README.md)
 
----
-
 ## v0.7.4 ( Current )
 
 - **Structured Zero-Argument CLI Overview & Grouped `--help` Layout**: Running bare `ah` now prints a clean, logically grouped command overview ( `AST Inspection & Audit`, `Editing, History & Release`, `Extensions & Distribution`, `Change Modifiers ( -c )`, `Daemon & Runtime` ) with a 4-line `Quick Start` footer instead of a raw `ArgGroup` error wall, and hides internal plumbing flags ( `--hook`, `--daemon` ) from `Usage:`.
@@ -35,8 +33,6 @@
 ## v0.1.0 – v0.4.0
 
 - **Core AST & Resident Cache Foundation**: Built the `tree-sitter-python` structural scanner ( `-e` ), global call-topology builder ( `-t` ), folded source inspector ( `-s` ), MRO-aware reference finder ( `-r` ), 8-character head/tail anchor editor ( `-c` ), `<= 60`-char `@ah("...")` runtime package, and SHA-256 resident memory cache daemon.
-
----
 
 ## Documentation
 

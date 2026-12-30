@@ -9,8 +9,6 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 > [!NOTE]
 > **Non-Disappearing Command Policy**: All **16** CLI flags and **17** MCP tools remain permanently visible in `ah --help` and MCP `tools/list` even before any language pack or plugin is installed. Calling a `[py]`-scoped command without `[py]` installed never crashes or hides — it returns an explicit hint: ``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``.
 
----
-
 ## 1. Base Platform Tools ( 10 CLI / 11 MCP Tools — Work Without Language Packs or Plugins )
 
 | CLI Command | MCP Tool | UI Surface | Responsibility |
@@ -27,8 +25,6 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 | `ah --upgrade` | `ah_upgrade` | CLI / MCP Report | Self-upgrade `ah` via Homebrew or SHA-256-verified GitHub Releases |
 | `ah --purge [<TARGET>] [-y]` | `ah_purge` | Console `PURGE` | Uninstall one language pack ( `py` ), one plugin ( `antigravity` ), or self-destruct AutoHouse with zero residue |
 
----
-
 ## 2. Python `[py]` Pack Tools ( 6 Tools — Activated via `ah -l py` )
 
 | CLI Command | MCP Tool | UI Surface | Responsibility |
@@ -40,8 +36,6 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 | `ah -c init\|pkg\|script\|add\|edit` | `ah_change` | Inline `-c` Diff | Optional cloned-repo `init`, `pkg`, `script`, sibling-clustered `add` & 8-char anchor-verified `edit` |
 | `ah -b [--check-only]` / `ah -y` | `ah_build` | Inline `-b` Pipeline | Format PEP 8 spacing, run static + `ruff` / `basedpyright` gates, build `dist/` & two-step GitHub release |
 
----
-
 ## 3. Visual Inline Telemetry Cards ( Antigravity Plugin )
 
 ### `-e Elements` & `-t Tree`
@@ -52,8 +46,6 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 
 ### `-b Build` Four-Stage Gate & Two-Step Release
 ![AST Formatting and Build Gate](./assets/ui-build-gate.svg)
-
----
 
 ## 4. Command Recipes
 
@@ -118,8 +110,6 @@ ah --purge py            # Remove [py] pack, isolated checkers & injected wheel;
 ah --purge antigravity   # Remove Antigravity plugin bundle only ( keeps language packs & 30-round history )
 ah --purge -y            # Full self-destruct: stop daemon, remove packs/plugins/PATH/~/.autohouse & unlink ah
 ```
-
----
 
 ## Documentation
 

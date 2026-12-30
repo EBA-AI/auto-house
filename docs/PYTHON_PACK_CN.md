@@ -6,15 +6,11 @@
 
 执行 `ah -l py` 安装 `[py]` 语言支持包后，将激活内置的 `tree-sitter-python` AST 解析引擎、离线 `@ah` 注释运行时 Wheel 包以及独立隔离的 `ruff` + `basedpyright` 静态检查器。
 
----
-
 ## 1. 受管项目边界隔离（ 非 Python 项目零限制 ）
 
 - **根目录判定标志**：仅当目标目录（ 或向上至 `.git` 的父目录 ）存在 `pyproject.toml`、`setup.py`、`setup.cfg`、`requirements.txt` 或 `Pipfile`（ 或通过 `ah -c init` 初始化新项目 ）时，才会被识别为受管 Python 项目。
 - **非受管目录零干扰**：纯 Rust、TypeScript、Go、C++ 等其它语言仓库或独立临时脚本**没有任何扫描与编辑限制**。
 - **每轮修改与源码读取治理流（ 配合 Antigravity 插件时 ）**：修改受管 Python 项目内任意文件前，AI 每轮只需先调用一次 `ah_elements`（ `-e` ）与 `ah_tree`（ `-t` ）掌握全局架构；读取 `.py` / `.pyi` 源码强制通过默认折叠省 Token 的 `ah_see`（ `-s` / `-sa`，直接全文件 `read_file` 会被自动拦截 ）；修改 `.py` / `.pyi` 源码强制通过 `ah_change`（ `-c` ），而 `pyproject.toml`、`README.md`、`.env` 等辅助文件在完成首扫后可直接使用任意常规工具读写。
-
----
 
 ## 2. 离线 `auto-house` 注释包与隔离检查器环境
 
@@ -40,8 +36,6 @@ class SettlementConfig:
 
 2. **独立隔离检查器（ `~/.autohouse/packs/py/tools/` ）**：在 AutoHouse 私有虚拟环境中自动部署 `ruff` 与 `basedpyright`，对用户的业务虚拟环境与系统全局 Python **零污染**。
 
----
-
 ## 3. 编码门禁、非强制启发式内聚提示与抑制注释
 
 - **硬性静态质量门禁（ `-c`、`-n` 与 `-b` 自动触发 ）**：
@@ -51,8 +45,6 @@ class SettlementConfig:
   - 所有重叠与版本提示均明确标记为**非强制启发式建议（ 静态检测可能存在误判，由 AI 自主裁量 ）**。
 - **完整尊重内联抑制注释**：
   - AI 有意编写的 `# noqa: ...`、`# pyright: ignore[...]`、`# type: ignore[...]` 与 `# ah: ignore` 均被内置检查器、`ruff` 与 `basedpyright` 正常放行。
-
----
 
 ## 4. 自包含目录结构与跨系统共享盘 Git 自愈
 
@@ -65,8 +57,6 @@ class SettlementConfig:
 ```
 
 在每次回合结束（ `-n` ）与构建发版（ `-b` / `-y` ）前，AutoHouse 会自动巡检并自愈 Linux / macOS / Windows 共享挂载目录（ SMB / NFS / WSL ）常见的 `.git/` 异常：清除 `.git/` 内残留的 `._*`、`.DS_Store`、`Thumbs.db`、`Desktop.ini` 与 `:Zone.Identifier` 幽灵文件，经文件年龄与稳定性探测后安全清理崩溃遗留的 `.git/**/*.lock` 锁文件，自动写入 `core.trustctime=false`，并在 `.git/index` 损坏时通过无损 `git reset --mixed HEAD` 重建索引（ 100% 保留工作区未提交修改 ）。
-
----
 
 ## 文档导航
 
