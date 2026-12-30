@@ -1,5 +1,8 @@
 # Version History
 
+## 0.7.6
+- Added zero-overhead `extract_ah_note()` runtime reflection for classes, functions, methods, and properties, enabling AutoHouse's `O(1)` direct AST fast path at `v0.7.6`.
+
 ## 0.7.5
 - Updated repository URLs to `eba-ai/auto-house` and synchronized `@ah` runtime version with AutoHouse `v0.7.5`.
 

@@ -16,11 +16,11 @@ Installing the `[py]` support pack ( `ah -l py` ) activates AutoHouse's `tree-si
 
 Running `ah -l py [<PROJECT_OR_PYTHON_PATH>]` provisions two local assets under `~/.autohouse/packs/py/`:
 
-1. **Pure-Annotation Package ( `auto-house` via Offline Wheel or `pip` )**: `ah -l py` automatically injects the embedded wheel offline ( zero PyPI network call required ) into detected `.venv` / `VIRTUAL_ENV` / user Python environments; for standalone Python environments or CI runners without the `ah` binary, you can also install the exact same pure-annotation package directly via `pip install auto-house`. It contains **only** `@ah` structural metadata helpers with zero CLI or native binary coupling:
+1. **First-Class Runtime Wheel ( `auto-house` via Offline `.whl` or `pip` — Recommended `O(1)` AST Fast Path )**: `ah -l py` automatically injects the embedded wheel offline ( zero PyPI network call required ) into detected `.venv` / `VIRTUAL_ENV` / user Python environments, and standalone Python / CI environments can install the same pure-annotation package via `pip install auto-house`. Files importing `auto_house` run strictly on AutoHouse's **Tier-1 `O(1)` direct AST-child fast path** ( skipping full-file comment-trivia line scanning ), gain `basedpyright` / `mypy` type safety across nested `Annotated[T, ah("...")]` hints, enforce `<= 60`-char validation at `pytest` import time even without the `ah` CLI, and expose zero-overhead runtime reflection via `extract_ah_note(obj)` and `extract_field_ah_notes(cls)`:
 
 ```python
 from typing import Annotated, ClassVar, Final
-from auto_house import ah, extract_field_ah_notes
+from auto_house import ah, extract_ah_note, extract_field_ah_notes
 
 ah("Core multi-currency settlement module")  # Single-line, <= 60 Unicode characters
 
@@ -33,6 +33,8 @@ class SettlementConfig:
     region: ClassVar[Annotated[str, ah("Primary settlement region code")]] = "us-east"
     backup_url: Annotated[str, ah("Optional failover endpoint")] | None = None
 ```
+
+   - **Zero-Dependency Legacy Fallback ( `# @ah: <summary>` )**: Only for external or legacy team repositories where adding `auto-house` is restricted, files without `import auto_house` automatically fall back to a secondary `# @ah: <summary>` comment-line pass ( supporting top-of-file module headers, lines immediately preceding `class` / `def`, and inline variable comments, subject to the same `<= 60`-char single-line gate ).
 
 2. **Isolated Failsafe Checkers ( `~/.autohouse/packs/py/tools/` )**: Provisions `ruff` and `basedpyright` inside a private AutoHouse virtual environment so project and system Python environments stay completely unpolluted.
 

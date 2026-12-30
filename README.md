@@ -16,6 +16,8 @@
 
 **AutoHouse ( `ah` )** delivers `< 1ms` AST global vision ( mandatory ), anchor-locked edits, and a 30-round persistent time machine so AI agents govern complex codebases with precision.
 
+![AutoHouse 16-Second Live Governance Loop](./docs/assets/ui-live-demo.svg)
+
 ## Contents
 
 - [Highlights](#highlights)
@@ -101,8 +103,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/eba
 ### 2. Optional Pack, PyPI Runtime & Plugin
 
 ```bash
-ah -l py                # Enable [py] pack ( injects @ah wheel offline + isolated ruff / basedpyright )
-pip install auto-house  # Or install the pure @ah("...") annotation package directly via pip
+ah -l py                # Enable [py] pack ( offline @ah .whl for O(1) AST fast path + isolated ruff / basedpyright )
+pip install auto-house  # Recommended in standalone/CI Python envs ( # @ah: comment fallback also supported for zero-dep legacy repos )
 ah -p antigravity       # Mount Antigravity MCP config, turn-gate hooks & MON Console
 ```
 

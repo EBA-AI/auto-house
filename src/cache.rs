@@ -2,14 +2,45 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
+use crate::callgraph::ProjectCallGraph;
 use crate::model::ParsedFileData;
 
 pub const DEFAULT_MAX_MEMORY_MB: usize = 800;
 const BYTES_PER_MB: usize = 1024 * 1024;
+/// Minimum age ( 3 seconds ) required before trusting `(mtime, size)` without re-reading bytes,
+/// eliminating racy same-second / coarse-filesystem timestamp false positives ( `racy-git` guard ).
+const RACY_STAT_GUARD_SECS: u64 = 3;
+const MAX_CACHED_CALLGRAPHS: usize = 16;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileStatStamp {
+    pub len: u64,
+    pub mtime_secs: u64,
+    pub mtime_nanos: u32,
+}
+
+impl FileStatStamp {
+    /// Builds a settled metadata stamp only when `mtime` is at least `RACY_STAT_GUARD_SECS` older
+    /// than `now`, forcing brand-new or sub-second-edited files through full SHA-256 verification.
+    pub fn from_metadata_if_settled(meta: &fs::Metadata, now: SystemTime) -> Option<Self> {
+        let modified = meta.modified().ok()?;
+        let age = now.duration_since(modified).ok()?;
+        if age < Duration::from_secs(RACY_STAT_GUARD_SECS) {
+            return None;
+        }
+        let since_epoch = modified.duration_since(UNIX_EPOCH).ok()?;
+        Some(Self {
+            len: meta.len(),
+            mtime_secs: since_epoch.as_secs(),
+            mtime_nanos: since_epoch.subsec_nanos(),
+        })
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
@@ -104,6 +135,7 @@ impl CachedFinalFile {
 #[derive(Debug)]
 struct CacheEntry {
     sha256: [u8; 32],
+    stat: Option<FileStatStamp>,
     parsed: Option<Arc<ParsedFileData>>,
     final_file: Option<Arc<CachedFinalFile>>,
     entry_bytes: usize,
@@ -129,6 +161,7 @@ pub struct MemoryCache {
     total_evictions: u64,
     entries: HashMap<PathBuf, CacheEntry>,
     lru_order: BTreeMap<u64, PathBuf>,
+    callgraphs: HashMap<String, ([u8; 32], Arc<ProjectCallGraph>)>,
 }
 
 impl MemoryCache {
@@ -142,6 +175,7 @@ impl MemoryCache {
             total_evictions: 0,
             entries: HashMap::new(),
             lru_order: BTreeMap::new(),
+            callgraphs: HashMap::new(),
         }
     }
 
@@ -155,13 +189,52 @@ impl MemoryCache {
             total_evictions: 0,
             entries: HashMap::new(),
             lru_order: BTreeMap::new(),
+            callgraphs: HashMap::new(),
         }
+    }
+
+    /// Zero-disk-read fast path: returns `(parsed, sha256)` when `path` is already cached
+    /// with an identical settled `(mtime, size)` stamp ( `racy-git` guarded ).
+    pub fn get_if_stat_fresh(
+        &mut self,
+        path: &Path,
+        stamp: FileStatStamp,
+    ) -> Option<(Arc<ParsedFileData>, [u8; 32])> {
+        let matches_stat = self
+            .entries
+            .get(path)
+            .is_some_and(|e| e.stat == Some(stamp) && e.parsed.is_some());
+        if !matches_stat {
+            return None;
+        }
+
+        self.clock += 1;
+        let new_seq = self.clock;
+        let entry = self.entries.get_mut(path)?;
+        let old_seq = entry.seq;
+        entry.seq = new_seq;
+        let parsed = entry.parsed.as_ref().map(Arc::clone)?;
+        let sha = entry.sha256;
+        self.lru_order.remove(&old_seq);
+        self.lru_order.insert(new_seq, path.to_path_buf());
+        Some((parsed, sha))
     }
 
     /// Looks up a parsed AST file by canonical path and SHA-256 digest.
     /// - If present and SHA-256 matches ( with `parsed` populated ): refreshes LRU recency and returns `Some(Arc<ParsedFileData>)`.
     /// - If present and SHA-256 differs: immediately invalidates stale entry and returns `None`.
     pub fn get_if_fresh(&mut self, path: &Path, sha256: &[u8; 32]) -> Option<Arc<ParsedFileData>> {
+        self.get_if_fresh_with_stat(path, sha256, None)
+    }
+
+    /// Looks up a parsed AST file by canonical path and SHA-256 digest, promoting `settled_stat`
+    /// onto the cached entry once the file ages past the racy-clean guard window.
+    pub fn get_if_fresh_with_stat(
+        &mut self,
+        path: &Path,
+        sha256: &[u8; 32],
+        settled_stat: Option<FileStatStamp>,
+    ) -> Option<Arc<ParsedFileData>> {
         let is_match = self.entries.get(path).map(|e| &e.sha256 == sha256)?;
 
         if !is_match {
@@ -176,6 +249,9 @@ impl MemoryCache {
         self.clock += 1;
         let new_seq = self.clock;
         let entry = self.entries.get_mut(path)?;
+        if settled_stat.is_some() {
+            entry.stat = settled_stat;
+        }
         let old_seq = entry.seq;
         entry.seq = new_seq;
         let parsed = entry.parsed.as_ref().map(Arc::clone);
@@ -220,6 +296,17 @@ impl MemoryCache {
     /// Inserts or replaces a parsed AST entry ( preserving any matching-SHA `-f` slice payload )
     /// and evicts least-recently-used entries until `used_bytes <= max_bytes`.
     pub fn insert(&mut self, path: PathBuf, sha256: [u8; 32], parsed: Arc<ParsedFileData>) {
+        self.insert_with_stat(path, sha256, None, parsed);
+    }
+
+    /// Inserts or replaces a parsed AST entry alongside its settled `(mtime, size)` stamp.
+    pub fn insert_with_stat(
+        &mut self,
+        path: PathBuf,
+        sha256: [u8; 32],
+        stat: Option<FileStatStamp>,
+        parsed: Arc<ParsedFileData>,
+    ) {
         let preserved_final = self
             .entries
             .get(&path)
@@ -240,6 +327,7 @@ impl MemoryCache {
             path,
             CacheEntry {
                 sha256,
+                stat,
                 parsed: Some(parsed),
                 final_file: preserved_final,
                 entry_bytes,
@@ -258,11 +346,12 @@ impl MemoryCache {
         sha256: [u8; 32],
         final_file: Arc<CachedFinalFile>,
     ) {
-        let preserved_parsed = self
+        let (preserved_parsed, preserved_stat) = self
             .entries
             .get(&path)
             .filter(|e| e.sha256 == sha256)
-            .and_then(|e| e.parsed.as_ref().map(Arc::clone));
+            .map(|e| (e.parsed.as_ref().map(Arc::clone), e.stat))
+            .unwrap_or((None, None));
         self.remove_path(&path);
 
         let entry_bytes =
@@ -279,6 +368,7 @@ impl MemoryCache {
             path,
             CacheEntry {
                 sha256,
+                stat: preserved_stat,
                 parsed: preserved_parsed,
                 final_file: Some(final_file),
                 entry_bytes,
@@ -287,6 +377,33 @@ impl MemoryCache {
         );
 
         self.evict_to_fit();
+    }
+
+    /// Looks up a cached `ProjectCallGraph` keyed by canonical `project_root` and aggregate Merkle tree digest.
+    pub fn get_callgraph_if_fresh(
+        &self,
+        project_root: &str,
+        tree_digest: &[u8; 32],
+    ) -> Option<Arc<ProjectCallGraph>> {
+        self.callgraphs
+            .get(project_root)
+            .filter(|(d, _)| d == tree_digest)
+            .map(|(_, g)| Arc::clone(g))
+    }
+
+    /// Stores a `ProjectCallGraph` under `project_root` and its aggregate Merkle tree digest.
+    pub fn insert_callgraph(
+        &mut self,
+        project_root: String,
+        tree_digest: [u8; 32],
+        graph: Arc<ProjectCallGraph>,
+    ) {
+        if self.callgraphs.len() >= MAX_CACHED_CALLGRAPHS
+            && !self.callgraphs.contains_key(&project_root)
+        {
+            self.callgraphs.clear();
+        }
+        self.callgraphs.insert(project_root, (tree_digest, graph));
     }
 
     /// Invalidates a single mutated file path in the cache ( checking both raw and canonicalized path )
@@ -392,6 +509,7 @@ impl MemoryCache {
     pub fn clear(&mut self) {
         self.entries.clear();
         self.lru_order.clear();
+        self.callgraphs.clear();
         self.used_bytes = 0;
         self.entries.shrink_to_fit();
     }

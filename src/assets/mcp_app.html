@@ -1001,6 +1001,8 @@ button, code, pre {
   left: 0;
   top: 0;
   max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
   padding: 6px 9px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border-strong);
@@ -1053,11 +1055,17 @@ button, code, pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: nowrap;
   overflow: hidden;
+  padding: 6px 9px;
+  background: var(--oc-weak);
+  border: 1px solid var(--oc-border);
+  border-left: 2px solid var(--oc-warn);
   font-size: 11px;
 }
+.round-file-hdr.is-created { border-left-color: var(--oc-ok); }
+.round-file-hdr.is-deleted { border-left-color: var(--oc-err); }
 .round-diff-box {
   background: var(--oc-bg);
   border: 1px solid var(--oc-border);
@@ -1354,7 +1362,7 @@ var dg = window.__AH_VIEW_KIND__ || "monitor",
     cardMountMs = Date.now(),
     gateProbeTimer = null,
     hardStopTimer = null,
-    nt = new Va({ name: "AutoHouse", version: "0.7.5" }, {}, { autoResize: dg !== "monitor" });
+    nt = new Va({ name: "AutoHouse", version: "0.7.6" }, {}, { autoResize: dg !== "monitor" });
 
 function N(e) {
   return e == null ? "" : String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1438,6 +1446,8 @@ function showTuiTip(target) {
     }
   }
   tip.innerHTML = hdHtml + (bd ? `<div class="ah-tip-bd">${N(bd)}</div>` : "");
+  tip.style.left = "0px";
+  tip.style.top = "0px";
   tip.classList.add("is-vis");
   let rect = target.getBoundingClientRect(),
       tRect = tip.getBoundingClientRect(),
@@ -1445,8 +1455,9 @@ function showTuiTip(target) {
       vh = window.innerHeight || document.documentElement.clientHeight || 600,
       left = Math.max(8, Math.min(rect.left, vw - tRect.width - 8)),
       top = rect.bottom + 5;
-  if (top + tRect.height > vh - 6 && rect.top - tRect.height - 5 >= 4) {
-    top = rect.top - tRect.height - 5;
+  if (top + tRect.height > vh - 4) {
+    let above = rect.top - tRect.height - 5;
+    top = above >= 4 ? above : Math.max(4, vh - tRect.height - 4);
   }
   tip.style.left = `${Math.round(left)}px`;
   tip.style.top = `${Math.round(top)}px`;
@@ -2126,7 +2137,7 @@ function statusBadgeClass(st) {
 function renderExtensionsSubView(e) {
   let tr = TR,
       cat = (e && e.catalog) || {},
-      ver = (e && e.version) || cat.version || "0.7.5",
+      ver = (e && e.version) || cat.version || "0.7.6",
       langs = Array.isArray(cat.languages) && cat.languages.length > 0 ? cat.languages : [{
         code: "py",
         name: "Python",
@@ -2365,8 +2376,9 @@ function lg(e) {
       }
       for (let f of (r.files || [])) {
         let stKey = String(f.status || "modified").toLowerCase(),
-            stLabel = (tr.fileStatuses && tr.fileStatuses[stKey]) || stKey.toUpperCase();
-        listHtml += `<div class="round-file-block"><div class="round-file-hdr"><span class="sub-left">${B(statusBadgeClass(f.status), stLabel)}${O("strong-id", f.display_path, "cap", stLabel)}</span><span class="rh-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${f.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${f.removed_lines ?? 0}</span></span></span></div>`;
+            stLabel = (tr.fileStatuses && tr.fileStatuses[stKey]) || stKey.toUpperCase(),
+            hdrCls = stKey === "created" ? " is-created" : (stKey === "deleted" ? " is-deleted" : "");
+        listHtml += `<div class="round-file-block"><div class="round-file-hdr${hdrCls}"><span class="sub-left">${B(statusBadgeClass(f.status), stLabel)}${O("strong-id", f.display_path, "cap", stLabel)}</span><span class="rh-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${f.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${f.removed_lines ?? 0}</span></span></span></div>`;
         if (Array.isArray(f.diff_hunks) && f.diff_hunks.length > 0) {
           listHtml += renderDiffHunksHtml(f.diff_hunks, "round-diff-box");
         }
@@ -2423,7 +2435,7 @@ function en() {
 
   let isMon = t === "monitor",
       monTitle = isMon && monitorSubView === "extensions" ? tr.extTitleSub : titleText,
-      verStr = "v" + ((_e && _e.version) || "0.7.5"),
+      verStr = "v" + ((_e && _e.version) || "0.7.6"),
       verBadgeHtml = isMon
         ? `<span class="ah-ver-badge"><span class="ah-opt-glyph" data-opt="self">${N(verStr)}</span></span>`
         : "",

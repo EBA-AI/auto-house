@@ -1,0 +1,472 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 416" width="1080" height="416" role="img" aria-label="AutoHouse 16-second live AST governance workflow">
+  <title>AutoHouse Live Governance Loop ( Guardrail Intercepted -&gt; &lt; 1ms AST &amp; Call Tree -&gt; Anchor-Verified Diff -&gt; 2-Token @ah_round &amp; MON Time Machine )</title>
+  <defs>
+    <pattern id="ld-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#1a1a1a"/>
+      <circle cx="4" cy="4" r="0.85" fill="#fafafa" fill-opacity="0.11"/>
+    </pattern>
+    <clipPath id="ld-clip-e"><rect x="29.0" y="151.0" width="483.0" height="230.0"/></clipPath>
+    <clipPath id="ld-clip-t"><rect x="561.0" y="151.0" width="483.0" height="230.0"/></clipPath>
+    <style>
+      .mono { font-family: "Geist Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .act1 { animation: vis1 16s infinite; }
+      .act2 { animation: vis2 16s infinite; opacity: 0; }
+      .act3 { animation: vis3 16s infinite; opacity: 0; }
+      .act4 { animation: vis4 16s infinite; opacity: 0; }
+
+      .tab1 { animation: tabOn1 16s infinite; }
+      .tab2 { animation: tabOn2 16s infinite; opacity: 0.42; }
+      .tab3 { animation: tabOn3 16s infinite; opacity: 0.42; }
+      .tab4 { animation: tabOn4 16s infinite; opacity: 0.42; }
+
+      .prog { animation: sweep 16s linear infinite; transform-origin: 0 0; }
+      .blink { animation: curBlink 0.9s steps(2, start) infinite; }
+
+      .run-a { animation: runA 16s infinite; }
+      .pop-a { animation: popA 16s infinite; opacity: 0; }
+      .pop-b { animation: popB 16s infinite; opacity: 0; }
+      .pop-c { animation: popC 16s infinite; opacity: 0; }
+      .pre-d { animation: preD 16s infinite; opacity: 0; }
+      .pop-d { animation: popD 16s infinite; opacity: 0; }
+
+      @keyframes vis1 { 0%, 23.8% { opacity: 1; } 25%, 100% { opacity: 0; } }
+      @keyframes vis2 { 0%, 24.9% { opacity: 0; } 25%, 48.8% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes vis3 { 0%, 49.9% { opacity: 0; } 50%, 73.8% { opacity: 1; } 75%, 100% { opacity: 0; } }
+      @keyframes vis4 { 0%, 74.9% { opacity: 0; } 75%, 98.8% { opacity: 1; } 100% { opacity: 0; } }
+
+      @keyframes tabOn1 { 0%, 24.5% { opacity: 1; } 25%, 100% { opacity: 0.42; } }
+      @keyframes tabOn2 { 0%, 24.9% { opacity: 0.42; } 25%, 49.5% { opacity: 1; } 50%, 100% { opacity: 0.42; } }
+      @keyframes tabOn3 { 0%, 49.9% { opacity: 0.42; } 50%, 74.5% { opacity: 1; } 75%, 100% { opacity: 0.42; } }
+      @keyframes tabOn4 { 0%, 74.9% { opacity: 0.42; } 75%, 99.5% { opacity: 1; } 100% { opacity: 0.42; } }
+
+      @keyframes runA { 0%, 4.2% { opacity: 1; } 4.6%, 100% { opacity: 0; } }
+      @keyframes popA { 0%, 4.3% { opacity: 0; } 4.8%, 23.8% { opacity: 1; } 25%, 100% { opacity: 0; } }
+      @keyframes popB { 0%, 27.2% { opacity: 0; } 28.8%, 48.8% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes popC { 0%, 52.8% { opacity: 0; } 54.5%, 73.8% { opacity: 1; } 75%, 100% { opacity: 0; } }
+      @keyframes preD { 0%, 74.9% { opacity: 0; } 75%, 78.6% { opacity: 1; } 79%, 100% { opacity: 0; } }
+      @keyframes popD { 0%, 78.7% { opacity: 0; } 79.2%, 98.8% { opacity: 1; } 100% { opacity: 0; } }
+
+      @keyframes sweep { 0% { transform: scaleX(0.02); } 100% { transform: scaleX(1); } }
+      @keyframes curBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .act1, .act2, .act4, .prog, .blink { animation: none !important; opacity: 0 !important; }
+        .act3, .pop-c, .tab3 { animation: none !important; opacity: 1 !important; }
+        .tab1, .tab2, .tab4 { animation: none !important; opacity: 0.45 !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1080" height="416" fill="#0c0c0c"/>
+  <rect x="0.5" y="0.5" width="1079" height="415" fill="none" stroke="#2e2e2e" stroke-width="1"/>
+
+  <!-- Top 4-Stage Timeline Bar -->
+  <rect x="1" y="1" width="1078" height="36" fill="#161616"/>
+  <line x1="270" y1="1" x2="270" y2="37" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="540" y1="1" x2="540" y2="37" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="810" y1="1" x2="810" y2="37" stroke="#2e2e2e" stroke-width="1"/>
+  <line x1="1" y1="37" x2="1079" y2="37" stroke="#2e2e2e" stroke-width="1"/>
+
+  <g class="tab1">
+    <rect x="12" y="10" width="22" height="18" fill="#ed5a5a"/>
+    <text x="23" y="22.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">01</text>
+    <text x="42" y="22.5" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">GUARDRAIL INTERCEPTED</text>
+    <text x="258" y="22.5" text-anchor="end" class="mono" font-size="9.5" fill="#ed5a5a">PreToolUse</text>
+  </g>
+  <g class="tab2">
+    <rect x="282" y="10" width="22" height="18" fill="#00ff66"/>
+    <text x="293" y="22.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#0c0c0c">02</text>
+    <text x="312" y="22.5" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">&lt; 1ms AST + CALL TREE</text>
+    <text x="528" y="22.5" text-anchor="end" class="mono" font-size="9.5" fill="#00ff66">-e / -t</text>
+  </g>
+  <g class="tab3">
+    <rect x="552" y="10" width="22" height="18" fill="#00ff66"/>
+    <text x="563" y="22.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#0c0c0c">03</text>
+    <text x="582" y="22.5" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">ANCHOR-VERIFIED DIFF</text>
+    <text x="798" y="22.5" text-anchor="end" class="mono" font-size="9.5" fill="#54d483">ah -c</text>
+  </g>
+  <g class="tab4">
+    <rect x="822" y="10" width="22" height="18" fill="#00ff66"/>
+    <text x="833" y="22.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#0c0c0c">04</text>
+    <text x="852" y="22.5" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">2-TOKEN SEAL &amp; UNDO</text>
+    <text x="1068" y="22.5" text-anchor="end" class="mono" font-size="9.5" fill="#00ff66">-n / MON</text>
+  </g>
+
+  <rect x="1" y="38" width="1078" height="2" fill="#1a1a1a"/>
+  <rect x="1" y="38" width="1078" height="2" fill="#00ff66" class="prog"/>
+
+  <!-- ACT 1: Real MCP App -c Executing -> Guardrail Intercepted -->
+  <g class="act1">
+    <g class="run-a">
+      <rect x="16" y="54" width="1048" height="174" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+      <rect x="17" y="55" width="1046" height="34" fill="url(#ld-dots)"/>
+  <line x1="17" y1="89" x2="1063" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(27,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="52.0" y="63.0" width="26.0" height="18.0" fill="#00ff66"/><text x="65.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">-c</text>
+  <text x="86.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Change</text>
+  <text x="133.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="146.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AI Applying Scoped Code Change</text>
+  <rect x="920" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.25"/><rect x="929" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.45"/><rect x="938" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.75"/><rect x="947" y="69" width="6" height="6" fill="#00ff66" fill-opacity="1.0"/><rect x="956" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.85"/><rect x="965" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.55"/><rect x="974" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.3"/><rect x="983" y="69" width="6" height="6" fill="#00ff66" fill-opacity="0.18"/><text x="1053" y="76" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#8f8f8f" letter-spacing="0.5">RUNNING</text>
+      <rect x="28" y="99" width="1024" height="56" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+      <rect x="28" y="99" width="2" height="56" fill="#00ff66"/>
+      <text x="40" y="121" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">$</text>
+      <text x="54" y="121" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">ah -c edit wallet_transfer --lines 76-76 …/python</text>
+      <rect x="406" y="110" width="7" height="13" fill="#fafafa" class="blink"/>
+      <text x="40" y="143" class="mono" font-size="10.8" fill="#8f8f8f"><tspan fill="#00ff66" font-weight="600">Change</tspan> · AI Applying Scoped Code Change ( EDIT ANCHOR · wallet_transfer · L76-L76 · …/python )...</text>
+      <rect x="28" y="164" width="1024" height="44" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="36" y="180" class="mono" font-size="9.5" fill="#8f8f8f">[1] ENGINE</text>
+      <text x="36" y="199" class="mono" font-size="13" font-weight="700" fill="#fafafa">Rust tree-sitter</text>
+      <line x1="369" y1="164" x2="369" y2="208" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="377" y="180" class="mono" font-size="9.5" fill="#8f8f8f">[2] CACHE POOL</text>
+      <text x="377" y="199" class="mono" font-size="13" font-weight="700" fill="#00ff66">SHA-256 · 800MB</text>
+      <line x1="710" y1="164" x2="710" y2="208" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="718" y="180" class="mono" font-size="9.5" fill="#8f8f8f">[3] STATE</text>
+      <text x="718" y="199" class="mono" font-size="13" font-weight="700" fill="#fafafa">EXECUTING</text>
+    </g>
+
+    <g class="pop-a">
+      <rect x="16" y="54" width="1048" height="206" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+      <rect x="17" y="55" width="1046" height="34" fill="url(#ld-dots)"/>
+  <line x1="17" y1="89" x2="1063" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(27,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="52.0" y="63.0" width="26.0" height="18.0" fill="#ed5a5a"/><text x="65.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">-c</text>
+  <text x="86.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#ed5a5a">Change</text>
+  <text x="133.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="146.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Guardrail Intercepted</text>
+  <rect x="740.0" y="63.0" width="313.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="896.5" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="500" fill="#aeaeae">ah -c edit wallet_transfer --lines 76-76 …/python</text>
+      <rect x="28" y="99" width="1024" height="30" fill="#0d1e14" stroke="#1f5c35" stroke-width="1"/>
+      <rect x="28" y="99" width="2" height="30" fill="#54d483"/>
+      <text x="40" y="118" class="mono" font-size="10.4" fill="#54d483">✓ AutoHouse engine is healthy ( not a tool crash ) — intercepted invalid AI anchor or rule violation before disk write. AI will automatically adjust and retry.</text>
+
+      <rect x="28" y="138" width="1024" height="112" fill="#211112" stroke="#6b2828" stroke-width="1"/>
+      <rect x="28" y="138" width="2" height="112" fill="#ed5a5a"/>
+      <text x="40" y="160" class="mono" font-size="11" fill="#ed5a5a">[AutoHouse Guardrail Active — Not a Tool Error] AutoHouse per-round gate: managed Python project</text>
+      <text x="40" y="178" class="mono" font-size="11" fill="#ed5a5a">( `/Volumes/Projects/auto-house/python` ) has not been scanned yet in this turn ( missing `ah_elements` and `ah_tree` ).</text>
+      <text x="40" y="205" class="mono" font-size="11" fill="#ed5a5a">Call `ah_elements` and `ah_tree` once on `/Volumes/Projects/auto-house/python` at the start of this turn</text>
+      <text x="40" y="223" class="mono" font-size="11" fill="#ed5a5a">before calling `ah_change` ( required once per turn ).</text>
+    </g>
+  </g>
+
+  <!-- ACT 2: Real -e Elements & -t Tree Cards ( Live stdout + CSS 1.55 line-height ) -->
+  <g class="act2">
+    <rect x="16" y="54" width="516" height="346" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="17" y="55" width="514" height="34" fill="url(#ld-dots)"/>
+  <line x1="17" y1="89" x2="531" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(27,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="52.0" y="63.0" width="26.0" height="18.0" fill="#00ff66"/><text x="65.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">-e</text>
+  <text x="86.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Elements</text>
+  <text x="147.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="160.6" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Project Structural Elements</text>
+  <rect x="420.0" y="63.0" width="101.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="470.5" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="500" fill="#aeaeae">ah -e …/python</text>
+    <rect x="27" y="99" width="494" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="33.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[1] PKGS</text>
+    <text x="33.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">2</text>
+    <line x1="88.0" y1="99" x2="88.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="94.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[2] MODS</text>
+    <text x="94.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">4</text>
+    <line x1="149.0" y1="99" x2="149.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="155.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[3] CLASSES</text>
+    <text x="155.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">4</text>
+    <line x1="226.0" y1="99" x2="226.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="232.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[4] FUNCS</text>
+    <text x="232.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#00ff66">11</text>
+    <line x1="293.0" y1="99" x2="293.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="299.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[5] METHODS</text>
+    <text x="299.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">16</text>
+    <line x1="372.0" y1="99" x2="372.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="378.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[6] VARS</text>
+    <text x="378.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">8</text>
+    <line x1="433.0" y1="99" x2="433.0" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="439.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[7] HIT/MISS</text>
+    <text x="439.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">4/0</text>
+    <rect x="27.0" y="150.0" width="494.0" height="240.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="27.0" y="150.0" width="2" height="240.0" fill="#00ff66"/>
+    <g clip-path="url(#ld-clip-e)">
+      <text x="37.0" y="169.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae"><tspan fill="#00ff66" font-weight="700">[dir tests]</tspan> path=tests mods=3</text>
+      <text x="37.0" y="185.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae"><tspan fill="#38bdf8" font-weight="600">  [mod showcase_ledger.py]</tspan> (tests.showcase_ledger)<tspan fill="#54d483">  # Multi-currency wallet ledger &amp; fee settlement showcase</tspan></text>
+      <text x="37.0" y="201.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    use.std: dataclasses:dataclass <tspan fill="#6a6a6a">@3</tspan>, dataclasses:replace <tspan fill="#6a6a6a">@3</tspan>, typing:Annotated <tspan fill="#6a6a6a">@4</tspan>, typing:Final <tspan fill="#6a6a6a">@4</tspan></text>
+      <text x="37.0" y="217.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    use.int: auto_house:ah <tspan fill="#6a6a6a">@6</tspan></text>
+      <text x="37.0" y="233.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#f4b434" font-weight="600">var </tspan>WALLET_BASE_CURRENCY: Final[str] = &quot;USD&quot; <tspan fill="#6a6a6a">@10</tspan></text>
+      <text x="37.0" y="249.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#f4b434" font-weight="600">var </tspan>WALLET_MAX_DAILY_CENTS: int = 500_000 <tspan fill="#6a6a6a">@11</tspan><tspan fill="#54d483">  # Per-account single-transfer ceiling in cents</tspan></text>
+      <text x="37.0" y="265.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#f4b434" font-weight="600">var </tspan>FEE_BPS_DEFAULT: int = 30 <tspan fill="#6a6a6a">@13</tspan><tspan fill="#54d483">  # Default settlement fee rate in basis points</tspan></text>
+      <text x="37.0" y="281.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#f4b434" font-weight="600">var </tspan>FEE_MIN_CENTS: Final[int] = 5 <tspan fill="#6a6a6a">@14</tspan></text>
+      <text x="37.0" y="297.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">def </tspan>fee_clamp(raw_cents: int) -&gt; int <tspan fill="#6a6a6a">@21-22</tspan></text>
+      <text x="37.0" y="313.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">def </tspan>fee_quote(amount_cents: int, bps: int = FEE_BPS_DEFAULT) -&gt; int <tspan fill="#6a6a6a">@25-30</tspan> <tspan fill="#ed5a5a" font-weight="700">!raises[ValueError]</tspan><tspan fill="#54d483">  # Compute basis-point settlement fee with floor protection</tspan></text>
+      <text x="37.0" y="329.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">def </tspan>wallet_open(account_id: str, initial_cents: int = 10_000) -&gt; WalletAccount <tspan fill="#6a6a6a">@65-66</tspan></text>
+      <text x="37.0" y="345.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">def </tspan>wallet_transfer(sender: WalletAccount, receiver: WalletAccount, amount_cents: int, bps: int = FEE_BPS_DEFAULT) -&gt; tuple[WalletAccount, WalletAccount, int] <tspan fill="#6a6a6a">@69-79</tspan><tspan fill="#54d483">  # Settle atomic transfer between wallets with fee deduction</tspan></text>
+      <text x="37.0" y="361.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">def </tspan>wallet_audit_total(accounts: list[WalletAccount]) -&gt; int <tspan fill="#6a6a6a">@82-83</tspan></text>
+      <text x="37.0" y="377.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">    <tspan fill="#00ff66" font-weight="600">class </tspan>LedgerLimitError(ValueError) <tspan fill="#6a6a6a">@17-18</tspan></text>
+    </g>
+    <rect x="512.0" y="151.0" width="8" height="230.0" fill="#1a1a1a"/><line x1="512.0" y1="151.0" x2="512.0" y2="381.0" stroke="#2e2e2e" stroke-width="1"/><rect x="513.0" y="151.0" width="6" height="92.0" fill="#4b4b4b"/>
+    <rect x="29.0" y="381.0" width="483.0" height="8" fill="#1a1a1a"/><line x1="29.0" y1="381.0" x2="512.0" y2="381.0" stroke="#2e2e2e" stroke-width="1"/><rect x="29.0" y="382.0" width="190.0" height="6" fill="#4b4b4b"/>
+    <rect x="512.0" y="381.0" width="8" height="8" fill="#0c0c0c"/>
+
+    <g class="pop-b">
+      <rect x="548" y="54" width="516" height="346" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+      <rect x="549" y="55" width="514" height="34" fill="url(#ld-dots)"/>
+  <line x1="549" y1="89" x2="1063" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(559,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="584.0" y="63.0" width="26.0" height="18.0" fill="#00ff66"/><text x="597.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">-t</text>
+  <text x="618.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Tree</text>
+  <text x="651.8" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="664.8" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Global Call Topology Tree</text>
+  <rect x="952.0" y="63.0" width="101.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1002.5" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="500" fill="#aeaeae">ah -t …/python</text>
+      <rect x="559" y="99" width="494" height="42" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="566.0" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[1] ROOTS</text>
+      <text x="566.0" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">6</text>
+      <line x1="657.8" y1="99" x2="657.8" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="664.8" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[2] NODES</text>
+      <text x="664.8" y="132" class="mono" font-size="12.5" font-weight="700" fill="#00ff66">20</text>
+      <line x1="756.6" y1="99" x2="756.6" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="763.6" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[3] EDGES</text>
+      <text x="763.6" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">17</text>
+      <line x1="855.4" y1="99" x2="855.4" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="862.4" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[4] ISOLATED</text>
+      <text x="862.4" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">9</text>
+      <line x1="954.2" y1="99" x2="954.2" y2="141" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="961.2" y="114" class="mono" font-size="9.2" fill="#8f8f8f">[5] TIME</text>
+      <text x="961.2" y="132" class="mono" font-size="12.5" font-weight="700" fill="#fafafa">0ms</text>
+      <rect x="559.0" y="150.0" width="494.0" height="240.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="559.0" y="150.0" width="2" height="240.0" fill="#00ff66"/>
+    <g clip-path="url(#ld-clip-t)">
+      <text x="569.0" y="169.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae"><tspan fill="#00ff66" font-weight="700">[root]</tspan> auto_house.ah @79-87</text>
+      <text x="569.0" y="185.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  └─ auto_house.AhNote.__init__ @48-50</text>
+      <text x="569.0" y="201.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">     └─ auto_house.validate_ah_summary @23-38</text>
+      <text x="569.0" y="233.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae"><tspan fill="#f4b434" font-weight="700">[script]</tspan> tests/showcase_flow.py  # End-to-end settlement batch flow entry script</text>
+      <text x="569.0" y="249.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  ├─ tests.showcase_flow.flow_settle_pair @18-26  # Execute paired wallet transfers and return final balances</text>
+      <text x="569.0" y="265.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │  ├─ tests.showcase_ledger.wallet_open @65-66</text>
+      <text x="569.0" y="281.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │  │  └─ tests.showcase_ledger.WalletAccount.account_seed @40-44</text>
+      <text x="569.0" y="297.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │  └─ tests.showcase_ledger.wallet_transfer @69-79  # Settle atomic transfer between wallets with fee deduction</text>
+      <text x="569.0" y="313.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │     ├─ tests.showcase_ledger.fee_quote @25-30  # Compute basis-point settlement fee with floor protection</text>
+      <text x="569.0" y="329.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │     │  └─ tests.showcase_ledger.fee_clamp @21-22</text>
+      <text x="569.0" y="345.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │     ├─ tests.showcase_ledger.WalletAccount.account_debit @55-62  # Debit amount plus fee while enforcing daily ceiling</text>
+      <text x="569.0" y="361.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  │     └─ tests.showcase_ledger.WalletAccount.account_credit @50-53</text>
+      <text x="569.0" y="377.5" xml:space="preserve" class="mono" font-size="10.3" fill="#aeaeae">  └─ tests.showcase_flow.flow_format_receipt @29-39</text>
+    </g>
+    <rect x="1044.0" y="151.0" width="8" height="230.0" fill="#1a1a1a"/><line x1="1044.0" y1="151.0" x2="1044.0" y2="381.0" stroke="#2e2e2e" stroke-width="1"/><rect x="1045.0" y="151.0" width="6" height="92.0" fill="#4b4b4b"/>
+    <rect x="561.0" y="381.0" width="483.0" height="8" fill="#1a1a1a"/><line x1="561.0" y1="381.0" x2="1044.0" y2="381.0" stroke="#2e2e2e" stroke-width="1"/><rect x="561.0" y="382.0" width="190.0" height="6" fill="#4b4b4b"/>
+    <rect x="1044.0" y="381.0" width="8" height="8" fill="#0c0c0c"/>
+    </g>
+  </g>
+
+  <!-- ACT 3: Real -c Change · Anchor-Verified Change & Diff ( CSS 1.52 line-height & natural height ) -->
+  <g class="act3">
+    <rect x="16" y="54" width="1048" height="278" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="17" y="55" width="1046" height="34" fill="url(#ld-dots)"/>
+  <line x1="17" y1="89" x2="1063" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(27,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="52.0" y="63.0" width="26.0" height="18.0" fill="#00ff66"/><text x="65.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">-c</text>
+  <text x="86.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Change</text>
+  <text x="133.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="146.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Anchor-Verified Change &amp; Diff</text>
+  <rect x="740.0" y="63.0" width="313.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="896.5" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="500" fill="#aeaeae">ah -c edit wallet_transfer --lines 76-76 …/python</text>
+    <rect x="28" y="99" width="1024" height="32" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="28" y="99" width="2" height="32" fill="#54d483"/>
+    <rect x="39.0" y="106.0" width="129.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="103.5" y="118.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#54d483">✓ AST &amp; @ah≤60 PASS</text>
+    <rect x="174.0" y="106.0" width="80.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="214.0" y="118.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">EDIT ANCHOR</text>
+    <text x="262.0" y="119.5" class="mono" font-size="11" font-weight="600" fill="#fafafa">tests/showcase_ledger.py</text>
+    <text x="428.7" y="119.5" class="mono" font-size="10.5" fill="#8f8f8f">· wallet_transfer</text>
+    <text x="1042" y="119.5" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+    <rect x="28.0" y="140.0" width="1024.0" height="181.5" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="29.0" y="141.0" width="1022.0" height="21.0" fill="#1a1a1a"/>
+    <line x1="28.0" y1="162.0" x2="1052.0" y2="162.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="38.0" y="155.0" class="mono" font-size="10.2" fill="#8f8f8f">@@ -73,6 +73,8 @@ def wallet_transfer(sender: WalletAccount, receiver: WalletAccount, amount_cents: int, bps: int = FEE_BPS_DEFAULT)</text>
+    <line x1="66.0" y1="162.0" x2="66.0" y2="321.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="104.0" y1="162.0" x2="104.0" y2="321.5" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="60.0" y="174.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">74</text>
+    <text x="98.0" y="174.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">74</text>
+    <text x="126.0" y="174.6" xml:space="preserve" class="mono" font-size="10.5" fill="#aeaeae">    bps: int = FEE_BPS_DEFAULT,</text>
+    <text x="60.0" y="192.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">75</text>
+    <text x="98.0" y="192.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">75</text>
+    <text x="126.0" y="192.1" xml:space="preserve" class="mono" font-size="10.5" fill="#aeaeae">) -&gt; tuple[WalletAccount, WalletAccount, int]:</text>
+    <rect x="29.0" y="197.0" width="1022.0" height="17.5" fill="#2a1214"/>
+    <line x1="66.0" y1="197.0" x2="66.0" y2="214.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="104.0" y1="197.0" x2="104.0" y2="214.5" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="60.0" y="209.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="98.0" y="209.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="114.0" y="209.6" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ed5a5a">-</text>
+    <text x="126.0" y="209.6" xml:space="preserve" class="mono" font-size="10.5" fill="#ed5a5a">    fee_cents = fee_quote(amount_cents)</text>
+    <g class="pop-c">
+    <rect x="29.0" y="214.5" width="1022.0" height="17.5" fill="#0f2618"/>
+    <line x1="66.0" y1="214.5" x2="66.0" y2="232.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="104.0" y1="214.5" x2="104.0" y2="232.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="60.0" y="227.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="98.0" y="227.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="114.0" y="227.1" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="126.0" y="227.1" xml:space="preserve" class="mono" font-size="10.5" fill="#54d483">    if sender.currency != receiver.currency:</text>
+    <rect x="29.0" y="232.0" width="1022.0" height="17.5" fill="#0f2618"/>
+    <line x1="66.0" y1="232.0" x2="66.0" y2="249.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="104.0" y1="232.0" x2="104.0" y2="249.5" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="60.0" y="244.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="98.0" y="244.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">77</text>
+    <text x="114.0" y="244.6" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="126.0" y="244.6" xml:space="preserve" class="mono" font-size="10.5" fill="#54d483">        raise LedgerLimitError(&quot;cross-currency transfer requires FX quote&quot;)</text>
+    <rect x="29.0" y="249.5" width="1022.0" height="17.5" fill="#0f2618"/>
+    <line x1="66.0" y1="249.5" x2="66.0" y2="267.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="104.0" y1="249.5" x2="104.0" y2="267.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="60.0" y="262.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="98.0" y="262.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">78</text>
+    <text x="114.0" y="262.1" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="126.0" y="262.1" xml:space="preserve" class="mono" font-size="10.5" fill="#54d483">    fee_cents = fee_quote(amount_cents, bps=bps)</text>
+    </g>
+    <text x="60.0" y="279.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">77</text>
+    <text x="98.0" y="279.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">79</text>
+    <text x="126.0" y="279.6" xml:space="preserve" class="mono" font-size="10.5" fill="#aeaeae">    next_src = sender.account_debit(amount_cents, fee_cents)</text>
+    <text x="60.0" y="297.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">78</text>
+    <text x="98.0" y="297.1" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">80</text>
+    <text x="126.0" y="297.1" xml:space="preserve" class="mono" font-size="10.5" fill="#aeaeae">    next_dst = receiver.account_credit(amount_cents)</text>
+    <text x="60.0" y="314.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">79</text>
+    <text x="98.0" y="314.6" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">81</text>
+    <text x="126.0" y="314.6" xml:space="preserve" class="mono" font-size="10.5" fill="#aeaeae">    return next_src, next_dst, fee_cents</text>
+  </g>
+
+  <!-- ACT 4: Real <agent-embed> -n End & Real MON Console -->
+  <g class="act4">
+    <!-- Left Card: Verbatim <agent-embed> -n End ( Natural height ) -->
+    <rect x="16" y="54" width="516" height="270" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="17" y="55" width="514" height="34" fill="url(#ld-dots)"/>
+  <line x1="17" y1="89" x2="531" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(27,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="52.0" y="63.0" width="26.0" height="18.0" fill="#00ff66"/><text x="65.0" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">-n</text>
+  <text x="86.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">End</text>
+  <text x="112.9" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="125.8" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">r55-9c4e10</text>
+  <text x="201.4" y="76" class="mono" font-size="11.5" fill="#6a6a6a">·</text>
+  <text x="214.4" y="76" class="mono" font-size="11.2" font-weight="400" fill="#8f8f8f">Currency FX guard</text>
+  <rect x="408.0" y="63.0" width="113.0" height="18" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="416.0" y="75.5" class="mono" font-size="10" fill="#aeaeae">ah -u <tspan fill="#00ff66" font-weight="600">r55-9c4e10</tspan></text>
+    <rect x="27.0" y="97.0" width="494.0" height="30" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><rect x="27.0" y="97.0" width="2" height="30" fill="#00ff66"/><rect x="37.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="45.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="53.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="61.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="69.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="77.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="85.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="93.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="101.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="109.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="117.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="125.0" y="108.0" width="6" height="8" fill="#54d483"/><rect x="133.0" y="108.0" width="6" height="8" fill="#ed5a5a"/><rect x="141.0" y="108.0" width="6" height="8" fill="#ed5a5a"/><rect x="149.0" y="108.0" width="6" height="8" fill="#ed5a5a"/><rect x="157.0" y="108.0" width="6" height="8" fill="#ed5a5a"/><text x="174.0" y="116.0" class="mono" font-size="10.8" fill="#8f8f8f"><tspan fill="#fafafa" font-weight="700">1</tspan> file · <tspan fill="#54d483" font-weight="600">+3</tspan> added / <tspan fill="#ed5a5a" font-weight="600">-1</tspan> removed</text><text x="511.0" y="116.0" text-anchor="end" class="mono" font-size="10.2" fill="#8f8f8f">HISTORY <tspan fill="#00ff66" font-weight="700">12</tspan> / 30</text>
+    <rect x="27.0" y="135.0" width="494.0" height="32" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><rect x="27.0" y="135.0" width="2" height="32" fill="#f4b434"/><rect x="38.0" y="142.0" width="59.0" height="18.0" fill="#241c0c" stroke="#634b15" stroke-width="1"/><text x="67.5" y="154.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#f4b434">MODIFIED</text><text x="105.0" y="155.0" class="mono" font-size="10.8" font-weight="600" fill="#fafafa">tests/showcase_ledger.py</text><text x="511.0" y="155.0" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+    <rect x="27.0" y="171.0" width="494.0" height="143.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="28.0" y="172.0" width="492.0" height="21.0" fill="#1a1a1a"/>
+    <line x1="27.0" y1="193.0" x2="521.0" y2="193.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="37.0" y="186.0" class="mono" font-size="10.2" fill="#6a6a6a">@@ -75,4 +75,6 @@ def wallet_transfer(...)</text>
+    <line x1="63.0" y1="193.0" x2="63.0" y2="314.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="99.0" y1="193.0" x2="99.0" y2="314.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="57.0" y="205.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">75</text>
+    <text x="93.0" y="205.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">75</text>
+    <text x="119.0" y="205.2" xml:space="preserve" class="mono" font-size="9.8" fill="#aeaeae">) -&gt; tuple[WalletAccount, WalletAccount, int]:</text>
+    <rect x="28.0" y="210.0" width="492.0" height="17.0" fill="#2a1214"/>
+    <line x1="63.0" y1="210.0" x2="63.0" y2="227.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="99.0" y1="210.0" x2="99.0" y2="227.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="57.0" y="222.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="93.0" y="222.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="108.0" y="222.2" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ed5a5a">-</text>
+    <text x="119.0" y="222.2" xml:space="preserve" class="mono" font-size="9.8" fill="#fafafa">    fee_cents = fee_quote(amount_cents)</text>
+    <rect x="28.0" y="227.0" width="492.0" height="17.0" fill="#0f2618"/>
+    <line x1="63.0" y1="227.0" x2="63.0" y2="244.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="99.0" y1="227.0" x2="99.0" y2="244.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="57.0" y="239.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="93.0" y="239.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="108.0" y="239.2" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="119.0" y="239.2" xml:space="preserve" class="mono" font-size="9.8" fill="#fafafa">    if sender.currency != receiver.currency:</text>
+    <rect x="28.0" y="244.0" width="492.0" height="17.0" fill="#0f2618"/>
+    <line x1="63.0" y1="244.0" x2="63.0" y2="261.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="99.0" y1="244.0" x2="99.0" y2="261.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="57.0" y="256.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="93.0" y="256.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">77</text>
+    <text x="108.0" y="256.2" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="119.0" y="256.2" xml:space="preserve" class="mono" font-size="9.8" fill="#fafafa">        raise LedgerLimitError(&quot;FX quote req&quot;)</text>
+    <rect x="28.0" y="261.0" width="492.0" height="17.0" fill="#0f2618"/>
+    <line x1="63.0" y1="261.0" x2="63.0" y2="278.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="99.0" y1="261.0" x2="99.0" y2="278.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="57.0" y="273.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="93.0" y="273.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">78</text>
+    <text x="108.0" y="273.2" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="119.0" y="273.2" xml:space="preserve" class="mono" font-size="9.8" fill="#fafafa">    fee_cents = fee_quote(amount_cents, bps=bps)</text>
+    <text x="57.0" y="290.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">77</text>
+    <text x="93.0" y="290.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">79</text>
+    <text x="119.0" y="290.2" xml:space="preserve" class="mono" font-size="9.8" fill="#aeaeae">    next_src = sender.account_debit(amount_cents, fee_cents)</text>
+    <text x="57.0" y="307.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">78</text>
+    <text x="93.0" y="307.2" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">80</text>
+    <text x="119.0" y="307.2" xml:space="preserve" class="mono" font-size="9.8" fill="#aeaeae">    return next_src, next_dst, fee_cents</text>
+
+    <!-- Right Card: Verbatim MON Console Side-Pane ( Persistent 8px right scrollbar ) -->
+    <rect x="548" y="54" width="516" height="346" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="549" y="55" width="506" height="34" fill="url(#ld-dots)"/>
+  <line x1="549" y1="89" x2="1055" y2="89" stroke="#2e2e2e" stroke-width="1"/>
+  <g transform="translate(559,63) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
+  <rect x="584.0" y="63.0" width="33.0" height="18.0" fill="#00ff66"/><text x="600.5" y="75.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">MON</text>
+  <text x="625.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
+  <text x="679.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
+  <text x="692.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse Monitor</text>
+  <rect x="818.9" y="63.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="843.9" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.6</text>
+  <rect x="979.0" y="63.0" width="65.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="1011.5" y="75.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#fafafa">MANAGE →</text>
+    <rect x="1055" y="55" width="8" height="344" fill="#1a1a1a"/><line x1="1055" y1="55" x2="1055" y2="399" stroke="#2e2e2e" stroke-width="1"/><rect x="1056" y="55" width="6" height="124" fill="#4b4b4b"/>
+
+    <rect x="559" y="97" width="486" height="38" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="559" y="97" width="2" height="38" fill="#00ff66"/>
+    <text x="569" y="111" class="mono" font-size="9.5" fill="#8f8f8f">[1] SHA-256 RESIDENT MEMORY DAEMON</text>
+    <text x="1035" y="111" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">RUNNING · PID 48210</text>
+    <rect x="569" y="121" width="8" height="9" fill="#00ff66" stroke="#00ff66" stroke-width="1"/><rect x="579" y="121" width="8" height="9" fill="#00ff66" stroke="#00ff66" stroke-width="1"/><rect x="589" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="599" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="609" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="619" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="629" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="639" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="649" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="659" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="669" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="679" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="689" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="699" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="709" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><rect x="719" y="121" width="8" height="9" fill="#242424" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="1035" y="129" text-anchor="end" class="mono" font-size="9.8" fill="#8f8f8f">14.20 / 800 MB ( 1.8% ) · 24 files</text>
+
+    <rect x="559" y="141" width="486" height="32" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="559" y="141" width="2" height="32" fill="#00ff66"/>
+    <text x="569" y="161" class="mono" font-size="9.5" fill="#8f8f8f">[2] INSTALLED LANGUAGE PACKS</text>
+    <rect x="974.0" y="148.0" width="27.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="987.5" y="160.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#00ff66">py</text>
+    <text x="1035" y="161" text-anchor="end" class="mono" font-size="9.8" fill="#8f8f8f">ah -i</text>
+
+    <rect x="559" y="177" width="486" height="28" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="559" y="177" width="2" height="28" fill="#00ff66"/>
+    <rect x="570.0" y="182.0" width="54.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="597.0" y="194.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#00ff66">HISTORY</text>
+    <text x="631.0" y="195" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[3] ROUND MODIFICATION HISTORY ( 12 / 30 )</text>
+    <text x="1035" y="195" text-anchor="end" class="mono" font-size="9.8" fill="#8f8f8f">ah -u &lt;ID&gt;</text>
+
+    <!-- Phase 4A: Default Collapsed Accordion -->
+    <g class="pre-d">
+      <rect x="559" y="210" width="486" height="32" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="569" y="230" class="mono" font-size="9.5" fill="#00ff66">▶</text>
+      <rect x="584.0" y="217.0" width="75.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="621.5" y="229.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">r55-9c4e10</text><rect x="665.0" y="217.0" width="53.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="691.5" y="229.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#38bdf8">#691046</text><rect x="724.0" y="217.0" width="47.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="747.5" y="229.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#00ff66">LATEST</text>
+      <text x="778.0" y="230" class="mono" font-size="10" fill="#8f8f8f">1 file · …/python</text>
+      <text x="972" y="230" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:03</text>
+      <text x="1035" y="230" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+      <rect x="559" y="248" width="486" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="569" y="269" class="mono" font-size="9.5" fill="#00ff66">▶</text><rect x="584.0" y="256.0" width="75.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="621.5" y="268.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">r54-3b81d2</text><rect x="665.0" y="256.0" width="53.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="691.5" y="268.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#38bdf8">#691046</text><text x="725.0" y="269" class="mono" font-size="10" fill="#8f8f8f">2 files · …/python</text><text x="966" y="269" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">15:37</text><text x="1035" y="269" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#54d483">+14 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-4</tspan></text>
+    </g>
+
+    <!-- Phase 4B: Expanded Round r55-9c4e10 -->
+    <g class="pop-d">
+      <rect x="559" y="210" width="486" height="184" fill="#161616" stroke="#4b4b4b" stroke-width="1"/>
+      <rect x="560" y="211" width="484" height="31" fill="#1a1a1a"/>
+      <rect x="559" y="210" width="2" height="32" fill="#00ff66"/>
+      <line x1="559" y1="242" x2="1045" y2="242" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="569" y="230" class="mono" font-size="9.5" fill="#00ff66">▼</text>
+      <rect x="584.0" y="217.0" width="75.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="621.5" y="229.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#fafafa">r55-9c4e10</text><rect x="665.0" y="217.0" width="53.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="691.5" y="229.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#38bdf8">#691046</text><rect x="724.0" y="217.0" width="47.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="747.5" y="229.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#00ff66">LATEST</text>
+      <text x="778.0" y="230" class="mono" font-size="10" fill="#8f8f8f">1 file · …/python</text>
+      <text x="972" y="230" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:03</text>
+      <text x="1035" y="230" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+
+      <rect x="568" y="250" width="468" height="26" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+      <text x="577" y="267" class="mono" font-size="10" fill="#8f8f8f">Undo to before this round: <tspan fill="#00ff66" font-weight="700">ah -u r55-9c4e10</tspan></text>
+      <text x="1027" y="267" text-anchor="end" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">Conversation: #691046</text>
+
+      <rect x="568.0" y="282.0" width="468.0" height="32" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><rect x="568.0" y="282.0" width="2" height="32" fill="#f4b434"/><rect x="579.0" y="289.0" width="59.0" height="18.0" fill="#241c0c" stroke="#634b15" stroke-width="1"/><text x="608.5" y="301.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#f4b434">MODIFIED</text><text x="646.0" y="302.0" class="mono" font-size="10.8" font-weight="600" fill="#fafafa">tests/showcase_ledger.py</text><text x="1026.0" y="302.0" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+      <rect x="568.0" y="318.0" width="468.0" height="73.5" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="569.0" y="319.0" width="466.0" height="21.0" fill="#1a1a1a"/>
+    <line x1="568.0" y1="340.0" x2="1036.0" y2="340.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="578.0" y="333.0" class="mono" font-size="10.2" fill="#8f8f8f">@@ -76,1 +76,3 @@ def wallet_transfer(...)</text>
+    <line x1="606.0" y1="340.0" x2="606.0" y2="391.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="644.0" y1="340.0" x2="644.0" y2="391.5" stroke="#2e2e2e" stroke-width="1"/>
+    <rect x="569.0" y="340.0" width="466.0" height="16.5" fill="#2a1214"/>
+    <line x1="606.0" y1="340.0" x2="606.0" y2="356.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="644.0" y1="340.0" x2="644.0" y2="356.5" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="600.0" y="351.9" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="638.0" y="351.9" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="654.0" y="351.9" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ed5a5a">-</text>
+    <text x="666.0" y="351.9" xml:space="preserve" class="mono" font-size="9.6" fill="#ed5a5a">    fee_cents = fee_quote(amount_cents)</text>
+    <rect x="569.0" y="356.5" width="466.0" height="16.5" fill="#0f2618"/>
+    <line x1="606.0" y1="356.5" x2="606.0" y2="373.0" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="644.0" y1="356.5" x2="644.0" y2="373.0" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="600.0" y="368.4" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="638.0" y="368.4" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">76</text>
+    <text x="654.0" y="368.4" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="666.0" y="368.4" xml:space="preserve" class="mono" font-size="9.6" fill="#54d483">    if sender.currency != receiver.currency:</text>
+    <rect x="569.0" y="373.0" width="466.0" height="16.5" fill="#0f2618"/>
+    <line x1="606.0" y1="373.0" x2="606.0" y2="389.5" stroke="#2e2e2e" stroke-width="1"/>
+    <line x1="644.0" y1="373.0" x2="644.0" y2="389.5" stroke="#2e2e2e" stroke-width="1"/>
+    <text x="600.0" y="384.9" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">·</text>
+    <text x="638.0" y="384.9" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">77</text>
+    <text x="654.0" y="384.9" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#54d483">+</text>
+    <text x="666.0" y="384.9" xml:space="preserve" class="mono" font-size="9.6" fill="#54d483">        raise LedgerLimitError(&quot;FX quote req&quot;)</text>
+    </g>
+  </g>
+</svg>

@@ -26,7 +26,9 @@ use crate::model::{
     SeeAndTreeReport, SeeReport, TreeReport,
 };
 use crate::refs::build_refs_report;
-use crate::scanner::{scan_project, scan_project_with_parsed};
+use crate::scanner::{
+    scan_project, scan_project_with_parsed, scan_project_with_parsed_and_digest,
+};
 use crate::see::build_see_bundle;
 use crate::tidy::execute_build_project;
 
@@ -374,10 +376,33 @@ pub fn flush_daemon_cache_if_running() {
     }
 }
 
+fn resolve_or_build_callgraph(
+    scan: &ProjectScanResult,
+    parsed_files: &std::collections::BTreeMap<String, Arc<crate::model::ParsedFileData>>,
+    tree_digest: [u8; 32],
+    cache: &Mutex<MemoryCache>,
+) -> Arc<ProjectCallGraph> {
+    if let Ok(guard) = cache.lock()
+        && let Some(cached_graph) = guard.get_callgraph_if_fresh(&scan.project_root, &tree_digest)
+    {
+        return cached_graph;
+    }
+    let graph = Arc::new(ProjectCallGraph::build(scan, parsed_files));
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert_callgraph(scan.project_root.clone(), tree_digest, Arc::clone(&graph));
+    }
+    graph
+}
+
 pub fn execute_tree_local(target_path: &Path, cache: &Mutex<MemoryCache>) -> Result<TreeReport> {
-    let (scan, parsed_files) = scan_project_with_parsed(target_path, cache)?;
-    let graph = ProjectCallGraph::build(&scan, &parsed_files);
-    Ok(graph.build_global_tree_report())
+    let t0 = Instant::now();
+    let (scan, parsed_files, tree_digest) = scan_project_with_parsed_and_digest(target_path, cache)?;
+    let graph = resolve_or_build_callgraph(&scan, &parsed_files, tree_digest, cache);
+    let mut report = graph.build_global_tree_report();
+    report.summary.cache_hits = scan.summary.cache_hits;
+    report.summary.cache_misses = scan.summary.cache_misses;
+    report.summary.scan_duration_ms = t0.elapsed().as_millis() as u64;
+    Ok(report)
 }
 
 pub fn execute_see_local(
@@ -397,10 +422,14 @@ pub fn execute_see_and_tree_local(
     show_all: bool,
     cache: &Mutex<MemoryCache>,
 ) -> Result<SeeAndTreeReport> {
-    let (scan, parsed_files) = scan_project_with_parsed(target_path, cache)?;
+    let t0 = Instant::now();
+    let (scan, parsed_files, tree_digest) = scan_project_with_parsed_and_digest(target_path, cache)?;
     let bundle = build_see_bundle(&scan, queries, show_all)?;
-    let graph = ProjectCallGraph::build(&scan, &parsed_files);
-    let tree = graph.build_targeted_tree_report(&bundle.target_match_keys);
+    let graph = resolve_or_build_callgraph(&scan, &parsed_files, tree_digest, cache);
+    let mut tree = graph.build_targeted_tree_report(&bundle.target_match_keys);
+    tree.cache_hits = scan.summary.cache_hits;
+    tree.cache_misses = scan.summary.cache_misses;
+    tree.scan_duration_ms = t0.elapsed().as_millis() as u64;
     Ok(SeeAndTreeReport {
         project_root: scan.project_root,
         show_all,

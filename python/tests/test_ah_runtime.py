@@ -60,6 +60,12 @@ class TestAhRuntime(unittest.TestCase):
             extract_field_ah_notes(Item),
             {"price": "Unit price in minor currency units"},
         )
+        import auto_house as pkg
+
+        self.assertEqual(pkg.extract_ah_note(raw_fn), "Increment integer counter")
+        self.assertEqual(pkg.extract_ah_note(Item), "Order line item model")
+        self.assertEqual(pkg.extract_ah_note(Item.__dict__["build"]), "Construct default line item")
+        self.assertEqual(pkg.extract_ah_note(Item.double), "Compute doubled unit price")
         self.assertEqual(validate_ah_summary("Concise summary"), "Concise summary")
 
     def test_wrapped_annotated_field_extraction(self) -> None:
@@ -126,10 +132,12 @@ class TestAhRuntime(unittest.TestCase):
                 "AH_MAX_CHARS",
                 "AhNote",
                 "ah",
+                "extract_ah_note",
                 "extract_field_ah_notes",
                 "validate_ah_summary",
             ],
         )
+        self.assertEqual(pkg.extract_ah_note(TestAhRuntime), None)
         self.assertFalse(hasattr(pkg, "find_ah_binary"))
         self.assertFalse(hasattr(pkg, "run_ah"))
 

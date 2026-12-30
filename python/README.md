@@ -15,7 +15,7 @@ pip install auto-house
 ```python
 from dataclasses import dataclass
 from typing import Annotated
-from auto_house import ah, extract_field_ah_notes
+from auto_house import ah, extract_ah_note, extract_field_ah_notes
 
 
 @ah("Immutable wallet ledger state with daily limit guardrails")
@@ -32,11 +32,14 @@ def fee_quote(amount_cents: int, bps: int = 30) -> int:
 
 notes = extract_field_ah_notes(WalletAccount)
 # {"balance_cents": "Available settled balance in minor units"}
+cls_note = extract_ah_note(WalletAccount)
+# "Immutable wallet ledger state with daily limit guardrails"
 ```
 
 ## Key Properties
 
-- **Zero Wrapper Overhead**: `@ah("...")` returns the target function or class unchanged at import time ( no wrapper frame, no `functools.wraps` indirection, and full `mypy` / `basedpyright` / `pydantic` compatibility ).
+- **`O(1)` Direct AST Fast Path in AutoHouse**: Modules importing `auto_house` take AutoHouse's direct AST-node extraction fast path ( skipping full-file comment-trivia scanning ) and prevent formatter or multi-decorator drift.
+- **Zero Wrapper Overhead & Runtime Reflection**: `@ah("...")` returns the target function or class unchanged at import time ( `decorated is fn`, zero wrapper frame ) while exposing `extract_ah_note()` and `extract_field_ah_notes()` for OpenAPI / Pydantic / MCP schema generation.
 - **Strict Single-Line `<= 60`-Char Contract**: Enforces concise single-line Unicode summaries ( `AH_MAX_CHARS = 60` ) both at runtime and via AutoHouse's `tree-sitter` AST quality gate.
 
 ## License

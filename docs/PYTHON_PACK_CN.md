@@ -16,11 +16,11 @@
 
 执行 `ah -l py [<项目路径或解释器路径>]` 会在 `~/.autohouse/packs/py/` 下完成两项本地配置：
 
-1. **纯注释运行时包（ `auto-house` 离线注入或 `pip` 安装 ）**：`ah -l py` 无需联网即可向检测到的 `.venv` / `VIRTUAL_ENV` / 当前 Python 环境离线注入内置 Wheel；在未安装 `ah` 的独立 Python 环境或 CI 中，亦可直接执行 `pip install auto-house` 安装同款纯注释包。该包**仅承担 `@ah` 结构化注释与零开销元数据提取**，不包含任何终端或插件耦合逻辑：
+1. **一等标准运行时包（ `auto-house` 离线 `.whl` 注入或 `pip` 安装 —— 推荐 `O(1)` AST 快路径 ）**：`ah -l py` 无需联网即可向检测到的 `.venv` / `VIRTUAL_ENV` / 当前 Python 环境离线注入内置 Wheel；在未安装 `ah` 的独立 Python 环境或 CI 中，亦可直接执行 `pip install auto-house` 安装同款纯注释包。凡是 `import auto_house` 的模块均直接走 **`O(1)` 原生 AST 子节点直取快路径**（ 完全跳过全文件注释行号表回溯扫描 ），同时独享嵌套泛型 `Annotated[T, ah("...")]` 的 `basedpyright` 静态类型保护、无 `ah` 环境 `pytest` 导入期 `<= 60` 字自动自检，以及零包装开销的运行时反射（ `extract_ah_note(obj)` 与 `extract_field_ah_notes(cls)` ）：
 
 ```python
 from typing import Annotated, ClassVar, Final
-from auto_house import ah, extract_field_ah_notes
+from auto_house import ah, extract_ah_note, extract_field_ah_notes
 
 ah("Core multi-currency settlement module")  # 单行，严格 <= 60 个 Unicode 字符
 
@@ -33,6 +33,8 @@ class SettlementConfig:
     region: ClassVar[Annotated[str, ah("Primary settlement region code")]] = "us-east"
     backup_url: Annotated[str, ah("Optional failover endpoint")] | None = None
 ```
+
+   - **存量老项目零依赖降级兼容（ `# @ah: <摘要>` ）**：仅针对不便修改项目依赖的外部团队存量仓库，未引入 `auto_house` 的脚本会自动回退至 `# @ah: <摘要>` 注释行匹配慢路径（ 支持文件首部模块摘要、`class` / `def` 紧邻上方注释与变量行尾注释，同样受单行 `<= 60` 字门禁约束 ）。
 
 2. **独立隔离检查器（ `~/.autohouse/packs/py/tools/` ）**：在 AutoHouse 私有虚拟环境中自动部署 `ruff` 与 `basedpyright`，对用户的业务虚拟环境与系统全局 Python **零污染**。
 

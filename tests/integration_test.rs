@@ -8963,3 +8963,128 @@ fn test_state_lock_concurrency_oss_svg_fills_and_python_readme_contract() {
         "scripts/install.ps1 must enable TLS 1.2 for Windows PowerShell 5.1"
     );
 }
+
+#[test]
+fn test_stat_fast_path_callgraph_cache_and_two_tier_ah_annotations() {
+    use auto_house::cache::FileStatStamp;
+    use auto_house::daemon::execute_tree_local;
+    use auto_house::parser::parse_python_source;
+    use std::time::{Duration, SystemTime};
+
+    // 1. Tier-1 `.whl` O(1) AST Direct Fast Path (`from auto_house import ah`):
+    //    Extracts `@ah("...")` & `Annotated[T, ah("...")]` directly and skips `# @ah:` comment scanning.
+    let tier1_src = "\
+from typing import Annotated
+from auto_house import ah
+
+ah(\"Tier-1 runtime wheel module\")
+
+LIMIT: Annotated[int, ah(\"Tier-1 limit\")] = 10  # @ah: Ignored comment in Tier-1
+
+# @ah: Ignored comment on Tier-1 function
+def plain_helper(x: int) -> int:
+    return x + 1
+
+@ah(\"Tier-1 decorated function\")
+def fast_entry(x: int) -> int:
+    return plain_helper(x)
+";
+    let p1 = parse_python_source(tier1_src).unwrap();
+    assert_eq!(p1.docstring.as_deref(), Some("Tier-1 runtime wheel module"));
+    assert_eq!(p1.variables[0].comment.as_deref(), Some("Tier-1 limit"));
+    assert_eq!(
+        p1.functions[0].docstring, None,
+        "Tier-1 `.whl` modules must skip `# @ah:` comment-trivia fallback scanning"
+    );
+    assert_eq!(
+        p1.functions[1].docstring.as_deref(),
+        Some("Tier-1 decorated function")
+    );
+
+    // 2. Tier-2 Zero-Dependency `# @ah: <summary>` Legacy Fallback (when `auto_house` is NOT imported):
+    let tier2_src = "\
+# @ah: Legacy zero-dependency payment adapter
+
+RETRY_MAX: int = 3  # @ah: Maximum legacy gateway retries
+
+# @ah: Legacy adapter client state
+class LegacyClient:
+    timeout: int = 5  # @ah: Socket timeout in seconds
+
+    # @ah: Send legacy payload
+    def send_payload(self, data: str) -> bool:
+        return bool(data)
+
+# @ah: Run legacy health ping
+def ping_gateway() -> bool:
+    return LegacyClient().send_payload(\"ok\")
+";
+    let p2 = parse_python_source(tier2_src).unwrap();
+    assert_eq!(
+        p2.docstring.as_deref(),
+        Some("Legacy zero-dependency payment adapter")
+    );
+    assert_eq!(
+        p2.variables[0].comment.as_deref(),
+        Some("Maximum legacy gateway retries")
+    );
+    assert_eq!(
+        p2.classes[0].docstring.as_deref(),
+        Some("Legacy adapter client state")
+    );
+    assert_eq!(
+        p2.classes[0].class_attributes[0].comment.as_deref(),
+        Some("Socket timeout in seconds")
+    );
+    assert_eq!(
+        p2.classes[0].methods[0].docstring.as_deref(),
+        Some("Send legacy payload")
+    );
+    assert_eq!(
+        p2.functions[0].docstring.as_deref(),
+        Some("Run legacy health ping")
+    );
+
+    // 61-char `# @ah:` rejected unless `# ah: ignore` is present
+    let too_long = format!("# @ah: {}\ndef f() -> None:\n    pass\n", "x".repeat(61));
+    assert!(parse_python_source(&too_long).is_err());
+    let suppressed = format!(
+        "# @ah: {}  # ah: ignore\ndef f() -> None:\n    pass\n",
+        "x".repeat(61)
+    );
+    assert!(parse_python_source(&suppressed).is_ok());
+
+    // 3. `racy-git` `(mtime, size)` fast path & `ProjectCallGraph` Merkle cache reuse:
+    let tmp = TempDir::new().unwrap();
+    fs::write(
+        tmp.path().join("pyproject.toml"),
+        "[project]\nname = \"stat-demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    let py_file = tmp.path().join("mod_a.py");
+    fs::write(&py_file, tier2_src).unwrap();
+
+    let meta_fresh = fs::metadata(&py_file).unwrap();
+    // Newly written file (`age < 3s`) must NOT settle yet (`racy-git` safety guard)
+    assert!(
+        FileStatStamp::from_metadata_if_settled(&meta_fresh, SystemTime::now()).is_none(),
+        "Files modified < 3s ago must fall through to SHA-256 verification"
+    );
+    // Once `now >= mtime + 4s`, the stamp settles cleanly
+    let future_now = SystemTime::now() + Duration::from_secs(4);
+    let settled = FileStatStamp::from_metadata_if_settled(&meta_fresh, future_now);
+    assert!(settled.is_some());
+
+    let cache = Mutex::new(MemoryCache::new(64));
+    let tree1 = execute_tree_local(tmp.path(), &cache).unwrap();
+    assert_eq!(tree1.summary.cache_misses, 1);
+    let tree2 = execute_tree_local(tmp.path(), &cache).unwrap();
+    assert_eq!(tree2.summary.cache_hits, 1);
+    assert_eq!(tree2.summary.cache_misses, 0);
+    assert_eq!(tree1.roots.len(), tree2.roots.len());
+
+    // 4. Validate `docs/assets/ui-live-demo.svg` is well-formed XML with `@keyframes` animation
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let demo_svg = fs::read_to_string(repo_root.join("docs/assets/ui-live-demo.svg")).unwrap();
+    assert!(demo_svg.contains("@keyframes vis1") && demo_svg.contains("prefers-reduced-motion"));
+}

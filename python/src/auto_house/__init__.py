@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import Final, TypeVar, final, get_args, get_origin, get_type_hints
 
-__version__: Final[str] = "0.7.5"
+__version__: Final[str] = "0.7.6"
 
 __all__ = [
     "AH_MAX_CHARS",
     "AhNote",
     "ah",
+    "extract_ah_note",
     "extract_field_ah_notes",
     "validate_ah_summary",
 ]
@@ -49,6 +50,15 @@ class AhNote:
         object.__setattr__(self, "summary", summary)
 
     def __call__(self, obj: _T) -> _T:
+        target: object = obj
+        if isinstance(obj, (classmethod, staticmethod)):
+            target = obj.__func__  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+        elif isinstance(obj, property) and obj.fget is not None:
+            target = obj.fget
+        try:
+            setattr(target, "__ah_note__", self.summary)  # noqa: B010
+        except (AttributeError, TypeError):
+            pass
         return obj
 
     def __setattr__(self, name: str, value: object) -> None:  # pyright: ignore[reportImplicitOverride]
@@ -102,3 +112,14 @@ def extract_field_ah_notes(target: object) -> dict[str, str]:
         if found is not None:
             notes[name] = found
     return notes
+
+
+def extract_ah_note(target: object) -> str | None:
+    """Return the runtime `@ah("...")` summary attached to a class, function, method, or property."""
+    cur: object = target
+    if isinstance(target, (classmethod, staticmethod)):
+        cur = target.__func__  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    elif isinstance(target, property) and target.fget is not None:
+        cur = target.fget
+    val: object = getattr(cur, "__ah_note__", None)
+    return val if isinstance(val, str) else None

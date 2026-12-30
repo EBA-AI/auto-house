@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use anyhow::{Context, Result, bail};
 use tree_sitter::{Node, Parser};
@@ -12,9 +12,12 @@ use crate::model::{
 pub const AH_MAX_SUMMARY_CHARS: usize = 60;
 
 /// Tracks valid ways `ah` from `auto_house` (or legacy `auto_handle_py`) can be referenced in the current file.
+/// When `uses_runtime_whl` is `true` (explicit `from auto_house import ah` / `import auto_house`),
+/// the parser runs strictly on the `O(1)` direct AST-child fast path and skips comment-trivia fallback scanning.
 pub(crate) struct AhMatcher {
     direct_names: HashSet<String>,
     module_prefixes: HashSet<String>,
+    pub(crate) uses_runtime_whl: bool,
 }
 
 fn is_autohouse_runtime_module(mod_name: &str) -> bool {
@@ -73,6 +76,7 @@ impl AhMatcher {
         Self {
             direct_names,
             module_prefixes,
+            uses_runtime_whl: explicitly_imported,
         }
     }
 
@@ -117,10 +121,208 @@ pub fn parse_python_source(source: &str) -> Result<ParsedFileData> {
     // Walk top-level statements of the module.
     collect_module_statements(root, active_source, &matcher, true, &mut data)?;
 
+    // Tier-1 `.whl` Fast Path vs Tier-2 Zero-Dependency Comment Fallback:
+    // Files importing `auto_house` (`matcher.uses_runtime_whl == true`) skip comment-trivia scanning completely.
+    // Only legacy/external files without `auto_house` imports fall back to `# @ah: <summary>` comment scanning.
+    if !matcher.uses_runtime_whl && active_source.contains("@ah:") {
+        apply_legacy_comment_ah_fallbacks(root, active_source, &mut data)?;
+    }
+
     // Collect static call sites and local type bindings for `-t` / `--tree` call-flow analysis.
     collect_file_call_scopes(root, active_source, &matcher, &mut data);
 
     Ok(data)
+}
+
+/// Secondary comment-trivia fallback pass executed ONLY for legacy/external files that do NOT import `auto_house`.
+/// Validates `# @ah: <summary>` comments against the single-line `<= 60`-char contract and binds them to
+/// adjacent module headers, classes, functions, methods, or variables lacking first-class `@ah("...")` AST nodes.
+fn apply_legacy_comment_ah_fallbacks(
+    root: Node,
+    source: &str,
+    data: &mut ParsedFileData,
+) -> Result<()> {
+    let lines_vec: Vec<&str> = source.lines().collect();
+    let mut standalone_by_line: BTreeMap<usize, String> = BTreeMap::new();
+    let mut inline_by_line: HashMap<usize, String> = HashMap::new();
+    let mut all_comment_lines: HashSet<usize> = HashSet::new();
+
+    let mut comment_ranges = Vec::new();
+    collect_comment_byte_ranges(root, &mut comment_ranges);
+    comment_ranges.sort_by_key(|r| r.0);
+
+    for (c_start, c_end) in comment_ranges {
+        let raw_comment = source[c_start..c_end].trim();
+        let line_idx = source[..c_start].bytes().filter(|&b| b == b'\n').count();
+        let line_no = line_idx + 1;
+        let line_str = lines_vec.get(line_idx).copied().unwrap_or("");
+        let col_byte = c_start.saturating_sub(
+            source[..c_start]
+                .rfind('\n')
+                .map(|p| p + 1)
+                .unwrap_or(0),
+        );
+        let is_standalone = line_str
+            .get(..col_byte)
+            .is_some_and(|prefix| prefix.trim().is_empty());
+        if is_standalone {
+            all_comment_lines.insert(line_no);
+        }
+
+        let Some(body) = raw_comment.strip_prefix('#') else {
+            continue;
+        };
+        let Some(after_tag) = body.trim_start().strip_prefix("@ah:") else {
+            continue;
+        };
+
+        let mut summary_slice = after_tag.trim();
+        let mut ignore_len = false;
+        if let Some(idx) = summary_slice.to_ascii_lowercase().rfind("# ah: ignore") {
+            ignore_len = true;
+            summary_slice = summary_slice[..idx].trim();
+        }
+
+        if summary_slice.is_empty() {
+            bail!("line {line_no}: `# @ah:` summary cannot be empty");
+        }
+        let char_count = summary_slice.chars().count();
+        if !ignore_len && char_count > AH_MAX_SUMMARY_CHARS {
+            bail!(
+                "line {line_no}: `# @ah:` summary exceeds {} characters (got {} chars): {:?}",
+                AH_MAX_SUMMARY_CHARS,
+                char_count,
+                summary_slice
+            );
+        }
+
+        if is_standalone {
+            standalone_by_line.insert(line_no, summary_slice.to_string());
+        } else {
+            inline_by_line.insert(line_no, summary_slice.to_string());
+        }
+    }
+
+    if standalone_by_line.is_empty() && inline_by_line.is_empty() {
+        return Ok(());
+    }
+
+    let take_preceding = |decl_line: usize,
+                          standalone: &mut BTreeMap<usize, String>,
+                          comment_rows: &HashSet<usize>|
+     -> Option<String> {
+        let mut probe = decl_line.checked_sub(1)?;
+        while probe >= 1 && comment_rows.contains(&probe) {
+            if let Some(found) = standalone.remove(&probe) {
+                return Some(found);
+            }
+            let Some(prev) = probe.checked_sub(1) else {
+                break;
+            };
+            probe = prev;
+        }
+        None
+    };
+
+    fn bind_vars_comments(
+        vars: &mut [VariableInfo],
+        inline_by_line: &HashMap<usize, String>,
+        standalone_by_line: &mut BTreeMap<usize, String>,
+        all_comment_lines: &HashSet<usize>,
+        take_preceding: &dyn Fn(usize, &mut BTreeMap<usize, String>, &HashSet<usize>) -> Option<String>,
+    ) {
+        for v in vars {
+            if v.comment.is_some() {
+                continue;
+            }
+            if let Some(inl) = inline_by_line.get(&v.line) {
+                v.comment = Some(inl.clone());
+            } else if let Some(prec) = take_preceding(v.line, standalone_by_line, all_comment_lines)
+            {
+                v.comment = Some(prec);
+            }
+        }
+    }
+
+    fn bind_class_comments(
+        cls: &mut ClassInfo,
+        inline_by_line: &HashMap<usize, String>,
+        standalone_by_line: &mut BTreeMap<usize, String>,
+        all_comment_lines: &HashSet<usize>,
+        take_preceding: &dyn Fn(usize, &mut BTreeMap<usize, String>, &HashSet<usize>) -> Option<String>,
+    ) {
+        if cls.docstring.is_none() {
+            cls.docstring = take_preceding(cls.lines[0], standalone_by_line, all_comment_lines);
+        }
+        bind_vars_comments(
+            &mut cls.class_attributes,
+            inline_by_line,
+            standalone_by_line,
+            all_comment_lines,
+            take_preceding,
+        );
+        for attr in &mut cls.instance_attributes {
+            if attr.comment.is_none()
+                && let Some(inl) = inline_by_line.get(&attr.line)
+            {
+                attr.comment = Some(inl.clone());
+            }
+        }
+        for m in &mut cls.methods {
+            if m.docstring.is_none() {
+                m.docstring = take_preceding(m.lines[0], standalone_by_line, all_comment_lines);
+            }
+        }
+        for sub in &mut cls.nested_classes {
+            bind_class_comments(
+                sub,
+                inline_by_line,
+                standalone_by_line,
+                all_comment_lines,
+                take_preceding,
+            );
+        }
+    }
+
+    bind_vars_comments(
+        &mut data.variables,
+        &inline_by_line,
+        &mut standalone_by_line,
+        &all_comment_lines,
+        &take_preceding,
+    );
+    for f in &mut data.functions {
+        if f.docstring.is_none() {
+            f.docstring = take_preceding(f.lines[0], &mut standalone_by_line, &all_comment_lines);
+        }
+    }
+    for cls in &mut data.classes {
+        bind_class_comments(
+            cls,
+            &inline_by_line,
+            &mut standalone_by_line,
+            &all_comment_lines,
+            &take_preceding,
+        );
+    }
+
+    if data.docstring.is_none() {
+        let first_symbol_line = data
+            .variables
+            .iter()
+            .map(|v| v.line)
+            .chain(data.functions.iter().map(|f| f.lines[0]))
+            .chain(data.classes.iter().map(|c| c.lines[0]))
+            .min()
+            .unwrap_or(usize::MAX);
+        if let Some((&top_ln, _)) = standalone_by_line.iter().next()
+            && top_ln < first_symbol_line
+        {
+            data.docstring = standalone_by_line.remove(&top_ln);
+        }
+    }
+
+    Ok(())
 }
 
 /// Parses Python source with `tree-sitter-python`, applying the line-preserving PEP 448

@@ -1129,10 +1129,10 @@ fn render_interactive_round_embed_html(
         );
     } else {
         for f in files {
-            let (st_lbl, badge_cls) = match f.status.as_str() {
-                "created" => ("CREATED", "badge badge-ok"),
-                "deleted" => ("DELETED", "badge badge-err"),
-                _ => ("MODIFIED", "badge badge-warn"),
+            let (st_lbl, badge_cls, hdr_mod_cls) = match f.status.as_str() {
+                "created" => ("CREATED", "badge badge-ok", " is-created"),
+                "deleted" => ("DELETED", "badge badge-err", " is-deleted"),
+                _ => ("MODIFIED", "badge badge-warn", ""),
             };
             let f_del_cls = if f.removed_lines > 0 {
                 "stat-del"
@@ -1141,7 +1141,7 @@ fn render_interactive_round_embed_html(
             };
             let esc_fp = xml_escape(&f.display_path);
             details_html.push_str(&format!(
-                r#"<div class="rf-block"><div class="rf-hdr"><span class="rf-left"><span class="{badge_cls}"><span class="ah-opt-glyph" data-opt="cap">{st_lbl}</span></span><span class="rf-path ah-opt-box" data-tip-head="{st_lbl}" data-tip-body="{esc_fp}"><span class="ah-opt-glyph" data-opt="cap">{esc_fp}</span></span></span><span class="rf-right ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+{}</span><span class="muted"> / </span><span class="{f_del_cls}">-{}</span></span></span></div>"#,
+                r#"<div class="rf-block"><div class="rf-hdr{hdr_mod_cls}"><span class="rf-left"><span class="{badge_cls}"><span class="ah-opt-glyph" data-opt="cap">{st_lbl}</span></span><span class="rf-path ah-opt-box" data-tip-head="{st_lbl}" data-tip-body="{esc_fp}"><span class="ah-opt-glyph" data-opt="cap">{esc_fp}</span></span></span><span class="rf-right ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+{}</span><span class="muted"> / </span><span class="{f_del_cls}">-{}</span></span></span></div>"#,
                 f.added_lines,
                 f.removed_lines
             ));
@@ -1362,11 +1362,14 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   gap: 8px;
   flex-wrap: nowrap;
   overflow: hidden;
-  padding: 4px 8px;
+  padding: 6px 9px;
   background: var(--oc-weak);
   border: 1px solid var(--oc-border);
+  border-left: 2px solid var(--oc-warn);
   font-size: 11px;
 }}
+.rf-hdr.is-created {{ border-left-color: var(--oc-ok); }}
+.rf-hdr.is-deleted {{ border-left-color: var(--oc-err); }}
 .rf-left {{ display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }}
 .rf-path {{ color: var(--oc-strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .rf-right {{ font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }}
@@ -1435,6 +1438,8 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   left: 0;
   top: 0;
   max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
   padding: 6px 9px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border-strong);
@@ -1503,6 +1508,8 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
     if (!bd) {{ hideTip(); return; }}
     activeTip = target;
     tip.innerHTML = (hd ? `<div class="ah-tip-hd">${{escHtml(hd)}}</div>` : "") + `<div class="ah-tip-bd">${{escHtml(bd)}}</div>`;
+    tip.style.left = "0px";
+    tip.style.top = "0px";
     tip.classList.add("is-vis");
     const rect = target.getBoundingClientRect(),
           tRect = tip.getBoundingClientRect(),
@@ -1510,7 +1517,10 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
           vh = window.innerHeight || document.documentElement.clientHeight || 600,
           left = Math.max(8, Math.min(rect.left, vw - tRect.width - 8));
     let top = rect.bottom + 5;
-    if (top + tRect.height > vh - 6 && rect.top - tRect.height - 5 >= 4) top = rect.top - tRect.height - 5;
+    if (top + tRect.height > vh - 4) {{
+      const above = rect.top - tRect.height - 5;
+      top = above >= 4 ? above : Math.max(4, vh - tRect.height - 4);
+    }}
     tip.style.left = `${{Math.round(left)}}px`;
     tip.style.top = `${{Math.round(top)}}px`;
   }}

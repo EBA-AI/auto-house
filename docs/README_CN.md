@@ -16,6 +16,8 @@
 
 **AutoHouse（ `ah` ）** 用 `< 1ms` AST 全局视野（ 强制 ）、双锚点受控修改与 30 轮持久化时光机，让 AI 接管复杂工程依然精准可控。
 
+![AutoHouse 16 秒实时门禁治理闭环演示](./assets/ui-live-demo.svg)
+
 ## 目录
 
 - [核心亮点](#核心亮点)
@@ -101,8 +103,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/eba
 ### 2. 按需启用语言包、PyPI 注释包与插件
 
 ```bash
-ah -l py                # 启用 [py] 语言包（ 离线注入 @ah 注释包 + 隔离版 ruff / basedpyright ）
-pip install auto-house  # 亦可直接通过 pip 单独安装纯 @ah("...") Python 注释包
+ah -l py                # 启用 [py] 语言包（ 离线注入 @ah .whl 开启 O(1) AST 直取快路径 + 隔离版 ruff / basedpyright ）
+pip install auto-house  # 独立 Python / CI 环境推荐安装（ 不便改依赖的存量老项目亦兼容 # @ah: 零侵入注释回退 ）
 ah -p antigravity       # 一键挂载 Antigravity 插件、MON Console 面板与回合门禁
 ```
 

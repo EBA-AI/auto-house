@@ -48,6 +48,7 @@ struct ModuleEnv {
     star_imports: Vec<String>,
 }
 
+#[derive(Debug)]
 pub struct ProjectCallGraph {
     pub project_root: String,
     pub cache_hits: usize,

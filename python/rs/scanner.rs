@@ -2,14 +2,14 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Instant, SystemTime};
 
 use anyhow::{Context, Result, bail};
 use ignore::WalkBuilder;
 use rayon::prelude::*;
 use sha2::{Digest, Sha256};
 
-use crate::cache::MemoryCache;
+use crate::cache::{FileStatStamp, MemoryCache};
 use crate::lang::clean_win_verbatim_path;
 use crate::model::{
     ClassInfo, ImportEntry, ModuleImports, ModuleInfo, PackageImportsSummary, PackageInfo,
@@ -48,12 +48,13 @@ pub const IGNORED_DIRS: &[&str] = &[
 struct DiscoveredPyFile {
     abs_path: PathBuf,
     rel_path: PathBuf,
+    settled_stat: Option<FileStatStamp>,
 }
 
 /// Scans a Python project root (or single `.py` file), reusing cached file ASTs
-/// via SHA-256 verification and re-parsing only new or modified files in parallel.
+/// via `(mtime, size)` stat short-circuiting + SHA-256 verification and re-parsing only new or modified files in parallel.
 pub fn scan_project(target_path: &Path, cache: &Mutex<MemoryCache>) -> Result<ProjectScanResult> {
-    scan_project_with_parsed(target_path, cache).map(|(res, _)| res)
+    scan_project_with_parsed_and_digest(target_path, cache).map(|(res, _, _)| res)
 }
 
 /// Scans a Python project and returns both the structured `ProjectScanResult` and
@@ -62,7 +63,21 @@ pub fn scan_project_with_parsed(
     target_path: &Path,
     cache: &Mutex<MemoryCache>,
 ) -> Result<(ProjectScanResult, BTreeMap<String, Arc<ParsedFileData>>)> {
+    scan_project_with_parsed_and_digest(target_path, cache).map(|(res, map, _)| (res, map))
+}
+
+/// Scans a Python project and also returns the 32-byte Merkle tree digest across all `(rel_path, sha256)` pairs
+/// so unchanged call graphs can be reused in `O(1)` without rebuilding `ModuleEnv` or MRO tables.
+pub fn scan_project_with_parsed_and_digest(
+    target_path: &Path,
+    cache: &Mutex<MemoryCache>,
+) -> Result<(
+    ProjectScanResult,
+    BTreeMap<String, Arc<ParsedFileData>>,
+    [u8; 32],
+)> {
     let start_time = Instant::now();
+    let scan_now = SystemTime::now();
     if !target_path.exists() {
         bail!("Target path does not exist: {}", target_path.display());
     }
@@ -85,15 +100,19 @@ pub fn scan_project_with_parsed(
             .map(Path::to_path_buf)
             .unwrap_or_else(|| PathBuf::from("."));
         let rel = PathBuf::from(canonical.file_name().unwrap());
+        let settled_stat = fs::metadata(&canonical)
+            .ok()
+            .and_then(|m| FileStatStamp::from_metadata_if_settled(&m, scan_now));
         (
             parent,
             vec![DiscoveredPyFile {
                 abs_path: canonical,
                 rel_path: rel,
+                settled_stat,
             }],
         )
     } else {
-        let files = discover_python_files(&canonical)?;
+        let files = discover_python_files(&canonical, scan_now)?;
         (canonical, files)
     };
 
@@ -105,8 +124,31 @@ pub fn scan_project_with_parsed(
         }
     }
 
-    // Step 1: Read raw bytes and compute SHA-256 in parallel across cores.
-    let hashed_files: Vec<(DiscoveredPyFile, [u8; 32], Vec<u8>)> = py_files
+    // Step 1a: Zero-disk-read `(mtime, size)` fast path for files outside the 3s racy-git window.
+    let mut ready_files: Vec<(DiscoveredPyFile, [u8; 32], Arc<ParsedFileData>)> =
+        Vec::with_capacity(py_files.len());
+    let mut needs_io_files: Vec<DiscoveredPyFile> = Vec::new();
+    let mut cache_hits = 0usize;
+
+    {
+        let mut guard = cache
+            .lock()
+            .map_err(|_| anyhow::anyhow!("Cache mutex poisoned"))?;
+        for file in py_files {
+            if let Some(stamp) = file.settled_stat
+                && let Some((cached_parsed, cached_sha)) =
+                    guard.get_if_stat_fresh(&file.abs_path, stamp)
+            {
+                cache_hits += 1;
+                ready_files.push((file, cached_sha, cached_parsed));
+            } else {
+                needs_io_files.push(file);
+            }
+        }
+    }
+
+    // Step 1b: Read raw bytes and compute SHA-256 in parallel ONLY for stat-misses or `< 3s` recent edits.
+    let hashed_files: Vec<(DiscoveredPyFile, [u8; 32], Vec<u8>)> = needs_io_files
         .into_par_iter()
         .filter_map(|file| {
             let bytes = fs::read(&file.abs_path).ok()?;
@@ -115,20 +157,19 @@ pub fn scan_project_with_parsed(
         })
         .collect();
 
-    // Step 2: Batch check SHA-256 against in-memory LRU cache.
-    let mut ready_files: Vec<(DiscoveredPyFile, Arc<ParsedFileData>)> =
-        Vec::with_capacity(hashed_files.len());
+    // Step 2: Batch check SHA-256 against in-memory LRU cache (promoting settled stat stamps).
     let mut misses: Vec<(DiscoveredPyFile, [u8; 32], Vec<u8>)> = Vec::new();
-    let mut cache_hits = 0usize;
 
-    {
+    if !hashed_files.is_empty() {
         let mut guard = cache
             .lock()
             .map_err(|_| anyhow::anyhow!("Cache mutex poisoned"))?;
         for (file, sha256, bytes) in hashed_files {
-            if let Some(cached_parsed) = guard.get_if_fresh(&file.abs_path, &sha256) {
+            if let Some(cached_parsed) =
+                guard.get_if_fresh_with_stat(&file.abs_path, &sha256, file.settled_stat)
+            {
                 cache_hits += 1;
-                ready_files.push((file, cached_parsed));
+                ready_files.push((file, sha256, cached_parsed));
             } else {
                 misses.push((file, sha256, bytes));
             }
@@ -155,19 +196,35 @@ pub fn scan_project_with_parsed(
         )
         .collect::<Result<Vec<_>>>()?;
 
-    // Step 4: Store newly parsed AST summaries into the LRU cache.
+    // Step 4: Store newly parsed AST summaries (with settled stat stamps) into the LRU cache.
     if !newly_parsed.is_empty() {
         let mut guard = cache
             .lock()
             .map_err(|_| anyhow::anyhow!("Cache mutex poisoned"))?;
         for (file, sha256, parsed) in newly_parsed {
-            guard.insert(file.abs_path.clone(), sha256, Arc::clone(&parsed));
-            ready_files.push((file, parsed));
+            guard.insert_with_stat(
+                file.abs_path.clone(),
+                sha256,
+                file.settled_stat,
+                Arc::clone(&parsed),
+            );
+            ready_files.push((file, sha256, parsed));
         }
     }
 
-    // Sort deterministically by relative path.
+    // Sort deterministically by relative path and compute aggregate Merkle tree digest.
     ready_files.sort_by(|a, b| a.0.rel_path.cmp(&b.0.rel_path));
+    let mut tree_hasher = Sha256::new();
+    for (f, sha, _) in &ready_files {
+        tree_hasher.update(normalize_slashes(&f.rel_path).as_bytes());
+        tree_hasher.update([0u8]);
+        tree_hasher.update(sha);
+    }
+    let tree_digest: [u8; 32] = tree_hasher.finalize().into();
+    let ready_files: Vec<(DiscoveredPyFile, Arc<ParsedFileData>)> = ready_files
+        .into_iter()
+        .map(|(f, _, p)| (f, p))
+        .collect();
 
     // Step 5: Resolve package hierarchy (via universal upward `__init__.py` chain discovery,
     // supporting flat packages, `src/` layouts, and multi-package `packages/*/src/*` monorepos),
@@ -469,6 +526,7 @@ pub fn scan_project_with_parsed(
             packages,
         },
         parsed_by_rel_path,
+        tree_digest,
     ))
 }
 
@@ -485,7 +543,7 @@ fn count_classes_and_methods(classes: &[ClassInfo]) -> (usize, usize) {
     (cls_total, mth_total)
 }
 
-fn discover_python_files(project_root: &Path) -> Result<Vec<DiscoveredPyFile>> {
+fn discover_python_files(project_root: &Path, scan_now: SystemTime) -> Result<Vec<DiscoveredPyFile>> {
     let mut files = Vec::new();
     let root_clone = project_root.to_path_buf();
 
@@ -535,9 +593,14 @@ fn discover_python_files(project_root: &Path) -> Result<Vec<DiscoveredPyFile>> {
             continue;
         }
         if let Ok(rel) = path.strip_prefix(project_root) {
+            let settled_stat = entry
+                .metadata()
+                .ok()
+                .and_then(|m| FileStatStamp::from_metadata_if_settled(&m, scan_now));
             files.push(DiscoveredPyFile {
                 abs_path: path.to_path_buf(),
                 rel_path: rel.to_path_buf(),
+                settled_stat,
             });
         }
     }

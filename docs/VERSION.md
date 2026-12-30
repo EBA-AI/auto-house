@@ -2,9 +2,15 @@
 
 [← Back Home](../README.md)
 
-## v0.7.5 ( Current )
+## v0.7.6 ( Current )
 
-- **EBA AI Organization Migration**: Migrated canonical GitHub repository, self-upgrade coordinates, Homebrew Tap formula ( `eba-ai/tap/auto-house` ), Windows installer script, and PyPI package URLs from personal namespace to `eba-ai/auto-house`.
+- **Zero-Read `( mtime, size )` Stat Fast Path & Merkle Call-Graph Cache**: Added `racy-git`-guarded ( `>= 3s` settled timestamp ) metadata short-circuiting in `MemoryCache` and `scanner.rs` so warm `-e` / `-t` / `-s` scans skip `fs::read` and `SHA-256` disk I/O across unchanged files, alongside Merkle tree-digest caching of `ProjectCallGraph` in `daemon.rs`.
+- **Two-Tier `.whl` `O(1)` AST Fast Path, `extract_ah_note()` & `# @ah:` Legacy Fallback**: Modules importing `auto_house` run strictly on the `O(1)` direct AST-node fast path ( skipping comment-trivia scanning ) and gain runtime class/function/property reflection via `extract_ah_note()`, while external zero-dependency legacy scripts without `auto_house` automatically fall back to `# @ah: <summary>` comments under the same `<= 60`-char gate.
+- **First-Screen 16-Second Animated Workflow Showcase & Tooltip Viewport Clamping**: Added the 100% plugin-authentic Retina vector `@keyframes` live governance demo ( `docs/assets/ui-live-demo.svg` ) to the top of `README.md` and `docs/README_CN.md`, and clamped `#ah-tui-tip` hover panels within `[4px, 100vh - 4px]` ( `max-height: calc(100vh - 8px)` with `0px` pre-measurement reset ) across `mcp_app.html` and `<agent-embed>` `-n End` cards so compact inline iframes never clip bottom tooltip lines.
+
+## v0.7.5
+
+- **EBA AI Organization Migration & Markdown Layout Cleanup**: Migrated canonical GitHub repository, self-upgrade coordinates, Homebrew Tap formula ( `eba-ai/tap/auto-house` ), Windows installer script, and PyPI package URLs to `eba-ai/auto-house`, and removed redundant horizontal dividers above Markdown headings across `README.md` and `docs/*.md`.
 
 ## v0.7.4
 
