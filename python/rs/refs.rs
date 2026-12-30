@@ -1529,11 +1529,7 @@ impl<'a> FileWalkState<'a> {
             "function_definition" => self.visit_function_def(stmt),
             "class_definition" => self.visit_class_def(stmt),
             "type_alias_statement" => {
-                // `type Alias[T] = SomeType | OtherType`
-                let mut tp_names = HashSet::new();
-                if let Some(tp) = stmt.child_by_field_name("type_parameters") {
-                    collect_type_param_names_and_visit_bounds(tp, self, &mut tp_names);
-                }
+                // `type Alias[T: Bound, *Ts, **P] = SomeType | OtherType`
                 let lhs_node = stmt
                     .child_by_field_name("left")
                     .or_else(|| stmt.child_by_field_name("name"));
@@ -1541,7 +1537,17 @@ impl<'a> FileWalkState<'a> {
                     .child_by_field_name("right")
                     .or_else(|| stmt.child_by_field_name("value"));
 
-                if !tp_names.is_empty() {
+                let mut tp_names = HashSet::new();
+                if let Some(tp) = stmt.child_by_field_name("type_parameters") {
+                    collect_type_param_names_and_visit_bounds(tp, self, &mut tp_names);
+                } else if let Some(lhs) = lhs_node
+                    && let Some(tp) = find_generic_lhs_type_parameter(lhs)
+                {
+                    collect_type_param_names_and_visit_bounds(tp, self, &mut tp_names);
+                }
+
+                let pushed_tp_frame = !tp_names.is_empty();
+                if pushed_tp_frame {
                     self.frames.push(ScopeFrame::FunctionLike {
                         local_vars: HashSet::new(),
                         global_vars: HashSet::new(),
@@ -1575,20 +1581,8 @@ impl<'a> FileWalkState<'a> {
                         }
                     }
                 }
-                if stmt.child_by_field_name("type_parameters").is_some()
-                    && matches!(self.frames.last(), Some(ScopeFrame::FunctionLike { .. }))
-                {
-                    // Pop temporary type_params frame if we pushed one
-                    if let Some(ScopeFrame::FunctionLike {
-                        type_params,
-                        local_vars,
-                        ..
-                    }) = self.frames.last()
-                        && !type_params.is_empty()
-                        && local_vars.is_empty()
-                    {
-                        self.frames.pop();
-                    }
+                if pushed_tp_frame {
+                    self.frames.pop();
                 }
             }
             "expression_statement" => {
@@ -1825,8 +1819,19 @@ impl<'a> FileWalkState<'a> {
             collect_type_param_names_and_visit_bounds(tp, self, &mut tp_names);
         }
 
-        // Evaluate `superclasses` (`class Sub(Base1, Generic[T], metaclass=Meta):`) in enclosing scope!
+        // Evaluate `superclasses` (`class Sub[T](Base[T], metaclass=Meta):`) with PEP 695 `type_params` in scope!
         if let Some(sc) = class_node.child_by_field_name("superclasses") {
+            let pushed_sc_tp = !tp_names.is_empty();
+            if pushed_sc_tp {
+                self.frames.push(ScopeFrame::FunctionLike {
+                    local_vars: HashSet::new(),
+                    global_vars: HashSet::new(),
+                    type_params: tp_names.clone(),
+                    local_imports: HashMap::new(),
+                    local_bare_modules: Vec::new(),
+                    local_typed_vals: HashMap::new(),
+                });
+            }
             let anchor = unsafe_static_node(class_node);
             let mut c = sc.walk();
             for arg in sc.named_children(&mut c) {
@@ -1853,6 +1858,9 @@ impl<'a> FileWalkState<'a> {
                         },
                     );
                 }
+            }
+            if pushed_sc_tp {
+                self.frames.pop();
             }
         }
 
@@ -4186,24 +4194,92 @@ fn lookup_module_alias_in_env(
     module_to_file.get(&sub_mod).cloned()
 }
 
-fn collect_type_param_names_and_visit_bounds(
-    tp_node: Node,
+fn unwrap_type_param_wrapper(mut node: Node) -> Node {
+    while node.kind() == "type" {
+        let mut c = node.walk();
+        if let Some(inner) = node
+            .named_children(&mut c)
+            .find(|ch| ch.kind() != "comment")
+        {
+            node = inner;
+        } else {
+            break;
+        }
+    }
+    node
+}
+
+fn find_generic_lhs_type_parameter(lhs_node: Node) -> Option<Node> {
+    let inner = unwrap_type_param_wrapper(lhs_node);
+    if inner.kind() == "generic_type" {
+        let mut c = inner.walk();
+        return inner
+            .named_children(&mut c)
+            .find(|ch| ch.kind() == "type_parameter");
+    }
+    None
+}
+
+fn extract_single_type_param_and_visit_bounds(
+    raw_param: Node,
     state: &mut FileWalkState,
     tp_names: &mut HashSet<String>,
 ) {
-    let mut c = tp_node.walk();
-    for param in tp_node.named_children(&mut c) {
-        if param.kind() == "type" {
-            let mut tc = param.walk();
-            let mut first = true;
-            for sub in param.named_children(&mut tc) {
-                if first && sub.kind() == "identifier" {
-                    tp_names.insert(state.source[sub.byte_range()].trim().to_string());
-                    first = false;
-                } else if sub.kind() == "list_splat_pattern"
-                    || sub.kind() == "dictionary_splat_pattern"
-                {
+    let inner = unwrap_type_param_wrapper(raw_param);
+    match inner.kind() {
+        "identifier" => {
+            let name = state.source[inner.byte_range()].trim();
+            if !name.is_empty() {
+                tp_names.insert(name.to_string());
+            }
+        }
+        "splat_type" | "list_splat_pattern" | "dictionary_splat_pattern" => {
+            let mut c = inner.walk();
+            for sub in inner.named_children(&mut c) {
+                if sub.kind() == "identifier" {
+                    let name = state.source[sub.byte_range()].trim();
+                    if !name.is_empty() {
+                        tp_names.insert(name.to_string());
+                    }
+                } else {
                     collect_pattern_identifiers(sub, state.source, tp_names);
+                }
+            }
+        }
+        "constrained_type"
+        | "assignment"
+        | "default_type"
+        | "typed_default_parameter"
+        | "default_parameter" => {
+            let mut c = inner.walk();
+            let mut non_comment = inner
+                .named_children(&mut c)
+                .filter(|ch| ch.kind() != "comment");
+            if let Some(lhs_part) = non_comment.next() {
+                extract_single_type_param_and_visit_bounds(lhs_part, state, tp_names);
+            }
+            for rhs_part in non_comment {
+                let _ = state.eval_expr(
+                    rhs_part,
+                    ExprEvalMode {
+                        in_type_annotation: true,
+                        ..Default::default()
+                    },
+                );
+            }
+        }
+        _ => {
+            let mut c = inner.walk();
+            let mut first = true;
+            for sub in inner.named_children(&mut c) {
+                if sub.kind() == "comment" {
+                    continue;
+                }
+                if first && sub.kind() == "identifier" {
+                    let name = state.source[sub.byte_range()].trim();
+                    if !name.is_empty() {
+                        tp_names.insert(name.to_string());
+                    }
                     first = false;
                 } else {
                     let _ = state.eval_expr(
@@ -4215,9 +4291,21 @@ fn collect_type_param_names_and_visit_bounds(
                     );
                 }
             }
-        } else if param.kind() == "identifier" {
-            tp_names.insert(state.source[param.byte_range()].trim().to_string());
         }
+    }
+}
+
+fn collect_type_param_names_and_visit_bounds(
+    tp_node: Node,
+    state: &mut FileWalkState,
+    tp_names: &mut HashSet<String>,
+) {
+    let mut c = tp_node.walk();
+    for param in tp_node.named_children(&mut c) {
+        if param.kind() == "comment" {
+            continue;
+        }
+        extract_single_type_param_and_visit_bounds(param, state, tp_names);
     }
 }
 

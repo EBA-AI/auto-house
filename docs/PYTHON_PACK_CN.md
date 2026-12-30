@@ -72,6 +72,6 @@ class SettlementConfig:
 
 | 文档 | 内容说明 |
 | :--- | :--- |
-| **[CLI 与 MCP 指令手册](./CLI_AND_MCP_CN.md)** | `16` 项指令对照、TUI 卡片预览、锚点修改与发版用法 |
+| **[CLI 与 MCP 指令手册](./CLI_AND_MCP_CN.md)** | `16` CLI + `17` MCP 工具对照、TUI 卡片预览、锚点修改与发版用法 |
 | **[UI 设计规范](./DESIGN.md)** | TUI 黑白荧光绿设计令牌与跨平台光学对齐算法 |
 | **[VERSION.md](./VERSION.md)** | 各版本核心架构演进与变更记录 |

@@ -80,11 +80,14 @@ impl PendingBinarySelfDelete {
                     const DETACHED_PROCESS: u32 = 0x0000_0008;
                     let exe_s = clean_win_verbatim_path(&exe_path);
                     let home_s = clean_win_verbatim_path(&home_dir);
-                    let script = format!(
-                        "ping 127.0.0.1 -n 2 > nul & del /F /Q \"{exe_s}\" > nul 2>&1 & rmdir /S /Q \"{home_s}\" > nul 2>&1"
-                    );
                     let _ = Command::new("cmd.exe")
-                        .args(["/C", &script])
+                        .arg("/D")
+                        .arg("/C")
+                        .raw_arg(
+                            "ping 127.0.0.1 -n 2 > nul & del /F /Q \"%AH_PURGE_EXE%\" > nul 2>&1 & rmdir /S /Q \"%AH_PURGE_HOME%\" > nul 2>&1",
+                        )
+                        .env("AH_PURGE_EXE", &exe_s)
+                        .env("AH_PURGE_HOME", &home_s)
                         .creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS)
                         .spawn();
                 }
@@ -696,7 +699,7 @@ fn try_fetch_url_bytes(url: &str) -> Option<Vec<u8>> {
         let tmp_s = ps_escape_single_quoted(&clean_win_verbatim_path(&tmp));
         let url_s = ps_escape_single_quoted(url);
         let ps = format!(
-            "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '{url_s}' -OutFile '{tmp_s}'"
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; $ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '{url_s}' -OutFile '{tmp_s}'"
         );
         let ok = Command::new("powershell")
             .args(["-NoProfile", "-Command", &ps])
@@ -1523,6 +1526,21 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
         });
     };
 
+    if env::var("AH_OFFLINE").as_deref() == Ok("1") {
+        return Ok(UpgradeReport {
+            current_version: cur_ver,
+            latest_version: None,
+            channel: "standalone".to_string(),
+            status: "offline".to_string(),
+            github_repo: Some(repo),
+            executable: exe_disp,
+            synced_plugins: Vec::new(),
+            message:
+                "Offline mode active ( `AH_OFFLINE=1` ); skipped remote GitHub Releases check."
+                    .to_string(),
+        });
+    }
+
     let api_url = format!("https://api.github.com/repos/{repo}/releases/latest");
     let Some(raw_json) = try_fetch_url_bytes(&api_url) else {
         bail!("Could not reach GitHub Releases API for `{repo}` ( `{api_url}` )");
@@ -1629,6 +1647,29 @@ pub fn is_semver_strictly_newer(candidate: &str, current: &str) -> bool {
         (nums, pre)
     }
 
+    fn cmp_semver_prerelease(a: &str, b: &str) -> std::cmp::Ordering {
+        let mut ai = a.split('.');
+        let mut bi = b.split('.');
+        loop {
+            match (ai.next(), bi.next()) {
+                (Some(sa), Some(sb)) => {
+                    let ord = match (sa.parse::<u64>(), sb.parse::<u64>()) {
+                        (Ok(na), Ok(nb)) => na.cmp(&nb),
+                        (Ok(_), Err(_)) => std::cmp::Ordering::Less,
+                        (Err(_), Ok(_)) => std::cmp::Ordering::Greater,
+                        (Err(_), Err(_)) => sa.cmp(sb),
+                    };
+                    if ord != std::cmp::Ordering::Equal {
+                        return ord;
+                    }
+                }
+                (Some(_), None) => return std::cmp::Ordering::Greater,
+                (None, Some(_)) => return std::cmp::Ordering::Less,
+                (None, None) => return std::cmp::Ordering::Equal,
+            }
+        }
+    }
+
     let (cand_nums, cand_pre) = parse_ver(candidate);
     let (cur_nums, cur_pre) = parse_ver(current);
     let max_len = cand_nums.len().max(cur_nums.len());
@@ -1642,7 +1683,7 @@ pub fn is_semver_strictly_newer(candidate: &str, current: &str) -> bool {
     match (cand_pre, cur_pre) {
         (None, Some(_)) => true,
         (Some(_), None) => false,
-        (Some(ap), Some(bp)) => ap > bp,
+        (Some(ap), Some(bp)) => cmp_semver_prerelease(ap, bp) == std::cmp::Ordering::Greater,
         (None, None) => false,
     }
 }

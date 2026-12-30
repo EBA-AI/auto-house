@@ -195,6 +195,8 @@ button, code, pre {
   display: inline-flex;
   align-items: center;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .ah-opt-box > .ah-opt-glyph {
   height: 18px;
@@ -340,24 +342,31 @@ button, code, pre {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 .ext-title-row {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 .ext-actions {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 .ext-desc {
   font-size: 11px;
   color: var(--oc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ext-meta-grid {
   display: flex;
@@ -370,18 +379,24 @@ button, code, pre {
 }
 .ext-meta-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 .ext-meta-key {
   color: var(--oc-faint);
   font-weight: 600;
   min-width: 72px;
+  flex-shrink: 0;
 }
 .ext-meta-val {
+  flex: 1;
+  min-width: 0;
   color: var(--oc-text);
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ext-notice {
   padding: 7px 10px;
@@ -394,6 +409,14 @@ button, code, pre {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  overflow: hidden;
+}
+.ext-notice-txt {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ah-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 9px; }
 
@@ -408,6 +431,7 @@ button, code, pre {
   background: var(--oc-strong);
   vertical-align: -2px;
   margin-left: 5px;
+  flex-shrink: 0;
   animation: ocCursorBlink 1s steps(1, end) infinite;
 }
 @keyframes ocPixelWave {
@@ -437,9 +461,40 @@ button, code, pre {
   padding: 9px 11px;
   display: flex; flex-direction: column; gap: 5px;
 }
-.tui-cmd-line { font-size: 11.5px; color: var(--oc-strong); font-weight: 600; word-break: break-all; }
-.tui-prompt { color: var(--oc-faint); margin-right: 6px; user-select: none; }
-.tui-status-line { font-size: 11px; color: var(--oc-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tui-cmd-line {
+  font-size: 11.5px;
+  color: var(--oc-strong);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tui-cmd-txt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tui-prompt { color: var(--oc-faint); margin-right: 6px; user-select: none; flex-shrink: 0; }
+.tui-status-line {
+  font-size: 11px;
+  color: var(--oc-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tui-status-txt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* Collapsed 1px Structural Metric Grid */
 .metrics {
@@ -454,6 +509,7 @@ button, code, pre {
   padding: 6px 8px;
   display: flex; flex-direction: column; gap: 2px;
   min-width: 0;
+  overflow: hidden;
 }
 .m-lbl {
   font-size: 10px;
@@ -466,20 +522,23 @@ button, code, pre {
   font-weight: 700;
   color: var(--oc-strong);
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .m-val.is-accent { color: var(--oc-link); }
 
 /* Sub-Headers & Sharp Badges (No Open-Editor Buttons) */
 .sub-header {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap;
+  gap: 8px; flex-wrap: nowrap; overflow: hidden;
   padding: 5px 8px;
   background: var(--oc-weak);
   border: 1px solid var(--oc-border);
   border-left: 2px solid var(--oc-link);
 }
 .sub-header.is-ok { border-left-color: var(--oc-ok); }
-.sub-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.sub-left { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex: 1; min-width: 0; overflow: hidden; }
 .badge {
   height: 18px;
   display: inline-flex;
@@ -577,7 +636,13 @@ button, code, pre {
   padding: 5px 8px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border);
-  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  display: flex; flex-wrap: nowrap; gap: 6px; align-items: center;
+  overflow: hidden; white-space: nowrap;
+}
+.created-tag { flex-shrink: 0; }
+.created-val {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .created-bar code {
   background: var(--oc-weak);
@@ -617,18 +682,22 @@ button, code, pre {
   overflow-y: auto;
 }
 .ref-row {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; overflow: hidden;
   background: var(--oc-bg);
   padding: 5px 8px;
 }
 .fc-idx { font-size: 10px; color: var(--oc-faint); flex-shrink: 0; }
-.ref-loc { font-weight: 600; font-size: 11px; color: var(--oc-strong); }
+.ref-loc {
+  font-weight: 600; font-size: 11px; color: var(--oc-strong);
+  max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+}
 .rk {
   font-size: 10px; font-weight: 700;
   padding: 0 5px;
   border: 1px solid var(--oc-border);
   background: var(--oc-weak);
   color: var(--oc-muted);
+  flex-shrink: 0;
 }
 .rk-call, .rk-callback {
   color: var(--oc-ok);
@@ -642,11 +711,14 @@ button, code, pre {
   color: var(--oc-link);
   border-color: color-mix(in srgb, var(--oc-link) 40%, var(--oc-border));
 }
-.ref-scope { font-size: 10.5px; color: var(--oc-muted); }
+.ref-scope {
+  font-size: 10.5px; color: var(--oc-muted);
+  max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+}
 .ref-code {
   font-size: 11px; color: var(--oc-text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  flex: 1; min-width: 120px;
+  flex: 1; min-width: 60px;
 }
 
 /* 3-Stage Build Gate Checklist (-b) */
@@ -678,8 +750,9 @@ button, code, pre {
   background: color-mix(in srgb, var(--oc-ok) 10%, var(--oc-bg));
   flex-shrink: 0;
 }
-.stage-title { font-weight: 600; font-size: 11.5px; color: var(--oc-strong); }
-.stage-sub { font-size: 10.5px; color: var(--oc-muted); margin-top: 1px; }
+.stage-body { flex: 1; min-width: 0; overflow: hidden; }
+.stage-title { font-weight: 600; font-size: 11.5px; color: var(--oc-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-sub { font-size: 10.5px; color: var(--oc-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Side-Pane & Global Console: Memory Daemon + 30-Round Accordion History */
 .mon-card {
@@ -688,16 +761,36 @@ button, code, pre {
   border-left: 2px solid var(--oc-link);
   padding: 8px 10px;
   display: flex; flex-direction: column; gap: 5px;
+  overflow: hidden;
 }
-.mon-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.mon-lbl { font-size: 10px; color: var(--oc-muted); letter-spacing: 0.05em; }
-.mon-val { font-size: 12px; font-weight: 700; color: var(--oc-strong); }
-.seg-meter { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.seg-blocks { display: inline-flex; gap: 2px; }
+.mon-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.mon-top.is-inline-row { justify-content: flex-start; }
+.mon-lbl { font-size: 10px; color: var(--oc-muted); letter-spacing: 0.05em; min-width: 0; }
+.mon-val { font-size: 12px; font-weight: 700; color: var(--oc-strong); flex-shrink: 0; }
+.mon-goal {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--oc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seg-meter { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.seg-blocks { display: inline-flex; gap: 2px; flex-shrink: 0; }
 .seg-blk { width: 8px; height: 9px; background: var(--oc-weaker); border: 1px solid var(--oc-border); }
 .seg-blk.is-lit { background: var(--oc-link); border-color: var(--oc-link); }
-.mon-sub { font-size: 10.5px; color: var(--oc-muted); }
-.lang-tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mon-sub {
+  font-size: 10.5px;
+  color: var(--oc-muted);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mon-top.is-inline-row .mon-sub { flex: 1; }
+.lang-tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
 .lang-pill {
   height: 18px;
   display: inline-flex;
@@ -750,7 +843,7 @@ button, code, pre {
 .round-hdr:hover {
   background: var(--oc-weaker);
 }
-.rh-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; flex-wrap: wrap; }
+.rh-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 0%; flex-wrap: nowrap; overflow: hidden; }
 .rh-caret { font-size: 10px; color: var(--oc-link); width: 10px; flex-shrink: 0; }
 .rh-id {
   height: 18px;
@@ -789,8 +882,9 @@ button, code, pre {
 }
 .conv-pill {
   height: 18px;
-  max-width: 156px;
-  min-width: 0;
+  max-width: 132px;
+  min-width: 42px;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -803,7 +897,7 @@ button, code, pre {
   color: var(--oc-cyan);
   letter-spacing: 0.02em;
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
 }
 .conv-pill.is-cli {
   border-color: var(--oc-border);
@@ -821,7 +915,9 @@ button, code, pre {
 .round-conv-lbl {
   color: var(--oc-cyan);
   font-weight: 600;
-  max-width: 100%;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -830,8 +926,25 @@ button, code, pre {
   color: var(--oc-muted);
   font-weight: 500;
 }
-.rh-meta { font-size: 10.5px; color: var(--oc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rh-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; font-size: 10.5px; }
+.rh-meta {
+  flex: 1 1 48px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10.5px;
+  color: var(--oc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.rh-meta > .ah-opt-glyph {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rh-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 10.5px; white-space: nowrap; }
+.rh-time { font-size: 10px; color: var(--oc-faint); flex-shrink: 0; white-space: nowrap; }
+.rh-stats { flex-shrink: 0; white-space: nowrap; }
 .round-body {
   padding: 8px 9px;
   display: flex;
@@ -844,21 +957,105 @@ button, code, pre {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   padding: 4px 7px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border);
   font-size: 10.5px;
   color: var(--oc-muted);
 }
+.round-cmd-left { flex-shrink: 0; white-space: nowrap; }
 .round-cmd-bar code { color: var(--oc-link); font-weight: 600; }
+.round-note-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  background: var(--oc-bg);
+  border: 1px solid var(--oc-border);
+  border-left: 2px solid var(--oc-link);
+  font-size: 10.8px;
+  line-height: 1.45;
+  color: var(--oc-strong);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.round-note-txt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.round-note-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--oc-link);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.ah-tui-tip {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px 9px;
+  background: var(--oc-bg);
+  border: 1px solid var(--oc-border-strong);
+  border-left: 2px solid var(--oc-link);
+  color: var(--oc-strong);
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  line-height: 1.45;
+  pointer-events: none;
+  display: none;
+  word-break: break-word;
+}
+.ah-tui-tip.is-vis {
+  display: block;
+}
+.ah-tip-hd {
+  font-size: 9.8px;
+  color: var(--oc-muted);
+  margin-bottom: 3px;
+  letter-spacing: 0.02em;
+  white-space: pre-line;
+  line-height: 1.45;
+}
+.ah-tip-hd.is-solo {
+  margin-bottom: 0;
+}
+.ah-tip-hd.is-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 4px;
+  white-space: normal;
+}
+.ah-tip-hd.is-list.is-solo {
+  margin-bottom: 0;
+}
+.ah-tip-li {
+  padding-left: 2ch;
+  text-indent: -2ch;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.ah-tip-bd {
+  color: var(--oc-strong);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 .round-file-block { display: flex; flex-direction: column; gap: 4px; }
 .round-file-hdr {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   font-size: 11px;
 }
 .round-diff-box {
@@ -875,6 +1072,9 @@ button, code, pre {
   font-size: 11px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .guardrail-strip {
   padding: 6px 10px;
@@ -883,10 +1083,10 @@ button, code, pre {
   border-left: 2px solid var(--oc-ok);
   color: var(--oc-ok);
   font-size: 10.8px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .err-box {
   padding: 9px 11px;
@@ -902,6 +1102,7 @@ button, code, pre {
 </head>
 <body>
 <div id="app"></div>
+<div id="ah-tui-tip" class="ah-tui-tip" aria-hidden="true"></div>
 <script>window.__AH_VIEW_KIND__ = "__AH_INITIAL_KIND__";</script>
 <script>(()=>{var sl=Object.defineProperty;var Sg=(e,t,n)=>t in e?sl(e,t,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[t]=n;var L=(e,t,n)=>()=>{if(n)throw n[0];try{return e&&(t=e(e=0)),t}catch(o){throw n=[o],o}};var _g=(e,t)=>()=>{try{return t||e((t={exports:{}}).exports,t),t.exports}catch(n){throw t=0,n}},il=(e,t)=>{for(var n in t)sl(e,n,{get:t[n],enumerable:!0})};var x=(e,t,n)=>Sg(e,typeof t!="symbol"?t+"":t,n);var bg,al,yg,zg,vg,Rg,cl,wg,ul,ll=L(()=>{bg=Object.create,al=Object.defineProperty,yg=Object.getOwnPropertyDescriptor,zg=Object.getOwnPropertyNames,vg=Object.getPrototypeOf,Rg=Object.prototype.hasOwnProperty,cl=(e,t)=>()=>(t||e((t={exports:{}}).exports,t),t.exports),wg=(e,t,n,o)=>{if(t&&typeof t=="object"||typeof t=="function")for(var r=zg(t),s=0,i=r.length,c;s<i;s++)c=r[s],!Rg.call(e,c)&&c!==n&&al(e,c,{get:(u=>t[u]).bind(null,c),enumerable:!(o=yg(t,c))||o.enumerable});return e},ul=(e,t,n)=>(n=e!=null?bg(vg(e)):{},wg(t||!e||!e.__esModule?al(n,"default",{value:e,enumerable:!0}):n,e))});function pl(e){return typeof e=="string"&&$g.has(e.replace(/#$/,""))}var $g,ml=L(()=>{$g=new Set(["https://json-schema.org/draft/2019-09/schema","http://json-schema.org/draft/2019-09/schema"])});var I={};il(I,{BIGINT_FORMAT_RANGES:()=>Xr,CONSTANT_CATCH:()=>Rl,Class:()=>Ya,NUMBER_FORMAT_RANGES:()=>Ho,aborted:()=>Ne,allowsEval:()=>rc,assert:()=>Eg,assertEqual:()=>Tg,assertIs:()=>kg,assertNever:()=>Pg,assertNotEqual:()=>xg,assignProp:()=>Te,attachSchema:()=>Qo,base64ToUint8Array:()=>zl,base64urlToUint8Array:()=>Kg,cached:()=>vn,captureStackTrace:()=>Gr,cleanEnum:()=>Jg,cleanRegex:()=>Fo,clone:()=>ae,cloneDef:()=>Og,codePointLength:()=>Bo,constantCatch:()=>wl,createTransparentProxy:()=>jg,defineLazy:()=>tc,defineLazyInternal:()=>q,derived:()=>Xg,esc:()=>nc,escapeRegex:()=>Qe,explicitlyAborted:()=>ac,extend:()=>Ug,finalizeIssue:()=>Ae,floatSafeRemainder:()=>ec,getElementAtPath:()=>Ng,getEnumValues:()=>yn,getLengthableOrigin:()=>Jo,getParsedType:()=>qg,getSizableOrigin:()=>yl,hexToUint8Array:()=>Gg,hide:()=>ns,installLazyProp:()=>oS,isObject:()=>qt,isPlainObject:()=>dt,issue:()=>wn,joinValues:()=>Wr,jsonStringifyReplacer:()=>zn,members:()=>uc,merge:()=>Fg,mergeDefs:()=>He,normalizeParams:()=>C,nullish:()=>Xa,numKeys:()=>Lg,objectClone:()=>Cg,omit:()=>Zg,optionalKeys:()=>ic,own:()=>mt,parsedType:()=>cc,partial:()=>Hg,pick:()=>Dg,prefixIssues:()=>Be,primitiveTypes:()=>_l,promiseAllObject:()=>Ag,propertyKeyTypes:()=>sc,randomString:()=>Mg,rawShape:()=>Rn,required:()=>Qg,safeExtend:()=>Vg,shallowClone:()=>Sl,sizeCaps:()=>ts,slugify:()=>oc,stringifyPrimitive:()=>Yr,toZod:()=>hl,uint8ArrayToBase64:()=>vl,uint8ArrayToBase64url:()=>Wg,uint8ArrayToHex:()=>Yg,unwrapMessage:()=>bn});function Tg(e){return e}function xg(e){return e}function hl(){return e=>e}function kg(e){}function Pg(e){throw new Error("Unexpected value in exhaustive check")}function Eg(e){}function yn(e){let t=Object.values(e).filter(o=>typeof o=="number");return Object.entries(e).filter(([o,r])=>t.indexOf(+o)===-1).map(([o,r])=>r)}function Wr(e,t="|"){return e.map(n=>Yr(n)).join(t)}function zn(e,t){return typeof t=="bigint"?t.toString():t}function vn(e){return new Ga(e)}function Xa(e){return e==null}function Fo(e){let t=e.startsWith("^")?1:0,n=e.endsWith("$")?e.length-1:e.length;return e.slice(t,n)}function ec(e,t){let n=e/t,o=Math.round(n),r=4*Number.EPSILON*Math.max(Math.abs(n),1);return Math.abs(n-o)<r?0:n-o}function tc(e,t,n){let o;Object.defineProperty(e,t,{get(){if(o!==dl)return o===void 0&&(o=dl,o=n()),o},set(r){Object.defineProperty(e,t,{value:r})},configurable:!0})}function Cg(e){return Object.create(Object.getPrototypeOf(e),Object.getOwnPropertyDescriptors(e))}function Te(e,t,n){Object.defineProperty(e,t,{value:n,writable:!0,enumerable:!0,configurable:!0})}function Rn(e){let t=Object.getOwnPropertyDescriptor(e,"shape");return t?.get?t.get.raw:t?.value}function Fe(e){return Rn(e._zod.def)??e._zod.def.shape}function fl(e,t,n){Object.defineProperty(e,t,{get(){let o=n();return Te(this,t,o),o},enumerable:!0,configurable:!0})}function gl(e,t,n){t in e?Te(e,t,n):e[t]=n}function Lt(e,t,n,o){let r=Fe(t);for(let s of n){let i=Object.getOwnPropertyDescriptor(r,s);i.enumerable&&(i.get?fl(e,s,()=>{let c=t._zod.def.shape[s];return o?o(c,s):c}):gl(e,s,o?o(i.value,s):i.value))}}function Ig(e,t){for(let n of Reflect.ownKeys(t)){let o=Object.getOwnPropertyDescriptor(t,n);o.enumerable&&(o.get?fl(e,n,()=>t[n]):gl(e,n,o.value))}}function He(...e){let t={};for(let n of e){let o=Object.getOwnPropertyDescriptors(n);Object.assign(t,o)}return Object.defineProperties({},t)}function Og(e){return He(e._zod.def)}function Ng(e,t){return t?t.reduce((n,o)=>n?.[o],e):e}function Ag(e){let t=Object.keys(e),n=t.map(o=>e[o]);return Promise.all(n).then(o=>{let r={};for(let s=0;s<t.length;s++)r[t[s]]=o[s];return r})}function Mg(e=10){let t="abcdefghijklmnopqrstuvwxyz",n="";for(let o=0;o<e;o++)n+=t[Math.floor(Math.random()*t.length)];return n}function nc(e){return JSON.stringify(e)}function oc(e){return e.toLowerCase().trim().replace(/[^\w\s-]/g,"").replace(/[\s_-]+/g,"-").replace(/^-+|-+$/g,"")}function qt(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function dt(e){if(qt(e)===!1)return!1;let t=e.constructor;if(t===void 0||typeof t!="function")return!0;let n=t.prototype;return!(qt(n)===!1||Object.prototype.hasOwnProperty.call(n,"isPrototypeOf")===!1)}function Sl(e){return dt(e)?{...e}:Array.isArray(e)?[...e]:e instanceof Map?new Map(e):e instanceof Set?new Set(e):e}function Lg(e){let t=0;for(let n in e)Object.prototype.hasOwnProperty.call(e,n)&&t++;return t}function Qe(e){return e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function ae(e,t,n){let o=new e._zod.constr(t??e._zod.def);return(!t||n?.parent)&&(o._zod.parent=e),o}function C(e){let t=e;if(!t)return{};if(typeof t=="string")return{error:()=>t};if(t?.message!==void 0){if(t?.error!==void 0)throw new Error("Cannot specify both `message` and `error` params");t.error=t.message}return delete t.message,typeof t.error=="string"?{...t,error:()=>t.error}:t}function jg(e){let t;return new Proxy({},{get(n,o,r){return t??(t=e()),Reflect.get(t,o,r)},set(n,o,r,s){return t??(t=e()),Reflect.set(t,o,r,s)},has(n,o){return t??(t=e()),Reflect.has(t,o)},deleteProperty(n,o){return t??(t=e()),Reflect.deleteProperty(t,o)},ownKeys(n){return t??(t=e()),Reflect.ownKeys(t)},getOwnPropertyDescriptor(n,o){return t??(t=e()),Reflect.getOwnPropertyDescriptor(t,o)},defineProperty(n,o,r){return t??(t=e()),Reflect.defineProperty(t,o,r)}})}function Yr(e){return typeof e=="bigint"?e.toString()+"n":typeof e=="string"?`"${e}"`:`${e}`}function ic(e){return Object.keys(e).filter(t=>e[t]._zod.optin!==void 0&&e[t]._zod.optout==="optional")}function Dg(e,t){let n=e._zod.def,o=n.checks;if(o&&o.length>0)throw new Error(".pick() cannot be used on object schemas containing refinements");let s={};return Lt(s,e,es(e,t)),ae(e,He(n,{shape:s,checks:[]}))}function es(e,t){let n=Fe(e),o=[];for(let r of Reflect.ownKeys(t)){if(!Object.getOwnPropertyDescriptor(n,r)?.enumerable)throw new Error(`Unrecognized key: "${String(r)}"`);t[r]&&o.push(r)}return o}function Zg(e,t){let n=e._zod.def,o=n.checks;if(o&&o.length>0)throw new Error(".omit() cannot be used on object schemas containing refinements");let s=new Set(es(e,t)),i={};return Lt(i,e,Reflect.ownKeys(Fe(e)).filter(c=>!s.has(c))),ae(e,He(n,{shape:i,checks:[]}))}function Ug(e,t){if(!dt(t))throw new Error("Invalid input to extend: expected a plain object");let n=e._zod.def.checks;if(n&&n.length>0){let r=Fe(e);for(let s of Reflect.ownKeys(t))if(Object.getOwnPropertyDescriptor(r,s)!==void 0)throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.")}return ae(e,He(e._zod.def,{shape:bl(e,t)}))}function bl(e,t){let n={};return Lt(n,e,Reflect.ownKeys(Fe(e))),Ig(n,t),n}function Vg(e,t){if(!dt(t))throw new Error("Invalid input to safeExtend: expected a plain object");return ae(e,He(e._zod.def,{shape:bl(e,t)}))}function Fg(e,t){if(!t?._zod?.def)throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");if(e._zod.def.checks?.length)throw new Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");let n={};Lt(n,e,Reflect.ownKeys(Fe(e))),Lt(n,t,Reflect.ownKeys(Fe(t)));let o=He(e._zod.def,{shape:n,get catchall(){return t._zod.def.catchall},checks:t._zod.def.checks??[]});return ae(e,o)}function Hg(e,t,n,o="partial"){let s=t._zod.def.checks;if(s&&s.length>0)throw new Error(`.${o}() cannot be used on object schemas containing refinements`);let c=n?new Set(es(t,n)):void 0,u={};return Lt(u,t,Reflect.ownKeys(Fe(t)),e&&((m,d)=>c&&!c.has(d)?m:new e({type:"optional",innerType:m}))),ae(t,He(t._zod.def,{shape:u,checks:[]}))}function Qg(e,t,n){let o=n?new Set(es(t,n)):void 0,r={};return Lt(r,t,Reflect.ownKeys(Fe(t)),(s,i)=>o&&!o.has(i)?s:new e({type:"nonoptional",innerType:s})),ae(t,He(t._zod.def,{shape:r}))}function Ne(e,t=0){if(e.aborted===!0)return!0;for(let n=t;n<e.issues.length;n++)if(e.issues[n]?.continue!==!0)return!0;return!1}function ac(e,t=0){if(e.aborted===!0)return!0;for(let n=t;n<e.issues.length;n++)if(e.issues[n]?.continue===!1)return!0;return!1}function Be(e,t){return t.map(n=>{var o;return(o=n).path??(o.path=[]),n.path.unshift(e),n})}function bn(e){return typeof e=="string"?e:e?.message}function ts(e){let t=[];for(let n of e??[]){let o=n._zod.def;if(!/_(length|size)$|_equals$/.test(o.check))break;let r=o.maximum??o.length??o.size;r>=0&&t.push([r,n])}return t}function Qo(e,t,n){var o;for(let r=t;r<e.length;r++)(o=e[r]).schema??(o.schema=n)}function Ae(e,t,n){var o;let r=e.inst?._zod?.traits;r?.has("$ZodType")&&(r.has("$ZodCheck")?(o=e).schema??(o.schema=e.inst):e.schema=e.inst);let s=e.schema!==e.inst?e.schema?._zod.def?.error:void 0,i=e.message?e.message:bn(e.inst?._zod.def?.error?.(e))??bn(s?.(e))??bn(t?.error?.(e))??bn(n.customError?.(e))??bn(n.localeError?.(e))??"Invalid input",c={};for(let u of Object.keys(e))u==="inst"||u==="schema"||u==="continue"||u==="input"||u==="__proto__"||(c[u]=e[u]);return c.path??(c.path=[]),c.message=i,t?.reportInput&&(c.input=e.input),c}function yl(e){return e instanceof Set?"set":e instanceof Map?"map":e instanceof File?"file":"unknown"}function Bo(e){let t=e.length;if(!Bg.test(e))return t;let n=t;for(let o=0;o<t-1;o++)(e.charCodeAt(o)&64512)===55296&&(e.charCodeAt(o+1)&64512)===56320&&(n--,o++);return n}function Jo(e){return Array.isArray(e)?"array":typeof e=="string"?"string":"unknown"}function cc(e){let t=typeof e;switch(t){case"number":return Number.isNaN(e)?"nan":"number";case"object":{if(e===null)return"null";if(Array.isArray(e))return"array";let n=e;if(n&&Object.getPrototypeOf(n)!==Object.prototype&&"constructor"in n&&n.constructor)return n.constructor.name}}return t}function wn(...e){let[t,n,o]=e;return typeof t=="string"?{message:t,code:"custom",input:n,inst:o}:{...t}}function Jg(e){return Object.entries(e).filter(([t,n])=>Number.isNaN(Number.parseInt(t,10))).map(t=>t[1])}function zl(e){let t=atob(e),n=new Uint8Array(t.length);for(let o=0;o<t.length;o++)n[o]=t.charCodeAt(o);return n}function vl(e){let t="";for(let n=0;n<e.length;n++)t+=String.fromCharCode(e[n]);return btoa(t)}function Kg(e){let t=e.replace(/-/g,"+").replace(/_/g,"/"),n="=".repeat((4-t.length%4)%4);return zl(t+n)}function Wg(e){return vl(e).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"")}function Gg(e){let t=e.replace(/^0x/,"");if(t.length%2!==0)throw new Error("Invalid hex string length");let n=new Uint8Array(t.length/2);for(let o=0;o<t.length;o+=2)n[o/2]=Number.parseInt(t.slice(o,o+2),16);return n}function Yg(e){return Array.from(e).map(t=>t.toString(16).padStart(2,"0")).join("")}function uc(e,t){for(let n in t){let o=Object.getOwnPropertyDescriptor(t,n);o.get?Object.defineProperty(e,n,{...o,enumerable:!1}):eS(e,n,o.value)}}function mt(e,t,n,o=!0){return Object.defineProperty(e,t,{configurable:!0,writable:!0,enumerable:o,value:n}),n}function ns(e,t,n){return mt(e,t,n,!1)}function Xg(e,t){for(let n in e){let o=e[n];Object.defineProperty(t,n,{configurable:!0,enumerable:!0,get(){return mt(this,n,o(this))},set(r){mt(this,n,r)}})}return t}function eS(e,t,n){Object.defineProperty(e,t,{configurable:!0,get(){return this==null?n:mt(this,t,n.bind(this))},set(o){mt(this,t,o)}})}function tS(e,t){let n=Object.getPrototypeOf(e);return t in n?void 0:n}function q(e,t,n){let o=Object.getPrototypeOf(e._zod);if(t in o&&Wa!==e._zod){Wa=void 0;return}Wa=e._zod,Object.defineProperty(o,t,{configurable:!0,get(){Object.defineProperty(this,t,nS);let r=pt;pt=!1;try{let s=n(this);return pt?delete this[t]:Object.defineProperty(this,t,{configurable:!0,writable:!0,value:s}),pt=pt||r,s}catch(s){throw delete this[t],pt=pt||r,s}},set(r){Object.defineProperty(this,t,{configurable:!0,writable:!0,value:r})}})}function oS(e,t,n,o){let r=tS(e,t);r&&Object.defineProperty(r,t,{configurable:!0,get(){let s={configurable:!0,writable:!0,enumerable:o,value:void 0};return Object.defineProperty(this,t,s),s.value=n(this),Object.defineProperty(this,t,s),s.value},set(s){Object.defineProperty(this,t,{configurable:!0,writable:!0,enumerable:o,value:s})}})}function wl(e){let t=()=>e;return t[Rl]=!0,t}var Ga,dl,Gr,rc,qg,sc,_l,Ho,Xr,Bg,Ya,Wa,pt,nS,Rl,ye=L(()=>{jt();Ga=class{constructor(t){this._getter=t,this._value=void 0}get value(){let t=this._getter;return t!==void 0&&(this._value=t(),this._getter=void 0),this._value}};dl=Symbol("evaluating");Gr="captureStackTrace"in Error?Error.captureStackTrace:(...e)=>{};rc=vn(()=>{if(ze.jitless||typeof navigator<"u"&&navigator?.userAgent?.includes("Cloudflare"))return!1;try{let e=Function;return new e(""),!0}catch{return!1}});qg=e=>{let t=typeof e;switch(t){case"undefined":return"undefined";case"string":return"string";case"number":return Number.isNaN(e)?"nan":"number";case"boolean":return"boolean";case"function":return"function";case"bigint":return"bigint";case"symbol":return"symbol";case"object":return Array.isArray(e)?"array":e===null?"null":e.then&&typeof e.then=="function"&&e.catch&&typeof e.catch=="function"?"promise":typeof Map<"u"&&e instanceof Map?"map":typeof Set<"u"&&e instanceof Set?"set":typeof Date<"u"&&e instanceof Date?"date":typeof File<"u"&&e instanceof File?"file":"object";default:throw new Error(`Unknown data type: ${t}`)}},sc=new Set(["string","number","symbol"]),_l=new Set(["string","number","bigint","boolean","symbol","undefined"]);Ho={safeint:[Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER],int32:[-2147483648,2147483647],uint32:[0,4294967295],float32:[-34028234663852886e22,34028234663852886e22],float64:[-Number.MAX_VALUE,Number.MAX_VALUE]},Xr={int64:[BigInt("-9223372036854775808"),BigInt("9223372036854775807")],uint64:[BigInt(0),BigInt("18446744073709551615")]};Bg=/[\uD800-\uDBFF]/;Ya=class{constructor(...t){}};pt=!1,nS={configurable:!0,get(){pt=!0}};Rl="~constantCatch"});function rS(e){let t=Tl;if(t){let n=t.stackTraceLimit;if(typeof n=="number"){try{t.stackTraceLimit=0}catch{return Tl=null,new e}try{return new e}finally{t.stackTraceLimit=n}}}return new e}function g(e,t,n,o){let r={};function s(S){this.def=S,this.constr=h,this.traits=new Set}s.prototype=r;let i=n,c=i&&new WeakSet;function u(S,f){if(S._zod){if(S._zod.traits.has(e))return}else{lc.value=new s(f);try{Object.defineProperty(S,"_zod",lc)}finally{lc.value=void 0}}if(S._zod.traits.add(e),t(S,f),c){let $=Object.getPrototypeOf(S),y=S._zod.constr.prototype,T=$;for(;T&&T!==y;)T=Object.getPrototypeOf(T);let A=T??$;c.has(A)||(c.add(A),uc(A,i))}let _=h.prototype;for(let $ in _)Object.prototype.hasOwnProperty.call(_,$)&&($ in S||(S[$]=_[$].bind(S)))}let m=o?.Parent??Object;class d extends m{}Object.defineProperty(d,"name",{value:e});function h(S){let f=o?.Parent?rS(d):this;u(f,S);let _=f._zod.deferred;if(_){for(let y of _)y();f._zod.deferred=void 0}let $=globalThis.__zod_globalConfig?.postProcessor;return $&&$(f),f}return Object.defineProperty(h,"init",{value:u}),Object.defineProperty(h,Symbol.hasInstance,{value:S=>o?.Parent&&S instanceof o.Parent?!0:S?._zod?.traits?.has(e)}),Object.defineProperty(h,"name",{value:e}),h}function me(e){return e&&Object.assign(ze,e),ze}var $l,lc,Tl,Me,$n,ze,jt=L(()=>{ye();lc={value:void 0,enumerable:!1},Tl="captureStackTrace"in Error?Error:null;Me=class extends Error{constructor(){super("Encountered Promise during synchronous parse. Use .parseAsync() instead.")}},$n=class extends Error{constructor(t){super(`Encountered unidirectional transform during encode: ${t}`),this.name="ZodEncodeError"}};($l=globalThis).__zod_globalConfig??($l.__zod_globalConfig={});ze=globalThis.__zod_globalConfig});function sS(){let e=this._zod;return e.message??(e.message=JSON.stringify(e.def,zn,2)),e.message}function iS(e){this._zod.message=e}function cS(e,t,n){return Object.prototype.hasOwnProperty.call(e,t)||(t==="__proto__"?Object.defineProperty(e,t,{value:n(),writable:!0,enumerable:!0,configurable:!0}):e[t]=n()),e[t]}function dc(e,t=n=>n.message){let n={},o=[];for(let r of e.issues)r.path.length>0?cS(n,r.path[0],()=>[]).push(t(r)):o.push(t(r));return{formErrors:o,fieldErrors:n}}function hc(e,t=n=>n.message){let n={_errors:[]},o=(r,s=[])=>{for(let i of r.issues)if(i.code==="invalid_union"&&i.errors.length)i.errors.map(c=>o({issues:c},[...s,...i.path]));else if(i.code==="invalid_key")o({issues:i.issues},[...s,...i.path]);else if(i.code==="invalid_element")o({issues:i.issues},[...s,...i.path]);else{let c=[...s,...i.path];if(c.length===0)n._errors.push(t(i));else{let u=n,m=0;for(;m<c.length;){let d=c[m],h=m===c.length-1;if(d==="_errors"){h&&u._errors.push(t(i)),m++;continue}Object.prototype.hasOwnProperty.call(u,d)||Object.defineProperty(u,d,{value:{_errors:[]},enumerable:!0,writable:!0,configurable:!0});let S=u[d];h&&S._errors.push(t(i)),u=S,m++}}}};return o(e),n}var aS,mc,xl,kl,Pl,tz,El=L(()=>{jt();ye();aS={get:sS,set:iS,enumerable:!0,configurable:!0},mc={value:void 0,enumerable:!1},xl=new WeakSet([Object.prototype,Error.prototype]),kl=(e,t)=>{e.name="$ZodError",mc.value=t,Object.defineProperty(e,"issues",mc),mc.value=void 0,Object.defineProperty(e,"message",aS);let n=Object.getPrototypeOf(e);xl.has(n)||(xl.add(n),Object.defineProperty(n,"toString",{configurable:!0,enumerable:!1,get(){let o=()=>this.message;return Object.defineProperty(this,"toString",{value:o,configurable:!0,writable:!0}),o},set(o){Object.defineProperty(this,"toString",{value:o,configurable:!0,writable:!0})}}))},Pl=g("$ZodError",kl),tz=g("$ZodError",kl,void 0,{Parent:Error})});function os(e,t){return{callee:t?.callee??e,Err:t?.Err}}function Cl(e,t,n){let o;return{success:!1,get error(){return o||(o=new e(t.map(r=>Ae(r,n,me()))),t=void 0,n=void 0),o},set error(r){o=r,t=void 0,n=void 0}}}function pS(e,t,n){let o=n?{...n,async:!1,abortEarly:!0}:{async:!1,abortEarly:!0},r=e._zod.bag.fallbackRun,s;if(r?(o[lS]=!0,s=r({value:t,issues:[]},o)):s=e._zod.run({value:t,issues:[]},o),s instanceof Promise)throw new Me;return s.issues.length===0}var rs,ss,is,as,uS,lS,fc,gc,Il,Ol,Nl,Al,Ml,Ll,ql,jl,Dl=L(()=>{jt();ye();rs=e=>{let t=(n,o,r,s)=>{let i=r?{...r,async:!1}:{async:!1},c=n._zod.run({value:o,issues:[]},i);if(c instanceof Promise)throw new Me;if(c.issues.length){let u=new(s?.Err??e)(c.issues.map(m=>Ae(m,i,me())));throw Gr(u,s?.callee??t),u}return c.value};return t},ss=e=>{let t=async(n,o,r,s)=>{let i=r?{...r,async:!0}:{async:!0},c=n._zod.run({value:o,issues:[]},i);if(c instanceof Promise&&(c=await c),c.issues.length){let u=new(s?.Err??e)(c.issues.map(m=>Ae(m,i,me())));throw Gr(u,s?.callee??t),u}return c.value};return t},is=e=>(t,n,o)=>{let r=o?{...o,async:!1}:{async:!1},s=t._zod.run({value:n,issues:[]},r);if(s instanceof Promise)throw new Me;return s.issues.length?Cl(e,s.issues,r):{success:!0,data:s.value}};as=e=>async(t,n,o)=>{let r=o?{...o,async:!0}:{async:!0},s=t._zod.run({value:n,issues:[]},r);return s instanceof Promise&&(s=await s),s.issues.length?Cl(e,s.issues,r):{success:!0,data:s.value}},uS=Symbol.for("zod.compile.invalid"),lS=Symbol.for("zod.compile.fallback"),fc=((e,t,n)=>{let o=e._zod.bag.validator;if(o!==void 0){if(o(t)!==uS)return!0;if(o.definite===!0&&n===void 0)return!1}return pS(e,t,n)});gc=async(e,t,n)=>{let o=n?{...n,async:!0,abortEarly:!0}:{async:!0,abortEarly:!0},r=e._zod.run({value:t,issues:[]},o);return r instanceof Promise&&(r=await r),r.issues.length===0},Il=e=>{let t=rs(e),n=(o,r,s,i)=>{let c=s?{...s,direction:"backward"}:{direction:"backward"};return t(o,r,c,os(n,i))};return n},Ol=e=>{let t=rs(e),n=(o,r,s,i)=>t(o,r,s,os(n,i));return n},Nl=e=>{let t=ss(e),n=async(o,r,s,i)=>{let c=s?{...s,direction:"backward"}:{direction:"backward"};return await t(o,r,c,os(n,i))};return n},Al=e=>{let t=ss(e),n=async(o,r,s,i)=>await t(o,r,s,os(n,i));return n},Ml=e=>(t,n,o)=>{let r=o?{...o,direction:"backward"}:{direction:"backward"};return is(e)(t,n,r)},Ll=e=>(t,n,o)=>is(e)(t,n,o),ql=e=>async(t,n,o)=>{let r=o?{...o,direction:"backward"}:{direction:"backward"};return as(e)(t,n,r)},jl=e=>async(t,n,o)=>as(e)(t,n,o)});function Bl(e){return new RegExp(`^[a-zA-Z0-9_-]{${e}}$`)}function Gl(){return new RegExp(mS,"u")}function dS(e){return new RegExp(`^${e}$`)}function Sc(e){let t="(?:[01]\\d|2[0-3]):[0-5]\\d";return typeof e.precision=="number"?e.precision===-1?`${t}`:e.precision===0?`${t}:[0-5]\\d`:`${t}:[0-5]\\d\\.\\d{${e.precision}}`:e.seconds?`${t}:[0-5]\\d(?:\\.\\d+)?`:`${t}(?::[0-5]\\d(?:\\.\\d+)?)?`}function cp(e){return new RegExp(`^${Sc(e)}$`)}function up(e){let t=["Z"];e.offset&&t.push("([+-](?:[01]\\d|2[0-3]):[0-5]\\d)");let n=`${Sc({precision:e.precision,seconds:!0})}(?:${t.join("|")})`,o=e.local?`${n}|${Sc({precision:e.precision})}`:n;return new RegExp(`^${ip}T(?:${o})$`)}var Zl,Ul,Vl,Fl,Hl,Ql,Jl,Kl,_c,Wl,mS,Yl,Xl,ep,tp,np,op,rp,sp,ip,ap,lp,bc,Ko,pp,mp,dp,hp,fp,Wo=L(()=>{Zl=/^[cC][0-9a-z]{6,}$/,Ul=/^[0-9a-z]+$/,Vl=/^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/,Fl=/^[0-9a-vA-V]{20}$/,Hl=/^[A-Za-z0-9]{27}$/,Ql=/^[a-zA-Z0-9_-]{21}$/;Jl=/^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/,Kl=/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/,_c=e=>e?new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${e}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`):/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/,Wl=/^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/,mS="^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$";Yl=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,Xl=/^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/,ep=/^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/,tp=/^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/,np=/^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/,op=/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/,rp=/^https?$/,sp=/^\+[1-9]\d{6,14}$/,ip="(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))";ap=dS(ip);lp=/^[\s\S]{0,}$/,bc=/^-?\d+$/,Ko=/^-?\d+(?:\.\d+)?$/,pp=/^(?:true|false)$/i,mp=/^null$/i,dp=/^undefined$/i,hp=/^[^A-Z]*$/,fp=/^[^a-z]*$/});var ue,yc,cs,zc,vc,gp,Sp,_p,bp,yp,Go,zp,vp,Rp,wp,$p,Tp,xp,us=L(()=>{jt();Wo();ye();ue=g("$ZodCheck",(e,t)=>{var n;e._zod??(e._zod={}),e._zod.def=t,(n=e._zod).onattach??(n.onattach=[])}),yc=e=>{let t=e.value;return!Xa(t)&&t.length!==void 0},cs={number:"number",bigint:"bigint",object:"date"},zc=g("$ZodCheckLessThan",(e,t)=>{ue.init(e,t);let n=cs[typeof t.value];e._zod.check=o=>{(t.inclusive?o.value<=t.value:o.value<t.value)||o.issues.push({origin:cs[typeof o.value]??n,code:"too_big",maximum:typeof t.value=="object"?t.value.getTime():t.value,input:o.value,inclusive:t.inclusive,inst:e,continue:!t.abort})}}),vc=g("$ZodCheckGreaterThan",(e,t)=>{ue.init(e,t);let n=cs[typeof t.value];e._zod.check=o=>{(t.inclusive?o.value>=t.value:o.value>t.value)||o.issues.push({origin:cs[typeof o.value]??n,code:"too_small",minimum:typeof t.value=="object"?t.value.getTime():t.value,input:o.value,inclusive:t.inclusive,inst:e,continue:!t.abort})}}),gp=g("$ZodCheckMultipleOf",(e,t)=>{ue.init(e,t),e._zod.check=n=>{if(typeof n.value!=typeof t.value)throw new Error("Cannot mix number and bigint in multiple_of check.");(typeof n.value=="bigint"?t.value!==BigInt(0)&&n.value%t.value===BigInt(0):ec(n.value,t.value)===0)||n.issues.push({origin:typeof n.value,code:"not_multiple_of",divisor:t.value,input:n.value,inst:e,continue:!t.abort})}}),Sp=g("$ZodCheckNumberFormat",(e,t)=>{ue.init(e,t),t.format=t.format||"float64";let n=t.format?.includes("int"),o=n?"int":"number",[r,s]=Ho[t.format];e._zod.check=i=>{let c=i.value;if(n){if(!Number.isInteger(c)){i.issues.push({expected:o,format:t.format,code:"invalid_type",continue:!1,input:c,inst:e});return}if(!Number.isSafeInteger(c)){c>0?i.issues.push({input:c,code:"too_big",maximum:Number.MAX_SAFE_INTEGER,note:"Integers must be within the safe integer range.",inst:e,origin:o,inclusive:!0,continue:!t.abort}):i.issues.push({input:c,code:"too_small",minimum:Number.MIN_SAFE_INTEGER,note:"Integers must be within the safe integer range.",inst:e,origin:o,inclusive:!0,continue:!t.abort});return}}c<r&&i.issues.push({origin:"number",input:c,code:"too_small",minimum:r,inclusive:!0,inst:e,continue:!t.abort}),c>s&&i.issues.push({origin:"number",input:c,code:"too_big",maximum:s,inclusive:!0,inst:e,continue:!t.abort})}}),_p=g("$ZodCheckMaxLength",(e,t)=>{var n;ue.init(e,t),(n=e._zod.def).when??(n.when=yc),e._zod.check=o=>{let r=o.value,s=r.length;if((typeof r=="string"&&s>t.maximum?Bo(r):s)<=t.maximum)return;let c=Jo(r);o.issues.push({origin:c,code:"too_big",maximum:t.maximum,inclusive:!0,input:r,inst:e,continue:!t.abort})}}),bp=g("$ZodCheckMinLength",(e,t)=>{var n;ue.init(e,t),(n=e._zod.def).when??(n.when=yc),e._zod.check=o=>{let r=o.value,s=r.length;if((typeof r=="string"&&s>=t.minimum&&s<t.minimum*2?Bo(r):s)>=t.minimum)return;let c=Jo(r);o.issues.push({origin:c,code:"too_small",minimum:t.minimum,inclusive:!0,input:r,inst:e,continue:!t.abort})}}),yp=g("$ZodCheckLengthEquals",(e,t)=>{var n;ue.init(e,t),(n=e._zod.def).when??(n.when=yc),e._zod.check=o=>{let r=o.value,s=r.length,i=typeof r=="string"&&s>=t.length&&s<=t.length*2?Bo(r):s;if(i===t.length)return;let c=Jo(r),u=i>t.length;o.issues.push({origin:c,...u?{code:"too_big",maximum:t.length}:{code:"too_small",minimum:t.length},inclusive:!0,exact:!0,input:o.value,inst:e,continue:!t.abort})}}),Go=g("$ZodCheckStringFormat",(e,t)=>{var n,o;ue.init(e,t),t.pattern?(n=e._zod).check??(n.check=r=>{t.pattern.lastIndex=0,!t.pattern.test(r.value)&&r.issues.push({origin:"string",code:"invalid_format",format:t.format,input:r.value,...t.pattern?{pattern:t.pattern.toString()}:{},inst:e,continue:!t.abort})}):(o=e._zod).check??(o.check=()=>{})}),zp=g("$ZodCheckRegex",(e,t)=>{Go.init(e,t),e._zod.check=n=>{t.pattern.lastIndex=0,!t.pattern.test(n.value)&&n.issues.push({origin:"string",code:"invalid_format",format:"regex",input:n.value,pattern:t.pattern.toString(),inst:e,continue:!t.abort})}}),vp=g("$ZodCheckLowerCase",(e,t)=>{t.pattern??(t.pattern=hp),Go.init(e,t)}),Rp=g("$ZodCheckUpperCase",(e,t)=>{t.pattern??(t.pattern=fp),Go.init(e,t)}),wp=g("$ZodCheckIncludes",(e,t)=>{ue.init(e,t);let n=Qe(t.includes),o=new RegExp(typeof t.position=="number"?`^.{${t.position},}${n}`:n);t.pattern=o,e._zod.check=r=>{r.value.includes(t.includes,t.position)||r.issues.push({origin:"string",code:"invalid_format",format:"includes",includes:t.includes,input:r.value,inst:e,continue:!t.abort})}}),$p=g("$ZodCheckStartsWith",(e,t)=>{ue.init(e,t);let n=new RegExp(`^${Qe(t.prefix)}.*`);t.pattern??(t.pattern=n),e._zod.check=o=>{o.value.startsWith(t.prefix)||o.issues.push({origin:"string",code:"invalid_format",format:"starts_with",prefix:t.prefix,input:o.value,inst:e,continue:!t.abort})}}),Tp=g("$ZodCheckEndsWith",(e,t)=>{ue.init(e,t);let n=new RegExp(`.*${Qe(t.suffix)}$`);t.pattern??(t.pattern=n),e._zod.check=o=>{o.value.endsWith(t.suffix)||o.issues.push({origin:"string",code:"invalid_format",format:"ends_with",suffix:t.suffix,input:o.value,inst:e,continue:!t.abort})}}),xp=g("$ZodCheckOverwrite",(e,t)=>{ue.init(e,t),e._zod.check=n=>{n.value=t.tx(n.value)}})});var ls,Rc=L(()=>{ls=class{constructor(t=[],n={}){this.content=[],this.indent=0,this.args=t,this.closed=n}indented(t){this.indent+=1;try{t(this)}finally{this.indent-=1}}write(t){if(typeof t=="function"){t(this,{execution:"sync"}),t(this,{execution:"async"});return}let o=t.split(`
 `).filter(i=>i),r=Math.min(...o.map(i=>i.length-i.trimStart().length)),s=o.map(i=>i.slice(r)).map(i=>" ".repeat(this.indent*2)+i);for(let i of s)this.content.push(i)}compile(){let t=Function,n=this?.content??[""];return new t(...Object.keys(this.closed),`return function (${this.args.join(", ")}) {
@@ -1008,6 +1209,7 @@ var TR = {
     see:      { flag: "-s", mode: "See",      liveTitle: "Inspecting Target Source", doneTitle: "Target Source & Topology" },
     refs:     { flag: "-r", mode: "Refs",     liveTitle: "Locating Symbol References", doneTitle: "Exact Symbol Reference Matrix" },
     final:    { flag: "-f", mode: "Final",    liveTitle: "Streaming Sequential Project Audit", doneTitle: "Sequential Full-Project Audit" },
+    global:   { flag: "GLB", mode: "Global",   liveTitle: "Streaming Goal-Focused Project Sweep", doneTitle: "Goal-Focused Full-Project Sweep" },
     change:   { flag: "-c", mode: "Change",   liveTitle: "Applying Scoped Code Change", doneTitle: "Anchor-Verified Change & Diff" },
     build:    { flag: "-b", mode: "Build",    liveTitle: "Formatting & Running Build Gate", doneTitle: "AST Formatting & Build Gate" },
     monitor:  { flag: "MON", mode: "Console", liveTitle: "AutoHouse Monitor", doneTitle: "AutoHouse Monitor" }
@@ -1068,6 +1270,12 @@ var TR = {
   finalLockBadge: "-n / -b LOCKED",
   finalWarnLine: "Full sequential stream ( 1 isolated Subagent recommended; any post-audit edit resets pass )",
   finalEmptyFile: "[EMPTY] File contains 0 lines",
+  globalSweepLbl: "SWEEP",
+  globalGateVal: "UNCHANGED",
+  globalGoalBadge: "GOAL",
+  globalDoneBadge: "FINAL FILE · COMPLETE",
+  globalRunBadge: "GOAL SWEEP · NO GATE UNLOCK",
+  globalWarnLine: "Single-goal read-only stream ( 1 isolated Subagent; ignores unrelated concerns & never unlocks -n / -b )",
   noElem: "[EMPTY] No managed source modules found in target path",
   truncNote: "... ( preview truncated for UI budget; full output delivered to AI )",
   astPass: "✓ AST & @ah≤60 PASS",
@@ -1146,7 +1354,7 @@ var dg = window.__AH_VIEW_KIND__ || "monitor",
     cardMountMs = Date.now(),
     gateProbeTimer = null,
     hardStopTimer = null,
-    nt = new Va({ name: "AutoHouse", version: "0.7.1" }, {}, { autoResize: dg !== "monitor" });
+    nt = new Va({ name: "AutoHouse", version: "0.7.2" }, {}, { autoResize: dg !== "monitor" });
 
 function N(e) {
   return e == null ? "" : String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1157,8 +1365,11 @@ function J(e) {
 function B(cls, txt, mode) {
   return `<span class="${cls}"><span class="ah-opt-glyph" data-opt="${mode || "cap"}">${N(txt)}</span></span>`;
 }
-function O(cls, txt, mode) {
-  return `<span class="${cls ? cls + " " : ""}ah-opt-box"><span class="ah-opt-glyph" data-opt="${mode || "cap"}">${N(txt)}</span></span>`;
+function O(cls, txt, mode, tipHead, tipBody, forceTip) {
+  let s = txt == null ? "" : String(txt),
+      bd = tipBody != null ? String(tipBody) : s,
+      tipAttrs = bd ? `${tipHead ? ` data-tip-head="${N(tipHead)}"` : ""} data-tip-body="${N(bd)}"${forceTip ? ` data-tip-force="1"` : ""}` : "";
+  return `<span class="${cls ? cls + " " : ""}ah-opt-box"${tipAttrs}><span class="ah-opt-glyph" data-opt="${mode || "cap"}">${N(s)}</span></span>`;
 }
 function pad2(n) {
   return n < 10 ? "0" + n : String(n);
@@ -1178,8 +1389,86 @@ function fmtTime(ms) {
     return "";
   }
 }
+function fmtRowTime(ms) {
+  if (!ms) return "";
+  try {
+    let d = new Date(ms),
+        now = new Date(),
+        sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate(),
+        hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    return sameDay ? hm : pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + hm;
+  } catch {
+    return "";
+  }
+}
+
+let activeTipTarget = null;
+function hideTuiTip() {
+  activeTipTarget = null;
+  let tip = typeof document !== "undefined" ? document.getElementById("ah-tui-tip") : null;
+  if (tip) {
+    tip.classList.remove("is-vis");
+  }
+}
+function showTuiTip(target) {
+  if (!target || typeof document === "undefined") return;
+  let tip = document.getElementById("ah-tui-tip");
+  if (!tip) return;
+  let force = target.getAttribute("data-tip-force") === "1";
+  if (!force) {
+    let glyph = target.querySelector(".ah-opt-glyph, .ah-heading-inner, .conv-pill-txt") || target;
+    if (glyph.scrollWidth <= glyph.clientWidth + 1) {
+      hideTuiTip();
+      return;
+    }
+  }
+  let hd = target.getAttribute("data-tip-head") || "",
+      bd = target.getAttribute("data-tip-body") || "";
+  if (!hd && !bd) {
+    hideTuiTip();
+    return;
+  }
+  activeTipTarget = target;
+  let hdHtml = "";
+  if (hd) {
+    if (hd.startsWith("- ") || hd.indexOf("\n- ") >= 0) {
+      hdHtml = `<div class="ah-tip-hd is-list${bd ? "" : " is-solo"}">${hd.split("\n").map(ln => `<div class="ah-tip-li">${N(ln)}</div>`).join("")}</div>`;
+    } else {
+      hdHtml = `<div class="ah-tip-hd${bd ? "" : " is-solo"}">${N(hd)}</div>`;
+    }
+  }
+  tip.innerHTML = hdHtml + (bd ? `<div class="ah-tip-bd">${N(bd)}</div>` : "");
+  tip.classList.add("is-vis");
+  let rect = target.getBoundingClientRect(),
+      tRect = tip.getBoundingClientRect(),
+      vw = window.innerWidth || document.documentElement.clientWidth || 400,
+      vh = window.innerHeight || document.documentElement.clientHeight || 600,
+      left = Math.max(8, Math.min(rect.left, vw - tRect.width - 8)),
+      top = rect.bottom + 5;
+  if (top + tRect.height > vh - 6 && rect.top - tRect.height - 5 >= 4) {
+    top = rect.top - tRect.height - 5;
+  }
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("mouseover", ev => {
+    let t = ev.target && ev.target.closest ? ev.target.closest("[data-tip-body], [data-tip-head]") : null;
+    if (t) showTuiTip(t);
+    else if (activeTipTarget) hideTuiTip();
+  });
+  document.addEventListener("mouseout", ev => {
+    if (!activeTipTarget) return;
+    let rel = ev.relatedTarget;
+    if (!rel || !activeTipTarget.contains(rel)) hideTuiTip();
+  });
+  document.addEventListener("mousedown", hideTuiTip);
+  window.addEventListener("scroll", hideTuiTip, true);
+  window.addEventListener("blur", hideTuiTip);
+}
 
 window.__ahToggleRound = function(id) {
+  hideTuiTip();
   if (!id) return;
   if (expandedRounds.has(id)) expandedRounds.delete(id);
   else expandedRounds.add(id);
@@ -1370,7 +1659,7 @@ function renderPixelWave() {
   return out;
 }
 
-function Zy(e, t) {
+function Zy(e, t, fullPath) {
   if (!t || typeof t != "object") return "";
   let tr = TR, n = [];
   if (e === "change" && t.action) n.push(tr.actions[t.action] || t.action);
@@ -1382,12 +1671,13 @@ function Zy(e, t) {
     n.push(`L${t.start_line}-L${r}`);
   }
   let o = t.project_path || t.path;
-  if (o) n.push(fg(o));
+  if (o) n.push(fullPath ? String(o) : fg(o));
   return n.join(" · ");
 }
 
-function Uy(e, t, n) {
-  let o = fg((t && (t.project_path || t.path)) || (n && n.project_root) || ".");
+function Uy(e, t, n, fullPath) {
+  let rawP = (t && (t.project_path || t.path)) || (n && n.project_root) || ".",
+      o = fullPath ? String(rawP) : fg(rawP);
   if (e === "elements") return `ah -e ${o}`;
   if (e === "tree") return `ah -t ${o}`;
   if (e === "see") {
@@ -1397,6 +1687,7 @@ function Uy(e, t, n) {
   }
   if (e === "refs") return `ah -r ${(t && (t.symbol || t.target)) || (n && n.target_label) || "<symbol>"} ${o}`;
   if (e === "final") return `ah -f${t && t.reset ? " --final-reset" : ""} ${o}`;
+  if (e === "global") return `ah_global${t && t.reset ? " --reset" : ""} ${o}`;
   if (e === "change") {
     let r = (t && t.action) || (n && n.action) || "edit",
         s = (t && (t.target || t.file_path)) || (n && (n.target || n.file_path)) || "",
@@ -1411,7 +1702,11 @@ function Uy(e, t, n) {
 }
 
 function rl(items) {
-  return `<div class="metrics">${items.map((t, idx) => `<div class="metric"><span class="m-lbl">[${idx + 1}] ${N(t.label)}</span><span class="m-val${t.accent ? " is-accent" : ""}">${N(t.value)}</span></div>`).join("")}</div>`;
+  return `<div class="metrics">${items.map((t, idx) => {
+    let lblTxt = `[${idx + 1}] ${t.label}`,
+        valTxt = String(t.value ?? "");
+    return `<div class="metric"><span class="m-lbl" data-tip-body="${N(lblTxt + ": " + valTxt)}">${N(lblTxt)}</span><span class="m-val${t.accent ? " is-accent" : ""}" data-tip-head="${N(lblTxt)}" data-tip-body="${N(valTxt)}">${N(valTxt)}</span></div>`;
+  }).join("")}</div>`;
 }
 
 function colorizeElementLine(rawLine) {
@@ -1450,7 +1745,7 @@ function Vy(e) {
     while (lines.length > 0 && !lines[0].trim()) lines.shift();
     while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
     if (lines.length === 0) {
-      n += `<div class="empty-note">${N(tr.noElem)}</div>`;
+      n += `<div class="empty-note" data-tip-body="${N(tr.noElem)}">${N(tr.noElem)}</div>`;
     } else {
       n += `<div class="code-box tree-box"><div class="scroll-track">`;
       for (let ln of lines) {
@@ -1514,7 +1809,7 @@ function Fy(e) {
   for (let o of n) {
     let kindKey = String(o.kind || "").toLowerCase(),
         kindLbl = (tr.targetKinds && tr.targetKinds[kindKey]) || String(o.kind || "").toUpperCase();
-    let block = `<div class="sub-header"><div class="sub-left">${B("badge", kindLbl)}${B("badge badge-muted", o.folded ? tr.folded : tr.full)}${O("strong-id", o.id)}${O("muted", `${o.file_path} · L${o.lines[0]}-L${o.lines[1]}`)}</div></div>`;
+    let block = `<div class="sub-header"><div class="sub-left">${B("badge", kindLbl)}${B("badge badge-muted", o.folded ? tr.folded : tr.full)}${O("strong-id", o.id, "cap", kindLbl)}${O("muted", `${o.file_path} · L${o.lines[0]}-L${o.lines[1]}`, "cap", "LOCATION")}</div></div>`;
     let lines = String(o.rendered_source || "").replace(/\r?\n$/, "").split("\n"),
         ln = o.lines[0] || 1;
     block += `<div class="code-box"><div class="scroll-track">`;
@@ -1533,7 +1828,7 @@ function Fy(e) {
     parts.push(block);
   }
   if (e.tree_preview) {
-    parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", tr.topologyBadge)}${O("strong-id", tr.topoSub)}</div></div>`);
+    parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", tr.topologyBadge)}${O("strong-id", tr.topoSub, "cap", tr.topologyBadge)}</div></div>`);
     parts.push(gg({ summary: e.tree_summary || {}, tree_preview: e.tree_preview }));
   }
   return parts.join("");
@@ -1551,14 +1846,18 @@ function Hy(e) {
   for (let o of e.targets || []) {
     let kindKey = String(o.kind || "").toLowerCase(),
         kindLbl = (tr.targetKinds && tr.targetKinds[kindKey]) || String(o.kind || "").toUpperCase();
-    parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", kindLbl)}${O("strong-id", o.id)}${O("muted", `${o.file_path} @L${o.lines[0]} · ${o.ref_count} ${tr.refsSuffix}`)}</div></div>`);
+    parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", kindLbl)}${O("strong-id", o.id, "cap", kindLbl)}${O("muted", `${o.file_path} @L${o.lines[0]} · ${o.ref_count} ${tr.refsSuffix}`, "cap", "DEFINITION")}</div></div>`);
     if (!o.references || o.references.length === 0) {
-      parts.push(`<div class="empty-note">${N(tr.zeroRefs)}</div>`);
+      parts.push(`<div class="empty-note" data-tip-body="${N(tr.zeroRefs)}">${N(tr.zeroRefs)}</div>`);
       continue;
     }
     let rows = `<div class="refs-list">`;
     o.references.slice(0, 120).forEach((r, idx) => {
-      rows += `<div class="ref-row"><span class="fc-idx">[${pad2(idx + 1)}]</span><span class="ref-loc">${N(r.file_path)}:${r.line}</span><span class="rk rk-${N(r.kind)}">[${N(r.kind)}]</span><span class="ref-scope">in ${N(r.scope)}</span><code class="ref-code">${N(r.snippet)}</code></div>`;
+      let locTxt = `${r.file_path}:${r.line}`,
+          scopeTxt = `in ${r.scope}`,
+          snipTxt = String(r.snippet || ""),
+          snipForce = snipTxt.endsWith("...") ? ` data-tip-force="1"` : "";
+      rows += `<div class="ref-row"><span class="fc-idx">[${pad2(idx + 1)}]</span><span class="ref-loc" data-tip-head="LOCATION" data-tip-body="${N(locTxt)}">${N(locTxt)}</span><span class="rk rk-${N(r.kind)}">[${N(r.kind)}]</span><span class="ref-scope" data-tip-head="SCOPE" data-tip-body="${N(scopeTxt)}">${N(scopeTxt)}</span><code class="ref-code" data-tip-head="${N(locTxt + " [" + r.kind + "]")}" data-tip-body="${N(snipTxt)}"${snipForce}>${N(snipTxt)}</code></div>`;
     });
     rows += `</div>`;
     parts.push(rows);
@@ -1589,17 +1888,19 @@ function renderFinalView(e) {
     { label: tr.finalGateLbl, value: gateVal, accent: fullyUnlocked }
   ])];
 
+  let finalProgTxt = `${pct.toFixed(1)}% · ${e.remaining_files ?? 0} ${tr.filesUnit} remaining${typeof e.cache_hits === "number" ? ` · cache ${e.cache_hits}h/${e.cache_misses ?? 0}m ( ${e.scan_duration_ms ?? 0}ms )` : ""}`,
+      finalRestartTxt = e.restarted_reason ? `↺ ${e.restarted_reason}` : "";
   parts.push(
     `<div class="mon-card">` +
-      `<div class="mon-top">` +
+      `<div class="mon-top is-inline-row">` +
         `${B("badge badge-warn", tr.finalHighTokBadge)}` +
-        `<span class="mon-sub">${N(tr.finalWarnLine)}</span>` +
+        `<span class="mon-sub" data-tip-head="${N(tr.finalHighTokBadge)}" data-tip-body="${N(tr.finalWarnLine)}">${N(tr.finalWarnLine)}</span>` +
       `</div>` +
       `<div class="seg-meter">` +
         `<div class="seg-blocks">${segs}</div>` +
-        `<span class="mon-sub">${pct.toFixed(1)}% · ${e.remaining_files ?? 0} ${N(tr.filesUnit)} remaining${typeof e.cache_hits === "number" ? ` · cache ${e.cache_hits}h/${e.cache_misses ?? 0}m ( ${e.scan_duration_ms ?? 0}ms )` : ""}</span>` +
+        `<span class="mon-sub" data-tip-head="PROGRESS" data-tip-body="${N(finalProgTxt)}">${N(finalProgTxt)}</span>` +
       `</div>` +
-      (e.restarted_reason ? `<div class="mon-sub" style="color:var(--oc-warn)">↺ ${N(e.restarted_reason)}</div>` : "") +
+      (finalRestartTxt ? `<div class="mon-sub" style="color:var(--oc-warn)" data-tip-head="RESTARTED" data-tip-body="${N(finalRestartTxt)}">${N(finalRestartTxt)}</div>` : "") +
     `</div>`
   );
 
@@ -1614,14 +1915,86 @@ function renderFinalView(e) {
     `<div class="sub-header${fullyUnlocked ? " is-ok" : ""}">` +
       `<div class="sub-left">` +
         gateBadge +
-        O("strong-id", e.file_path || "") +
-        O("muted", `part ${e.part_index ?? 1}/${e.total_parts ?? 1} · ${lineSpan}`) +
+        O("strong-id", e.file_path || "", "cap", "FILE") +
+        O("muted", `part ${e.part_index ?? 1}/${e.total_parts ?? 1} · ${lineSpan}`, "cap", "SLICE") +
       `</div>` +
     `</div>`
   );
 
   if ((e.file_total_lines || 0) === 0 || !e.content) {
-    parts.push(`<div class="empty-note">${N(tr.finalEmptyFile)}</div>`);
+    parts.push(`<div class="empty-note" data-tip-body="${N(tr.finalEmptyFile)}">${N(tr.finalEmptyFile)}</div>`);
+  } else {
+    let lines = String(e.content).replace(/\r?\n$/, "").split("\n"),
+        ln = e.start_line || 1,
+        box = `<div class="code-box"><div class="scroll-track">`;
+    for (let u of lines) {
+      box += `<div class="code-ln"><span class="ln-num">${ln}</span><span class="ln-txt">${N(u)}</span></div>`;
+      ln += 1;
+    }
+    if (e.content_truncated) {
+      box += `<div class="code-ln omit-ln"><span class="ln-num">··</span><span class="ln-txt">${N(tr.truncNote)}</span></div>`;
+    }
+    box += `</div></div>`;
+    parts.push(box);
+  }
+
+  return parts.join("");
+}
+
+function renderGlobalView(e) {
+  let tr = TR,
+      totalSteps = Math.max(1, e.total_steps || 1),
+      doneSteps = Math.min(totalSteps, e.completed_steps || 1),
+      pct = Math.min(100, (doneSteps / totalSteps) * 100),
+      litCount = Math.max(1, Math.round((pct / 100) * 16)),
+      segs = "";
+  for (let i = 0; i < 16; i++) {
+    segs += `<span class="seg-blk${i < litCount ? " is-lit" : ""}"></span>`;
+  }
+
+  let isDone = Boolean(e.is_last_file);
+  let parts = [rl([
+    { label: tr.globalSweepLbl, value: `#${e.cycle_number ?? 1}` },
+    { label: tr.finalFileLbl, value: `${e.file_index ?? 1}/${e.total_files ?? 1}`, accent: true },
+    { label: tr.finalPartLbl, value: `${e.part_index ?? 1}/${e.total_parts ?? 1}` },
+    { label: tr.finalStepsLbl, value: `${doneSteps}/${totalSteps}` },
+    { label: tr.finalGateLbl, value: tr.globalGateVal }
+  ])];
+
+  let glbProgTxt = `${pct.toFixed(1)}% · ${e.remaining_files ?? 0} ${tr.filesUnit} remaining${typeof e.cache_hits === "number" ? ` · cache ${e.cache_hits}h/${e.cache_misses ?? 0}m ( ${e.scan_duration_ms ?? 0}ms )` : ""}`,
+      glbRestartTxt = e.restarted_reason ? `↺ ${e.restarted_reason}` : "";
+  parts.push(
+    `<div class="mon-card">` +
+      (e.goal ? `<div class="mon-top is-inline-row">${B("badge badge-ok", tr.globalGoalBadge)}<span class="mon-goal" data-tip-head="${N(tr.globalGoalBadge)}" data-tip-body="${N(e.goal)}">${N(e.goal)}</span></div>` : "") +
+      `<div class="mon-top is-inline-row">` +
+        `${B("badge badge-warn", tr.finalHighTokBadge)}` +
+        `<span class="mon-sub" data-tip-head="${N(tr.finalHighTokBadge)}" data-tip-body="${N(tr.globalWarnLine)}">${N(tr.globalWarnLine)}</span>` +
+      `</div>` +
+      `<div class="seg-meter">` +
+        `<div class="seg-blocks">${segs}</div>` +
+        `<span class="mon-sub" data-tip-head="PROGRESS" data-tip-body="${N(glbProgTxt)}">${N(glbProgTxt)}</span>` +
+      `</div>` +
+      (glbRestartTxt ? `<div class="mon-sub" style="color:var(--oc-warn)" data-tip-head="RESTARTED" data-tip-body="${N(glbRestartTxt)}">${N(glbRestartTxt)}</div>` : "") +
+    `</div>`
+  );
+
+  let stBadge = isDone ? B("badge badge-ok", tr.globalDoneBadge) : B("badge", tr.globalRunBadge),
+      lineSpan = (e.file_total_lines || 0) === 0
+        ? "0 lines"
+        : `L${e.start_line}-L${e.end_line} · ${e.file_total_lines} lines`;
+
+  parts.push(
+    `<div class="sub-header${isDone ? " is-ok" : ""}">` +
+      `<div class="sub-left">` +
+        stBadge +
+        O("strong-id", e.file_path || "", "cap", "FILE") +
+        O("muted", `part ${e.part_index ?? 1}/${e.total_parts ?? 1} · ${lineSpan}`, "cap", "SLICE") +
+      `</div>` +
+    `</div>`
+  );
+
+  if ((e.file_total_lines || 0) === 0 || !e.content) {
+    parts.push(`<div class="empty-note" data-tip-body="${N(tr.finalEmptyFile)}">${N(tr.finalEmptyFile)}</div>`);
   } else {
     let lines = String(e.content).replace(/\r?\n$/, "").split("\n"),
         ln = e.start_line || 1,
@@ -1660,19 +2033,20 @@ function Qy(e) {
   let tr = TR,
       o = tr.actions[e.action] || String(e.action || "").toUpperCase(),
       parts = [];
-  parts.push(`<div class="sub-header is-ok"><div class="sub-left">${B("badge badge-ok", tr.astPass)}${B("badge", o)}${O("strong-id", e.file_path)}${e.target ? O("muted", "· " + e.target) : ""}<span class="ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${e.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${e.removed_lines ?? 0}</span></span></span></div></div>`);
+  parts.push(`<div class="sub-header is-ok"><div class="sub-left">${B("badge badge-ok", tr.astPass)}${B("badge", o)}${O("strong-id", e.file_path, "cap", "FILE")}${e.target ? O("muted", "· " + e.target, "cap", "TARGET", e.target) : ""}</div><span class="rh-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${e.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${e.removed_lines ?? 0}</span></span></span></div>`);
   if (e.github_repository_url) {
-    parts.push(`<div class="created-bar"><span>${N(tr.githubBoundTag)}</span><code>${N(e.github_repository_url)}</code></div>`);
+    parts.push(`<div class="created-bar"><span class="created-tag">${N(tr.githubBoundTag)}</span><span class="created-val" data-tip-head="${N(tr.githubBoundTag)}" data-tip-body="${N(e.github_repository_url)}"><code>${N(e.github_repository_url)}</code></span></div>`);
   }
   if (Array.isArray(e.created_files) && e.created_files.length > 1) {
-    parts.push(`<div class="created-bar"><span>${N(tr.createdTag)}</span>${e.created_files.map(i => `<code>${N(i)}</code>`).join("")}</div>`);
+    let cfJoined = e.created_files.join(", ");
+    parts.push(`<div class="created-bar"><span class="created-tag">${N(tr.createdTag)}</span><span class="created-val" data-tip-head="${N(tr.createdTag)}" data-tip-body="${N(cfJoined)}">${e.created_files.map(i => `<code>${N(i)}</code>`).join(" ")}</span></div>`);
   }
   if (e.hint) {
-    parts.push(`<div class="created-bar"><span>${N(tr.hintTag)}</span><span>${N(e.hint)}</span></div>`);
+    parts.push(`<div class="created-bar"><span class="created-tag">${N(tr.hintTag)}</span><span class="created-val" data-tip-head="${N(tr.hintTag)}" data-tip-body="${N(e.hint)}">${N(e.hint)}</span></div>`);
   }
   let s = e.diff_hunks || [];
   if (s.length === 0) {
-    parts.push(`<div class="empty-note">${N(tr.cleanDiff)}</div>`);
+    parts.push(`<div class="empty-note" data-tip-body="${N(tr.cleanDiff)}">${N(tr.cleanDiff)}</div>`);
     return parts.join("");
   }
   parts.push(renderDiffHunksHtml(s, "diff-box"));
@@ -1730,7 +2104,7 @@ function By(e) {
       });
     }
   }
-  let html = `<div class="pipeline">${stages.map(o => `<div class="stage-row${o.warn ? " is-warn" : ""}"><span class="stage-ico">[${o.idx} ${o.warn ? "?" : "✓"}]</span><div><div class="stage-title">${N(o.title)}</div><div class="stage-sub">${N(o.detail)}</div></div></div>`).join("")}</div>`;
+  let html = `<div class="pipeline">${stages.map(o => `<div class="stage-row${o.warn ? " is-warn" : ""}"><span class="stage-ico">[${o.idx} ${o.warn ? "?" : "✓"}]</span><div class="stage-body"><div class="stage-title" data-tip-head="STAGE ${N(o.idx)}" data-tip-body="${N(o.title)}">${N(o.title)}</div><div class="stage-sub" data-tip-head="${N(o.title)}" data-tip-body="${N(o.detail)}">${N(o.detail)}</div></div></div>`).join("")}</div>`;
   if (Array.isArray(e.git_healed) && e.git_healed.length > 0) {
     html += `<div class="code-box tree-box"><div class="scroll-track">${e.git_healed.map(h => `<div class="tree-ln"><span class="tag-ah">[git:healed]</span> ${N(h)}</div>`).join("")}</div></div>`;
   }
@@ -1752,7 +2126,7 @@ function statusBadgeClass(st) {
 function renderExtensionsSubView(e) {
   let tr = TR,
       cat = (e && e.catalog) || {},
-      ver = (e && e.version) || cat.version || "0.7.1",
+      ver = (e && e.version) || cat.version || "0.7.2",
       langs = Array.isArray(cat.languages) && cat.languages.length > 0 ? cat.languages : [{
         code: "py",
         name: "Python",
@@ -1780,23 +2154,26 @@ function renderExtensionsSubView(e) {
       parts = [];
 
   if (manageBusyKey) {
-    parts.push(`<div class="tui-live-block"><div class="tui-status-line">${renderPixelWave()}<span>${N(tr.extBusyMsg)}</span></div></div>`);
+    parts.push(`<div class="tui-live-block"><div class="tui-status-line">${renderPixelWave()}<span class="tui-status-txt" data-tip-body="${N(tr.extBusyMsg)}">${N(tr.extBusyMsg)}</span></div></div>`);
   }
   if (manageErr) {
     parts.push(`<div class="err-box">${N(manageErr)}</div>`);
   }
   if (manageNotice) {
-    parts.push(`<div class="ext-notice"><span>✓ ${N(manageNotice)}</span><button type="button" class="ah-mini-btn" onclick="window.__ahDismissNotice()"><span class="ah-opt-glyph" data-opt="self">×</span></button></div>`);
+    parts.push(`<div class="ext-notice"><span class="ext-notice-txt" data-tip-head="NOTICE" data-tip-body="${N(manageNotice)}">✓ ${N(manageNotice)}</span><button type="button" class="ah-mini-btn" onclick="window.__ahDismissNotice()"><span class="ah-opt-glyph" data-opt="self">×</span></button></div>`);
   }
 
-  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "PACKS", "self")}${O("strong-id", tr.extLangsSection)}</div></div>`);
+  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "PACKS", "self")}${O("strong-id", tr.extLangsSection, "cap", "PACKS")}</div></div>`);
 
   for (let l of langs) {
     let pKey = `lang:${l.code}`,
         askingPurge = confirmPurgeKey === pKey,
-        detPy = Array.isArray(l.detected_interpreters) && l.detected_interpreters.length > 0
+        hasDetPy = Array.isArray(l.detected_interpreters) && l.detected_interpreters.length > 0,
+        detPy = hasDetPy
           ? l.detected_interpreters.map(fg).join(" · ")
           : "auto-detect on install ( .venv / VIRTUAL_ENV / PATH )",
+        fullDetPy = hasDetPy ? l.detected_interpreters.join("\n") : detPy,
+        detPyForce = hasDetPy && detPy !== l.detected_interpreters.join(" · ") ? ` data-tip-force="1"` : "",
         injCnt = Array.isArray(l.injected_interpreters) ? l.injected_interpreters.length : 0,
         rtDesc = l.runtime_package
           ? `${l.runtime_package} ( ${l.annotation_import || "@ah"} ) · offline wheel${injCnt > 0 ? " · injected in " + injCnt + " env" + (injCnt === 1 ? "" : "s") : ""}`
@@ -1804,6 +2181,11 @@ function renderExtensionsSubView(e) {
         chkDesc = l.code === "py"
           ? `ruff: ${l.ruff_bin ? fg(l.ruff_bin) : "auto-install on ah -l py"} · basedpyright: ${l.basedpyright_bin ? fg(l.basedpyright_bin) : "auto-install on ah -l py"}`
           : "",
+        fullChkDesc = l.code === "py"
+          ? `ruff: ${l.ruff_bin || "auto-install on ah -l py"}\nbasedpyright: ${l.basedpyright_bin || "auto-install on ah -l py"}`
+          : "",
+        chkForce = Boolean((l.ruff_bin && fg(l.ruff_bin) !== l.ruff_bin) || (l.basedpyright_bin && fg(l.basedpyright_bin) !== l.basedpyright_bin)) ? ` data-tip-force="1"` : "",
+        markersTxt = `${(l.extensions || []).join(", ")} · ${(l.root_markers || []).join(", ")}`,
         btnsHtml = "";
 
     if (!l.installed) {
@@ -1824,18 +2206,18 @@ function renderExtensionsSubView(e) {
           `</div>` +
           `<div class="ext-actions">${btnsHtml}</div>` +
         `</div>` +
-        `<div class="ext-desc">${N(l.summary || "")}</div>` +
+        `<div class="ext-desc" data-tip-head="${N(l.name)}" data-tip-body="${N(l.summary || "")}">${N(l.summary || "")}</div>` +
         `<div class="ext-meta-grid">` +
-          `<div class="ext-meta-row"><span class="ext-meta-key">MARKERS</span><span class="ext-meta-val">${N((l.extensions || []).join(", "))} · ${N((l.root_markers || []).join(", "))}</span></div>` +
-          `<div class="ext-meta-row"><span class="ext-meta-key">PYTHON</span><span class="ext-meta-val">${N(detPy)}</span></div>` +
-          `<div class="ext-meta-row"><span class="ext-meta-key">PACKAGE</span><span class="ext-meta-val">${N(rtDesc)}</span></div>` +
-          (chkDesc ? `<div class="ext-meta-row"><span class="ext-meta-key">CHECKERS</span><span class="ext-meta-val">${N(chkDesc)}</span></div>` : "") +
+          `<div class="ext-meta-row"><span class="ext-meta-key">MARKERS</span><span class="ext-meta-val" data-tip-head="MARKERS" data-tip-body="${N(markersTxt)}">${N(markersTxt)}</span></div>` +
+          `<div class="ext-meta-row"><span class="ext-meta-key">PYTHON</span><span class="ext-meta-val" data-tip-head="PYTHON" data-tip-body="${N(fullDetPy)}"${detPyForce}>${N(detPy)}</span></div>` +
+          `<div class="ext-meta-row"><span class="ext-meta-key">PACKAGE</span><span class="ext-meta-val" data-tip-head="PACKAGE" data-tip-body="${N(rtDesc)}">${N(rtDesc)}</span></div>` +
+          (chkDesc ? `<div class="ext-meta-row"><span class="ext-meta-key">CHECKERS</span><span class="ext-meta-val" data-tip-head="CHECKERS" data-tip-body="${N(fullChkDesc)}"${chkForce}>${N(chkDesc)}</span></div>` : "") +
         `</div>` +
       `</div>`
     );
   }
 
-  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "HOSTS", "self")}${O("strong-id", tr.extPluginsSection)}</div></div>`);
+  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "HOSTS", "self")}${O("strong-id", tr.extPluginsSection, "cap", "HOSTS")}</div></div>`);
 
   for (let p of plugins) {
     let pKey = `plugin:${p.host}`,
@@ -1843,6 +2225,10 @@ function renderExtensionsSubView(e) {
         syncedLbl = Array.isArray(p.synced_languages) && p.synced_languages.length > 0
           ? p.synced_languages.join(", ")
           : "none ( base platform standby )",
+        rawPlugDir = String(p.plugin_dir || ""),
+        shortPlugDir = fg(rawPlugDir),
+        plugDirForce = rawPlugDir && shortPlugDir !== rawPlugDir ? ` data-tip-force="1"` : "",
+        stdTxt = `Synced language packs: ${syncedLbl}`,
         btnsHtml = "";
 
     if (!p.installed) {
@@ -1863,18 +2249,21 @@ function renderExtensionsSubView(e) {
           `</div>` +
           `<div class="ext-actions">${btnsHtml}</div>` +
         `</div>` +
-        `<div class="ext-desc">${N(p.summary || "")}</div>` +
+        `<div class="ext-desc" data-tip-head="${N(p.name)}" data-tip-body="${N(p.summary || "")}">${N(p.summary || "")}</div>` +
         `<div class="ext-meta-grid">` +
-          `<div class="ext-meta-row"><span class="ext-meta-key">DIRECTORY</span><span class="ext-meta-val">${N(fg(p.plugin_dir || ""))}</span></div>` +
-          `<div class="ext-meta-row"><span class="ext-meta-key">STANDARDS</span><span class="ext-meta-val">Synced language packs: ${N(syncedLbl)}</span></div>` +
+          `<div class="ext-meta-row"><span class="ext-meta-key">DIRECTORY</span><span class="ext-meta-val" data-tip-head="DIRECTORY" data-tip-body="${N(rawPlugDir)}"${plugDirForce}>${N(shortPlugDir)}</span></div>` +
+          `<div class="ext-meta-row"><span class="ext-meta-key">STANDARDS</span><span class="ext-meta-val" data-tip-head="STANDARDS" data-tip-body="${N(stdTxt)}">${N(stdTxt)}</span></div>` +
         `</div>` +
       `</div>`
     );
   }
 
-  let homeLbl = cat.home_dir ? fg(cat.home_dir) : "~/.autohouse",
-      repoLbl = cat.github_repo || "unconfigured ( built-in offline bundle active )";
-  parts.push(`<div class="created-bar"><span>HOME</span><code>${N(homeLbl)}</code><span>·</span><span>GITHUB</span><code>${N(repoLbl)}</code></div>`);
+  let rawHome = cat.home_dir ? String(cat.home_dir) : "~/.autohouse",
+      homeLbl = cat.home_dir ? fg(cat.home_dir) : "~/.autohouse",
+      repoLbl = cat.github_repo || "unconfigured ( built-in offline bundle active )",
+      footerTip = `HOME: ${rawHome}\nGITHUB: ${repoLbl}`,
+      footerForce = homeLbl !== rawHome ? ` data-tip-force="1"` : "";
+  parts.push(`<div class="created-bar"><span class="created-val" data-tip-head="ENVIRONMENT" data-tip-body="${N(footerTip)}"${footerForce}><span>HOME</span> <code>${N(homeLbl)}</code> <span>·</span> <span>GITHUB</span> <code>${N(repoLbl)}</code></span></div>`);
 
   return parts.join("");
 }
@@ -1915,17 +2304,18 @@ function lg(e) {
     : B("badge badge-muted", tr.noneInstalled, "self") +
       O("mon-sub", "ah -i");
 
+  let daemonMemTxt = `${(t.used_mb || 0).toFixed(2)} / ${t.max_memory_mb || 800} MB ( ${pct.toFixed(1)}% ) · ${t.cached_files || 0} ${tr.filesUnit}`;
   let parts = [];
-  parts.push(`<div class="mon-card"><div class="mon-top">${O("mon-lbl", tr.daemonTitle)}${O("mon-val", t.running ? tr.runningPid(t.pid) : tr.standby)}</div><div class="seg-meter"><div class="seg-blocks">${segs}</div><span class="mon-sub">${(t.used_mb || 0).toFixed(2)} / ${t.max_memory_mb || 800} MB ( ${pct.toFixed(1)}% ) · ${t.cached_files || 0} ${N(tr.filesUnit)}</span></div></div>`);
+  parts.push(`<div class="mon-card"><div class="mon-top">${O("mon-lbl", tr.daemonTitle)}${O("mon-val", t.running ? tr.runningPid(t.pid) : tr.standby)}</div><div class="seg-meter"><div class="seg-blocks">${segs}</div><span class="mon-sub" data-tip-head="MEMORY CACHE" data-tip-body="${N(daemonMemTxt)}">${N(daemonMemTxt)}</span></div></div>`);
   parts.push(`<div class="mon-card"><div class="mon-top">${O("mon-lbl", tr.langsTitle)}<div class="lang-tags">${langControlsHtml}</div></div></div>`);
 
   let rightMeta = pendingCnt > 0
     ? B("badge badge-warn", tr.pendingBadge(pendingCnt))
     : O("muted", "ah -u <ID>");
-  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", tr.historyBadge)}${O("strong-id", tr.roundsTitle(rounds.length, maxRounds))}</div>${rightMeta}</div>`);
+  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", tr.historyBadge)}${O("strong-id", tr.roundsTitle(rounds.length, maxRounds), "cap", tr.historyBadge)}</div>${rightMeta}</div>`);
 
   if (rounds.length === 0) {
-    parts.push(`<div class="empty-note">${N(tr.noRounds)}</div>`);
+    parts.push(`<div class="empty-note" data-tip-body="${N(tr.noRounds)}">${N(tr.noRounds)}</div>`);
     return parts.join("");
   }
 
@@ -1935,32 +2325,48 @@ function lg(e) {
         isLatest = idx === 0,
         isCopied = copiedRoundId === r.id,
         caret = isOpen ? "▼" : "▶",
-        projShort = fg(r.project_root || ""),
-        timeStr = fmtTime(r.timestamp_unix_ms),
+        fullProj = String(r.project_root || "").trim(),
+        projShort = fg(fullProj),
+        rowTimeStr = fmtRowTime(r.timestamp_unix_ms),
+        fullTimeStr = fmtTime(r.timestamp_unix_ms),
         convTitle = String(r.conv_title || (r.conv_id ? "#" + String(r.conv_id).slice(0, 6) : "CLI")).trim(),
         isCliConv = !r.conv_id || convTitle === "CLI",
-        convTip = isCliConv ? tr.cliConvHint : tr.convHint(convTitle),
+        convTip = isCliConv
+          ? tr.cliConvHint
+          : (convTitle.startsWith("#") && r.conv_id ? `${tr.convHint(convTitle)} ( ${r.conv_id} )` : tr.convHint(convTitle)),
         convPillHtml = convTitle
-          ? `<span class="conv-pill${isCliConv ? " is-cli" : ""}" title="${N(convTip)}"><span class="ah-opt-glyph conv-pill-txt" data-opt="self">${N(convTitle)}</span></span>`
+          ? `<span class="conv-pill${isCliConv ? " is-cli" : ""}" data-tip-head="SOURCE" data-tip-body="${N(convTip)}" data-tip-force="1"><span class="ah-opt-glyph conv-pill-txt" data-opt="self">${N(convTitle)}</span></span>`
           : "",
-        metaBits = [tr.filesChanged(r.files_changed || 0)];
+        filesLbl = tr.filesChanged(r.files_changed || 0),
+        metaBits = [filesLbl];
     if (projShort) metaBits.push(projShort);
     if (r.note) metaBits.push(r.note);
-    if (timeStr) metaBits.push(timeStr);
+    let metaJoined = metaBits.join(" · "),
+        headLines = [r.id, filesLbl];
+    if (fullProj) headLines.push(fullProj);
+    if (fullTimeStr) headLines.push(fullTimeStr);
+    let metaTipHead = headLines.map(ln => `- ${ln}`).join("\n"),
+        metaTipBody = r.note ? String(r.note) : "";
+    let metaForceAttr = (r.note || (fullProj && projShort !== fullProj)) ? ` data-tip-force="1"` : "",
+        metaSpanHtml = `<span class="rh-meta ah-opt-box" data-tip-head="${N(metaTipHead)}" data-tip-body="${N(metaTipBody)}"${metaForceAttr}><span class="ah-opt-glyph" data-opt="cap">${N(metaJoined)}</span></span>`,
+        rightTimeHtml = rowTimeStr ? O("rh-time", rowTimeStr, "cap", "TIMESTAMP", fullTimeStr || rowTimeStr, true) : "";
 
     listHtml += `<div class="round-item${isOpen ? " is-open" : ""}${isLatest ? " is-latest" : ""}">`;
-    listHtml += `<div class="round-hdr" role="button" tabindex="0" onclick="window.__ahToggleRound('${J(r.id)}')" onkeydown="if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();window.__ahToggleRound('${J(r.id)}');}"><span class="rh-left"><span class="rh-caret">${caret}</span><button type="button" class="rh-id${isCopied ? " is-copied" : ""}" title="${N(tr.copyIdHint)}" onclick="window.__ahCopyId(event, '${J(r.id)}')"><span class="ah-opt-glyph" data-opt="self">${N(isCopied ? r.id + " ✓" : r.id)}</span></button>${convPillHtml}${isLatest ? B("badge", tr.latestTag, "self") : ""}${O("rh-meta", metaBits.join(" · "))}</span><span class="rh-right ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${r.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${r.removed_lines ?? 0}</span></span></span></div>`;
+    listHtml += `<div class="round-hdr" role="button" tabindex="0" onclick="window.__ahToggleRound('${J(r.id)}')" onkeydown="if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();window.__ahToggleRound('${J(r.id)}');}"><span class="rh-left"><span class="rh-caret">${caret}</span><button type="button" class="rh-id${isCopied ? " is-copied" : ""}" data-tip-head="ROUND ID" data-tip-body="${N(tr.copyIdHint)}" data-tip-force="1" onclick="window.__ahCopyId(event, '${J(r.id)}')"><span class="ah-opt-glyph" data-opt="self">${N(isCopied ? r.id + " ✓" : r.id)}</span></button>${convPillHtml}${isLatest ? B("badge", tr.latestTag, "self") : ""}${metaSpanHtml}</span><span class="rh-right">${rightTimeHtml}<span class="rh-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${r.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${r.removed_lines ?? 0}</span></span></span></span></div>`;
 
     if (isOpen) {
-      let convBarHtml = convTitle
-        ? `<span class="round-conv-lbl${isCliConv ? " is-cli" : ""}">${N(isCliConv ? "Source: Terminal CLI" : tr.convHint(convTitle))}</span>`
-        : "";
+      let srcTxt = isCliConv ? "Source: Terminal CLI" : tr.convHint(convTitle),
+          cmdRightTxt = fullTimeStr ? `${srcTxt} · ${fullTimeStr}` : srcTxt,
+          convBarHtml = `<span class="round-conv-lbl${isCliConv ? " is-cli" : ""}" data-tip-head="SOURCE" data-tip-body="${N(cmdRightTxt)}">${N(cmdRightTxt)}</span>`;
       listHtml += `<div class="round-body">`;
-      listHtml += `<div class="round-cmd-bar"><span>${N(tr.undoCmdLbl)} <code>ah -u ${N(r.id)}</code></span>${convBarHtml}</div>`;
+      listHtml += `<div class="round-cmd-bar"><span class="round-cmd-left">${N(tr.undoCmdLbl)} <code>ah -u ${N(r.id)}</code></span>${convBarHtml}</div>`;
+      if (r.note) {
+        listHtml += `<div class="round-note-bar"><span class="round-note-tag">NOTE</span><span class="round-note-txt" data-tip-head="NOTE" data-tip-body="${N(r.note)}">${N(r.note)}</span></div>`;
+      }
       for (let f of (r.files || [])) {
         let stKey = String(f.status || "modified").toLowerCase(),
             stLabel = (tr.fileStatuses && tr.fileStatuses[stKey]) || stKey.toUpperCase();
-        listHtml += `<div class="round-file-block"><div class="round-file-hdr"><span class="sub-left">${B(statusBadgeClass(f.status), stLabel)}${O("strong-id", f.display_path)}</span><span class="ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${f.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${f.removed_lines ?? 0}</span></span></span></div>`;
+        listHtml += `<div class="round-file-block"><div class="round-file-hdr"><span class="sub-left">${B(statusBadgeClass(f.status), stLabel)}${O("strong-id", f.display_path, "cap", stLabel)}</span><span class="rh-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+${f.added_lines ?? 0}</span> <span class="muted">/</span> <span class="stat-del">-${f.removed_lines ?? 0}</span></span></span></div>`;
         if (Array.isArray(f.diff_hunks) && f.diff_hunks.length > 0) {
           listHtml += renderDiffHunksHtml(f.diff_hunks, "round-diff-box");
         }
@@ -1983,14 +2389,20 @@ function en() {
       n = tr.views[t] || tr.views.elements,
       isErr = Boolean(Kn),
       titleText = isErr ? tr.errTitle : hg ? tr.cancelTitle : tt ? n.liveTitle : n.doneTitle,
-      subText = Zy(t, Qa),
-      cliCmd = Uy(t, Qa, _e),
+      subText = Zy(t, Qa, false),
+      fullSubText = Zy(t, Qa, true),
+      cliCmd = Uy(t, Qa, _e, false),
+      fullCliCmd = Uy(t, Qa, _e, true),
       bodyHtml = "";
 
   if (isErr) {
-    bodyHtml = `<div class="guardrail-strip">${N(tr.guardrailBanner)}</div><div class="err-box">${N(Kn)}</div>`;
+    bodyHtml = `<div class="guardrail-strip" data-tip-head="GUARDRAIL" data-tip-body="${N(tr.guardrailBanner)}">${N(tr.guardrailBanner)}</div><div class="err-box">${N(Kn)}</div>`;
   } else if (tt) {
-    bodyHtml = `<div class="tui-live-block"><div class="tui-cmd-line"><span class="tui-prompt">$</span>${N(cliCmd)}<span class="oc-cursor"></span></div><div class="tui-status-line"><span class="ah-mode">${N(n.mode)}</span><span class="ah-sep">·</span><span>${N(tr.aiPrefix + n.liveTitle)}${subText ? " ( " + N(subText) + " )" : ""}...</span></div></div>` + rl([
+    let liveStatDisp = `${tr.aiPrefix + n.liveTitle}${subText ? " ( " + subText + " )" : ""}...`,
+        liveStatFull = `${n.mode} · ${tr.aiPrefix + n.liveTitle}${fullSubText ? " ( " + fullSubText + " )" : ""}...`,
+        cmdForce = cliCmd !== fullCliCmd ? ` data-tip-force="1"` : "",
+        statForce = subText !== fullSubText ? ` data-tip-force="1"` : "";
+    bodyHtml = `<div class="tui-live-block"><div class="tui-cmd-line"><span class="tui-prompt">$</span><span class="tui-cmd-txt" data-tip-head="COMMAND" data-tip-body="$ ${N(fullCliCmd)}"${cmdForce}>${N(cliCmd)}</span><span class="oc-cursor"></span></div><div class="tui-status-line"><span class="ah-mode">${N(n.mode)}</span><span class="ah-sep">·</span><span class="tui-status-txt" data-tip-head="${N(n.flag)}" data-tip-body="${N(liveStatFull)}"${statForce}>${N(liveStatDisp)}</span></div></div>` + rl([
       { label: tr.engineLbl, value: "Rust tree-sitter" },
       { label: tr.cacheLbl, value: "SHA-256 · 800MB", accent: true },
       { label: tr.stateLbl, value: tr.executingVal }
@@ -2001,6 +2413,7 @@ function en() {
     else if (t === "see") bodyHtml = Fy(_e);
     else if (t === "refs") bodyHtml = Hy(_e);
     else if (t === "final") bodyHtml = renderFinalView(_e);
+    else if (t === "global") bodyHtml = renderGlobalView(_e);
     else if (t === "change") bodyHtml = Qy(_e);
     else if (t === "build") bodyHtml = By(_e);
     else if (t === "monitor") bodyHtml = lg(_e);
@@ -2010,21 +2423,22 @@ function en() {
 
   let isMon = t === "monitor",
       monTitle = isMon && monitorSubView === "extensions" ? tr.extTitleSub : titleText,
-      verStr = "v" + ((_e && _e.version) || "0.7.1"),
+      verStr = "v" + ((_e && _e.version) || "0.7.2"),
       verBadgeHtml = isMon
         ? `<span class="ah-ver-badge"><span class="ah-opt-glyph" data-opt="self">${N(verStr)}</span></span>`
-        : "";
+        : "",
+      cliForce = cliCmd !== fullCliCmd ? ` data-tip-force="1"` : "";
 
   let rightHdr = tt
     ? `${renderPixelWave()}<span class="oc-live-tag" data-opt="cap">${N(tr.runningTag)}</span>`
     : isMon
       ? `<button type="button" class="ah-nav-btn${monitorSubView === "extensions" ? " is-active" : ""}" onclick="window.__ahSetMonView('${monitorSubView === "extensions" ? "main" : "extensions"}')"><span class="ah-opt-glyph" data-opt="cap">${N(monitorSubView === "extensions" ? tr.backNavBtn : tr.extNavBtn)}</span></button>`
-      : `<code class="ah-cli"><span class="ah-opt-glyph" data-opt="cap">${N(cliCmd)}</span></code>`;
+      : `<code class="ah-cli" data-tip-head="COMMAND" data-tip-body="${N(fullCliCmd)}"${cliForce}><span class="ah-opt-glyph" data-opt="cap">${N(cliCmd)}</span></code>`;
 
   let flagClasses = "ah-flag" + (isErr ? " is-err" : "");
   let cardClass = "ah-card" + (isMon ? " is-monitor" : "");
 
-  e.innerHTML = `<div class="${cardClass}"><div class="ah-hdr"><div class="ah-hdr-left">${AH_LOGO_SVG}<span class="${flagClasses}"><span class="ah-opt-glyph" data-opt="self">${N(n.flag)}</span></span><span class="ah-heading"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode${isErr ? " is-err" : ""}">${N(n.mode)}</span><span class="ah-sep">·</span><span class="ah-title">${N(monTitle)}</span></span></span>${verBadgeHtml}</div><div class="ah-hdr-right">${rightHdr}</div></div><div class="ah-body">${bodyHtml}</div></div>`;
+  e.innerHTML = `<div class="${cardClass}"><div class="ah-hdr"><div class="ah-hdr-left">${AH_LOGO_SVG}<span class="${flagClasses}"><span class="ah-opt-glyph" data-opt="self">${N(n.flag)}</span></span><span class="ah-heading" data-tip-head="${N(n.flag)}" data-tip-body="${N(n.mode + " · " + monTitle)}"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode${isErr ? " is-err" : ""}">${N(n.mode)}</span><span class="ah-sep">·</span><span class="ah-title">${N(monTitle)}</span></span></span>${verBadgeHtml}</div><div class="ah-hdr-right">${rightHdr}</div></div><div class="ah-body">${bodyHtml}</div></div>`;
 
   scheduleOpticalAlignment();
 }

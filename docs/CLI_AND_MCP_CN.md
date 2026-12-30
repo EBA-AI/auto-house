@@ -4,18 +4,19 @@
 
 ---
 
-`ah` 终端 CLI 的每一项能力在 `ah --mcp` 中均有严格 1:1 对应的 MCP 工具（ 所有 CLI 指令均可附加 `-j` / `--json` 输出结构化 JSON ）。
+`ah` 终端 CLI 的全部 `16` 项指令在 `ah --mcp` 中均有严格 1:1 对应工具，外加 `1` 项仅面向 MCP 与宿主插件的单目标全库检索工具 `ah_global`（ 共 `17` 项 MCP 工具；所有 CLI 指令均可附加 `-j` / `--json` 输出结构化 JSON ）。
 
 > [!NOTE]
-> **指令不消失、缺包即提示策略**：即便尚未安装任何语言支持包或宿主插件，全部 **16** 项 CLI 参数与 MCP 工具在 `ah --help` 和 `tools/list` 中始终完整可见、绝不隐藏。在未装 `[py]` 时调用 Python 专属指令会立即返回明确引导：``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``。
+> **指令不消失、缺包即提示策略**：即便尚未安装任何语言支持包或宿主插件，全部 **16** 项 CLI 参数与 **17** 项 MCP 工具在 `ah --help` 和 `tools/list` 中始终完整可见、绝不隐藏。在未装 `[py]` 时调用 Python 专属指令会立即返回明确引导：``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``。
 
 ---
 
-## 1. Base 基座通用工具（ 10 项 —— 不装任何语言包与插件即可直接使用 ）
+## 1. Base 基座通用工具（ 10 CLI / 11 MCP —— 不装任何语言包与插件即可直接使用 ）
 
 | CLI 指令 | MCP 工具名 | Antigravity UI | 核心职责 |
 | :--- | :--- | :--- | :--- |
 | `ah -f [<PATH>] [--final-reset]` | `ah_final` | 对话流 `-f` 卡片 | 跨语言全项目逐文件 SHA-256 缓存流式审计，未零修改读至 `is_last_file: true` 前硬锁死 `-n` 与 `-b` |
+| *( 仅 MCP 与插件 )* | `ah_global` | 对话流 `GLB` 卡片 | 单目标宗旨 Subagent 全项目流式检索，除指定 `goal` 外一概忽略（ 绝不锁定或解锁 `-n` 与 `-b` ） |
 | `ah -n [NOTE]` | `ah_end` / `@ah_round` | 末尾 `<agent-embed>` | 封存当前修改回合至 30 轮历史库（ 若命中已装语言包项目则同步执行静态门禁与 Git 自愈 ） |
 | `ah -u [<ID>] [--force]` | `ah_undo` | 侧边栏 `HISTORY` | 查看最近 30 轮持久化修改记录，或一键回退工作区代码至 `<ID>` 之前 |
 | `ah -i` | `ah_installed` | 侧边栏 `[2]` 胶囊 | 查询当前已安装的语言支持包列表 |
@@ -96,7 +97,8 @@ ah -f --final-reset ./any-project
 ```
 
 > [!TIP]
-> **周额度余量利用**：当你的周额度即将重置且剩余较多时，不妨对项目运行一次 `-f` / `ah_final`，将即将清零的余量转化为全项目逐文件深度体检。
+> - **周额度余量利用**：当你的周额度即将重置且剩余较多时，不妨对项目运行一次 `-f` / `ah_final`，将即将清零的余量转化为全项目逐文件深度体检。
+> - **紧急救场切勿调用**：线上抢修或紧急救场时，请勿调用 `-f` / `ah_final` 与 `ah_global` 命令（ 逐文件全量流式扫描更耗时，紧急定位修改请直接使用毫秒级 `-e` / `-t` / `-s` / `-r` / `-c` ）。
 
 ### 两步式 GitHub 构建发版（ `-b` -> `-y` ）
 

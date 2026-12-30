@@ -2,6 +2,8 @@ use std::collections::{BTreeMap, HashSet};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail};
@@ -129,6 +131,97 @@ fn index_file_path() -> PathBuf {
     rounds_root_dir().join("index.json")
 }
 
+static HISTORY_STATE_LOCK: Mutex<()> = Mutex::new(());
+
+pub(crate) struct StateLockGuard {
+    _file: Option<fs::File>,
+    _mem: MutexGuard<'static, ()>,
+}
+
+#[cfg(unix)]
+fn lock_os_file(file: &fs::File) {
+    use std::os::unix::io::AsRawFd;
+    unsafe {
+        let _ = libc::flock(file.as_raw_fd(), libc::LOCK_EX);
+    }
+}
+
+#[cfg(windows)]
+fn lock_os_file(file: &fs::File) {
+    use std::os::windows::io::AsRawHandle;
+    #[repr(C)]
+    struct Overlapped {
+        internal: usize,
+        internal_high: usize,
+        offset: u32,
+        offset_high: u32,
+        h_event: *mut std::ffi::c_void,
+    }
+    const LOCKFILE_EXCLUSIVE_LOCK: u32 = 0x0000_0002;
+    unsafe extern "system" {
+        fn LockFileEx(
+            h_file: *mut std::ffi::c_void,
+            dw_flags: u32,
+            dw_reserved: u32,
+            n_number_of_bytes_to_lock_low: u32,
+            n_number_of_bytes_to_lock_high: u32,
+            lp_overlapped: *mut Overlapped,
+        ) -> i32;
+    }
+    let mut ov = Overlapped {
+        internal: 0,
+        internal_high: 0,
+        offset: 0,
+        offset_high: 0,
+        h_event: std::ptr::null_mut(),
+    };
+    unsafe {
+        let _ = LockFileEx(
+            file.as_raw_handle() as *mut std::ffi::c_void,
+            LOCKFILE_EXCLUSIVE_LOCK,
+            0,
+            1,
+            0,
+            &mut ov,
+        );
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+fn lock_os_file(_file: &fs::File) {}
+
+pub(crate) fn acquire_state_lock(
+    mem_mutex: &'static Mutex<()>,
+    lock_path: PathBuf,
+) -> StateLockGuard {
+    let mem_guard = mem_mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let file_opt = lock_path
+        .parent()
+        .and_then(|p| fs::create_dir_all(p).ok())
+        .and_then(|()| {
+            fs::OpenOptions::new()
+                .create(true)
+                .read(true)
+                .write(true)
+                .truncate(false)
+                .open(&lock_path)
+                .ok()
+        });
+    if let Some(ref f) = file_opt {
+        lock_os_file(f);
+    }
+    StateLockGuard {
+        _file: file_opt,
+        _mem: mem_guard,
+    }
+}
+
+fn lock_history_state() -> StateLockGuard {
+    acquire_state_lock(&HISTORY_STATE_LOCK, rounds_root_dir().join(".history.lock"))
+}
+
 /// Records which Antigravity `conversationId` is actively mutating `project_root` right before an MCP tool runs.
 pub fn register_active_conv_hint(conv_id: &str, project_root: &Path) {
     let cid = conv_id.trim();
@@ -137,6 +230,7 @@ pub fn register_active_conv_hint(conv_id: &str, project_root: &Path) {
     }
     let root_norm = normalize_abs_key(project_root);
     let now_ms = unix_now_ms();
+    let _guard = lock_history_state();
     let mut hints = load_conv_hints();
     hints
         .roots
@@ -249,43 +343,47 @@ fn stage_file_hashes(
         display_path.replace('\\', "/")
     };
 
-    let mut staging = load_staging();
-    let now_ms = unix_now_ms();
-    let mut has_active_change = false;
-    let mut disk_mutated = false;
+    let (has_active_change, disk_mutated) = {
+        let _guard = lock_history_state();
+        let mut staging = load_staging();
+        let now_ms = unix_now_ms();
+        let mut active = false;
+        let mut mutated = false;
 
-    if let Some(existing) = staging.entries.get_mut(&abs_norm) {
-        if existing.after_sha256 != after_sha {
-            disk_mutated = true;
+        if let Some(existing) = staging.entries.get_mut(&abs_norm) {
+            if existing.after_sha256 != after_sha {
+                mutated = true;
+            }
+            existing.after_sha256 = after_sha;
+            existing.updated_unix_ms = now_ms;
+            if conv_id.is_some() {
+                existing.conv_id = conv_id;
+            }
+            if existing.before_sha256 == existing.after_sha256 {
+                staging.entries.remove(&abs_norm);
+            } else {
+                active = true;
+            }
+        } else if before_sha != after_sha {
+            mutated = true;
+            staging.entries.insert(
+                abs_norm.clone(),
+                StagedFileEntry {
+                    abs_path: abs_norm,
+                    display_path: disp.clone(),
+                    project_root: root_norm.clone(),
+                    conv_id,
+                    before_sha256: before_sha,
+                    after_sha256: after_sha,
+                    updated_unix_ms: now_ms,
+                },
+            );
+            active = true;
         }
-        existing.after_sha256 = after_sha;
-        existing.updated_unix_ms = now_ms;
-        if conv_id.is_some() {
-            existing.conv_id = conv_id;
-        }
-        if existing.before_sha256 == existing.after_sha256 {
-            staging.entries.remove(&abs_norm);
-        } else {
-            has_active_change = true;
-        }
-    } else if before_sha != after_sha {
-        disk_mutated = true;
-        staging.entries.insert(
-            abs_norm.clone(),
-            StagedFileEntry {
-                abs_path: abs_norm,
-                display_path: disp.clone(),
-                project_root: root_norm.clone(),
-                conv_id,
-                before_sha256: before_sha,
-                after_sha256: after_sha,
-                updated_unix_ms: now_ms,
-            },
-        );
-        has_active_change = true;
-    }
 
-    atomic_write_json(&staging_file_path(), &staging)?;
+        atomic_write_json(&staging_file_path(), &staging)?;
+        (active, mutated)
+    };
     if disk_mutated {
         crate::final_audit::notify_project_mutation(Path::new(&root_norm), &disp);
     }
@@ -301,6 +399,7 @@ pub fn claim_unowned_staged_for_project(conv_id: &str, project_root: &Path) -> u
     }
     let root_norm = normalize_abs_key(project_root);
     let root_p = Path::new(&root_norm);
+    let _guard = lock_history_state();
     let mut staging = load_staging();
     let mut dirty = false;
 
@@ -368,6 +467,7 @@ pub fn snapshot_pre_native_edit(target_file: &Path, py_project_root: &Path, conv
         .map(|p| p.to_string_lossy().replace('\\', "/"))
         .unwrap_or_else(|_| abs_norm.clone());
 
+    let _guard = lock_history_state();
     let mut pending = load_pending_native();
     pending.files.insert(
         abs_norm.clone(),
@@ -389,11 +489,15 @@ pub fn snapshot_pre_native_edit(target_file: &Path, py_project_root: &Path, conv
 /// Returns `true` if the target file belonged to a tracked Python project and currently has a staged modification.
 pub fn commit_post_native_edit(target_file: &Path, conv_id: Option<&str>) -> bool {
     let abs_norm = normalize_abs_key(target_file);
-    let mut pending = load_pending_native();
-    let Some(pre) = pending.files.remove(&abs_norm) else {
-        return false;
+    let pre = {
+        let _guard = lock_history_state();
+        let mut pending = load_pending_native();
+        let Some(entry) = pending.files.remove(&abs_norm) else {
+            return false;
+        };
+        let _ = atomic_write_json(&pending_native_file_path(), &pending);
+        entry
     };
-    let _ = atomic_write_json(&pending_native_file_path(), &pending);
 
     let p_abs = PathBuf::from(&pre.abs_path);
     let after_sha = if p_abs.is_file() {
@@ -596,6 +700,7 @@ fn seal_round_for_conv_inner(
         }
     }
 
+    let commit_guard = lock_history_state();
     let mut staging = load_staging();
     let mut index = load_index();
 
@@ -611,6 +716,8 @@ fn seal_round_for_conv_inner(
     }
 
     if selected_entries.is_empty() {
+        let total_rounds = index.rounds.len();
+        drop(commit_guard);
         if enforce_quality_gate {
             for r in &final_audit_roots_checked {
                 crate::final_audit::clear_final_audit_session(r);
@@ -619,7 +726,7 @@ fn seal_round_for_conv_inner(
         return Ok(RoundEndReport {
             sealed: false,
             round: None,
-            total_recorded_rounds: index.rounds.len(),
+            total_recorded_rounds: total_rounds,
             formatted_files: gate_formatted_files,
             ruff_status: gate_ruff_status,
             basedpyright_status: gate_basedpyright_status,
@@ -719,7 +826,9 @@ fn seal_round_for_conv_inner(
     let _ = atomic_write_json(&pending_native_file_path(), &pending);
 
     if file_entries.is_empty() {
+        let total_rounds = index.rounds.len();
         gc_orphan_blobs(&index, &staging);
+        drop(commit_guard);
         if enforce_quality_gate {
             for r in &final_audit_roots_checked {
                 crate::final_audit::clear_final_audit_session(r);
@@ -728,7 +837,7 @@ fn seal_round_for_conv_inner(
         return Ok(RoundEndReport {
             sealed: false,
             round: None,
-            total_recorded_rounds: index.rounds.len(),
+            total_recorded_rounds: total_rounds,
             formatted_files: gate_formatted_files,
             ruff_status: gate_ruff_status,
             basedpyright_status: gate_basedpyright_status,
@@ -779,7 +888,9 @@ fn seal_round_for_conv_inner(
     }
 
     atomic_write_json(&index_file_path(), &index)?;
+    let total_rounds = index.rounds.len();
     gc_orphan_blobs(&index, &staging);
+    drop(commit_guard);
     if enforce_quality_gate {
         for r in &final_audit_roots_checked {
             crate::final_audit::clear_final_audit_session(r);
@@ -794,7 +905,7 @@ fn seal_round_for_conv_inner(
     Ok(RoundEndReport {
         sealed: true,
         round: Some(enriched_record),
-        total_recorded_rounds: index.rounds.len(),
+        total_recorded_rounds: total_rounds,
         formatted_files: gate_formatted_files,
         ruff_status: gate_ruff_status,
         basedpyright_status: gate_basedpyright_status,
@@ -823,6 +934,7 @@ pub fn undo_to_round(target_id: &str, force: bool) -> Result<UndoReport> {
         bail!("`-u` / `--undo` target ID cannot be empty");
     }
 
+    let undo_guard = lock_history_state();
     let mut index = load_index();
     let staging = load_staging();
 
@@ -830,14 +942,14 @@ pub fn undo_to_round(target_id: &str, force: bool) -> Result<UndoReport> {
         if staging.entries.is_empty() {
             bail!("No uncommitted staged edits available to revert");
         }
-        return revert_staging_only(staging, force);
+        return revert_staging_only(staging, force, undo_guard);
     }
 
     if index.rounds.is_empty() {
         if !staging.entries.is_empty()
             && (q.eq_ignore_ascii_case("latest") || q.eq_ignore_ascii_case("last"))
         {
-            return revert_staging_only(staging, force);
+            return revert_staging_only(staging, force, undo_guard);
         }
         bail!("No recorded modification rounds available to undo");
     }
@@ -950,7 +1062,9 @@ pub fn undo_to_round(target_id: &str, force: bool) -> Result<UndoReport> {
     atomic_write_json(&index_file_path(), &index)?;
     let _ = atomic_write_json(&staging_file_path(), &StagingState::default());
     let _ = atomic_write_json(&pending_native_file_path(), &PendingNativeState::default());
+    let remaining_rounds = index.rounds.len();
     gc_orphan_blobs(&index, &StagingState::default());
+    drop(undo_guard);
     crate::final_audit::clear_all_final_audit_sessions();
 
     Ok(UndoReport {
@@ -958,11 +1072,15 @@ pub fn undo_to_round(target_id: &str, force: bool) -> Result<UndoReport> {
         undone_rounds: undone_ids,
         restored_files,
         deleted_files,
-        remaining_rounds: index.rounds.len(),
+        remaining_rounds,
     })
 }
 
-fn revert_staging_only(staging: StagingState, force: bool) -> Result<UndoReport> {
+fn revert_staging_only(
+    staging: StagingState,
+    force: bool,
+    undo_guard: StateLockGuard,
+) -> Result<UndoReport> {
     if !force {
         for st in staging.entries.values() {
             let p = Path::new(&st.abs_path);
@@ -1027,14 +1145,16 @@ fn revert_staging_only(staging: StagingState, force: bool) -> Result<UndoReport>
     let _ = atomic_write_json(&staging_file_path(), &StagingState::default());
     let _ = atomic_write_json(&pending_native_file_path(), &PendingNativeState::default());
     let idx = load_index();
+    let remaining_rounds = idx.rounds.len();
     gc_orphan_blobs(&idx, &StagingState::default());
+    drop(undo_guard);
     crate::final_audit::clear_all_final_audit_sessions();
     Ok(UndoReport {
         target_round_id: "staging".to_string(),
         undone_rounds: vec!["staging".to_string()],
         restored_files,
         deleted_files,
-        remaining_rounds: idx.rounds.len(),
+        remaining_rounds,
     })
 }
 
@@ -1202,7 +1322,8 @@ fn atomic_write_json<T: Serialize>(path: &Path, val: &T) -> Result<()> {
     atomic_write_bytes(path, &bytes)
 }
 
-fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<()> {
+    static TMP_SEQ: AtomicU64 = AtomicU64::new(1);
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .with_context(|| format!("Failed to create directory {}", parent.display()))?;
@@ -1211,21 +1332,25 @@ fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<()> {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
-        .subsec_nanos();
+        .as_nanos();
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let file_name = path.file_name().and_then(|s| s.to_str()).unwrap_or("data");
-    let tmp_path = path.with_file_name(format!(".{file_name}.tmp.{pid}.{nanos}"));
+    let tmp_path = path.with_file_name(format!(".{file_name}.tmp.{pid}.{nanos}.{seq}"));
     fs::write(&tmp_path, bytes)
         .with_context(|| format!("Failed to write temp file {}", tmp_path.display()))?;
     if cfg!(windows) && path.exists() {
         let _ = fs::remove_file(path);
     }
-    fs::rename(&tmp_path, path).with_context(|| {
-        format!(
-            "Failed to atomically rename {} -> {}",
-            tmp_path.display(),
-            path.display()
-        )
-    })?;
+    if let Err(err) = fs::rename(&tmp_path, path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err).with_context(|| {
+            format!(
+                "Failed to atomically rename {} -> {}",
+                tmp_path.display(),
+                path.display()
+            )
+        });
+    }
     Ok(())
 }
 

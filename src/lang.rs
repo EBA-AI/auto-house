@@ -7,14 +7,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::{InstalledLanguagesReport, LanguagePackInfo};
 
-/// Placeholder slot for the canonical AutoHouse GitHub `<owner>/<repo>` repository.
-/// Leave empty until the GitHub repository is created; override anytime via `AH_GITHUB_REPO`.
-pub const DEFAULT_GITHUB_REPO: &str = "";
+/// Canonical AutoHouse GitHub `<owner>/<repo>` repository ( override anytime via `AH_GITHUB_REPO` ).
+pub const DEFAULT_GITHUB_REPO: &str = "youba-eba/auto-house";
 
 /// Resolves the configured GitHub `<owner>/<repo>` coordinate ( if bound ).
 pub fn configured_github_repo() -> Option<String> {
     if let Ok(raw) = env::var("AH_GITHUB_REPO") {
         let trimmed = raw.trim().trim_matches('/');
+        if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("none") {
+            return None;
+        }
         if is_valid_github_repo_slug(trimmed) {
             return Some(trimmed.to_string());
         }

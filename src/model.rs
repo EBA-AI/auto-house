@@ -615,6 +615,39 @@ pub struct FinalStepReport {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GlobalStepReport {
+    pub project_root: String,
+    pub cycle_number: u32,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub goal: Option<String>,
+    pub file_path: String,
+    pub file_index: usize,
+    pub total_files: usize,
+    pub part_index: usize,
+    pub total_parts: usize,
+    pub start_line: usize,
+    pub end_line: usize,
+    pub file_total_lines: usize,
+    pub is_file_complete: bool,
+    pub is_last_file: bool,
+    pub completed_steps: usize,
+    pub total_steps: usize,
+    pub remaining_files: usize,
+    pub remaining_steps: usize,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub restarted_reason: Option<String>,
+    pub sweep_status: String,
+    #[serde(default)]
+    pub cache_hits: usize,
+    #[serde(default)]
+    pub cache_misses: usize,
+    #[serde(default)]
+    pub scan_duration_ms: u64,
+    pub high_token_warning: String,
+    pub content: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpgradeReport {
     pub current_version: String,
     #[serde(skip_serializing_if = "Option::is_none", default)]

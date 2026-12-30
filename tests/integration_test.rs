@@ -2145,13 +2145,13 @@ fn test_mcp_stdio_server_plugin_install_and_antigravity_turn_hooks() {
     assert!(instructions.contains("wallet_a"));
     assert!(instructions.contains("ah_elements"));
 
-    // `tools/list` exposes all 18 tools with `ui://auto-house/*.html`
+    // `tools/list` exposes all 19 tools ( 16 1:1 CLI/MCP + 1 `ah_global` + 2 internal UI app endpoints )
     let tools_resp = rpc(serde_json::json!({
         "jsonrpc": "2.0",
         "id": 2,
         "method": "tools/list"
     }));
-    assert_eq!(tools_resp["result"]["tools"].as_array().unwrap().len(), 18);
+    assert_eq!(tools_resp["result"]["tools"].as_array().unwrap().len(), 19);
 
     // `resources/read` serves `text/html;profile=mcp-app` with injected view kind & clipboardWrite permission
     let res_read = rpc(serde_json::json!({
@@ -3190,6 +3190,19 @@ fn strip_backtick_code_and_md_links(line: &str, is_markdown: bool) -> String {
     if !is_markdown {
         return no_code;
     }
+    // Strip CSS media-query attributes `media="..."` inside Markdown HTML `<source>` tags
+    let no_code = {
+        let mut s = no_code;
+        while let Some(pos) = s.find("media=\"") {
+            let after = pos + "media=\"".len();
+            if let Some(end_rel) = s[after..].find('"') {
+                s.replace_range(pos..=after + end_rel, " ");
+            } else {
+                break;
+            }
+        }
+        s
+    };
     // Strip Markdown `[label](url)` link targets `](...)`
     let chars: Vec<char> = no_code.chars().collect();
     let mut out = String::with_capacity(no_code.len());
@@ -4024,6 +4037,7 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     let mut mcp = Command::new(ah_bin)
         .arg("--mcp")
         .env("AH_HOME", home_tmp.path())
+        .env("AH_OFFLINE", "1")
         .env("AH_SKIP_PYTHON_PIP", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -4048,6 +4062,10 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     assert_eq!(
         poll_resp["result"]["structuredContent"]["version"],
         env!("CARGO_PKG_VERSION")
+    );
+    assert_eq!(
+        poll_resp["result"]["structuredContent"]["catalog"]["github_repo"],
+        "youba-eba/auto-house"
     );
     assert_eq!(
         poll_resp["result"]["structuredContent"]["catalog"]["languages"][0]["installed"],
@@ -4198,6 +4216,7 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     // Targeted `ah --purge antigravity` removes plugin while preserving language packs
     let _ = Command::new(ah_bin)
         .env("AH_HOME", home_tmp.path())
+        .env("AH_OFFLINE", "1")
         .env("AH_SKIP_PYTHON_PIP", "1")
         .args(["-l", "py", "--plugin-dir"])
         .arg(&plugins_dir)
@@ -4243,6 +4262,7 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
 
     let up_standalone = Command::new(&copied_ah)
         .env("HOME", sandbox_home.path())
+        .env("AH_GITHUB_REPO", "")
         .env_remove("AH_HOME")
         .env_remove("AH_RUNTIME_DIR")
         .env_remove("AH_DATA_DIR")
@@ -4279,6 +4299,7 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     .unwrap();
     let _ = Command::new(&copied_ah)
         .env("HOME", sandbox_home.path())
+        .env("AH_OFFLINE", "1")
         .env_remove("AH_HOME")
         .env_remove("AH_RUNTIME_DIR")
         .env_remove("AH_DATA_DIR")
@@ -4360,17 +4381,22 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
             .exists()
     );
     assert!(!sandbox_home.path().join(".cache/auto-house").exists());
-    #[cfg(unix)]
+    #[cfg(windows)]
     {
-        assert!(
-            !copied_ah.exists(),
-            "copied `ah` binary must have unlinked itself during full `--purge -y`"
-        );
-        assert!(
-            !sb_autohouse.exists(),
-            "`~/.autohouse` root must be completely deleted after full `--purge -y`"
-        );
+        let deadline = std::time::Instant::now() + Duration::from_secs(4);
+        while (copied_ah.exists() || sb_autohouse.exists()) && std::time::Instant::now() < deadline
+        {
+            thread::sleep(Duration::from_millis(50));
+        }
     }
+    assert!(
+        !copied_ah.exists(),
+        "copied `ah` binary must have unlinked itself during full `--purge -y`"
+    );
+    assert!(
+        !sb_autohouse.exists(),
+        "`~/.autohouse` root must be completely deleted after full `--purge -y`"
+    );
 }
 
 #[test]
@@ -4571,6 +4597,7 @@ def archive_invoice(code: str) -> str:
     let mut mcp = Command::new(ah_bin)
         .arg("--mcp")
         .env("AH_HOME", home_tmp.path())
+        .env("AH_OFFLINE", "1")
         .env("AH_SKIP_PYTHON_PIP", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -4850,6 +4877,7 @@ def run_entry() -> str:
     let mut mcp = Command::new(ah_bin)
         .arg("--mcp")
         .env("AH_HOME", home_tmp.path())
+        .env("AH_OFFLINE", "1")
         .env("AH_SKIP_PYTHON_PIP", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -7992,10 +8020,919 @@ def check_literals(
             exit_st.success(),
             "MCP server must exit cleanly after full ah_purge"
         );
+        #[cfg(windows)]
+        {
+            let deadline = std::time::Instant::now() + Duration::from_secs(4);
+            while copied_mcp_ah.exists() && std::time::Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(50));
+            }
+        }
         assert!(
             !copied_mcp_ah.exists(),
             "copied ah binary must be self-deleted"
         );
         drop(child_in);
     }
+}
+
+#[test]
+fn test_ah_global_goal_sweep_mcp_hooks_and_non_unlocking_final_gate() {
+    use std::io::{BufRead, BufReader, Write as _};
+    use std::process::Stdio;
+
+    let ah_bin = env!("CARGO_BIN_EXE_ah");
+    let home_tmp = short_ipc_tempdir();
+    let proj_tmp = TempDir::new().unwrap();
+    fs::write(
+        proj_tmp.path().join("alpha.txt"),
+        "uses hatch and maturin\n",
+    )
+    .unwrap();
+    fs::write(proj_tmp.path().join("beta.txt"), "uses uv and poetry\n").unwrap();
+
+    // 1. Start `-f` (`ah -f`) on File 1 of 2 so `-n` and `-b` become HARD-LOCKED (`1/2` files, `is_last_file: false`)
+    let f1 = Command::new(ah_bin)
+        .env("AH_HOME", home_tmp.path())
+        .arg("-f")
+        .arg(proj_tmp.path())
+        .arg("-j")
+        .output()
+        .unwrap();
+    assert!(f1.status.success());
+    let f1_json: serde_json::Value = serde_json::from_slice(&f1.stdout).unwrap();
+    assert_eq!(f1_json["is_last_file"], false);
+    assert_eq!(f1_json["gate_status"], "locked_in_progress");
+
+    // 2. Launch `ah --mcp` and verify `ah_global` requires `goal` on Step 1, streams File 1..2 to `is_last_file: true`,
+    //    serves `ui://auto-house/global.html`, exposes `ah_global` in `prompts/list` + `prompts/get`,
+    //    and NEVER unlocks the active `-f` gate on `-n` or `-b`!
+    let mut mcp = Command::new(ah_bin)
+        .arg("--mcp")
+        .env("AH_HOME", home_tmp.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut mcp_in = mcp.stdin.take().unwrap();
+    let mut mcp_out = BufReader::new(mcp.stdout.take().unwrap());
+    let mut rpc = |req: serde_json::Value| -> serde_json::Value {
+        writeln!(mcp_in, "{}", serde_json::to_string(&req).unwrap()).unwrap();
+        mcp_in.flush().unwrap();
+        let mut line = String::new();
+        mcp_out.read_line(&mut line).unwrap();
+        serde_json::from_str(&line).unwrap()
+    };
+
+    let missing_goal = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_global",
+            "arguments": { "project_path": proj_tmp.path() }
+        }
+    }));
+    assert_eq!(
+        missing_goal["result"]["isError"], false,
+        "Inline MCP App tools must return isError:false + structuredContent.ui_error so Antigravity iframe never hangs on RUNNING!"
+    );
+    assert_eq!(
+        missing_goal["result"]["structuredContent"]["ui_kind"],
+        serde_json::json!("global")
+    );
+    assert!(
+        missing_goal["result"]["structuredContent"]["ui_error"]
+            .as_str()
+            .unwrap_or("")
+            .contains("Missing `goal`")
+    );
+    assert!(
+        missing_goal["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or("")
+            .contains("Missing `goal`")
+    );
+
+    let g1 = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_global",
+            "arguments": {
+                "project_path": proj_tmp.path(),
+                "goal": "Extract all referenced build tools"
+            }
+        }
+    }));
+    assert_eq!(g1["result"]["isError"], false);
+    assert_eq!(
+        g1["result"]["structuredContent"]["ui_kind"],
+        serde_json::json!("global")
+    );
+    assert_eq!(g1["result"]["structuredContent"]["is_last_file"], false);
+    assert_eq!(
+        g1["result"]["structuredContent"]["goal"],
+        "Extract all referenced build tools"
+    );
+    assert_editorial_paren_spacing(
+        "ah_global step 1 compact",
+        g1["result"]["content"][0]["text"].as_str().unwrap(),
+        true,
+    );
+
+    // Step 2 inherits `goal` automatically and completes `is_last_file: true`
+    let g2 = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_global",
+            "arguments": { "project_path": proj_tmp.path() }
+        }
+    }));
+    assert_eq!(g2["result"]["isError"], false);
+    assert_eq!(g2["result"]["structuredContent"]["is_last_file"], true);
+    assert_eq!(
+        g2["result"]["structuredContent"]["sweep_status"],
+        "completed"
+    );
+
+    let ui_res = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "resources/read",
+        "params": { "uri": "ui://auto-house/global.html" }
+    }));
+    let ui_html = ui_res["result"]["contents"][0]["text"].as_str().unwrap();
+    assert!(ui_html.contains("window.__AH_VIEW_KIND__ = \"global\";"));
+
+    let prompt_get = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "prompts/get",
+        "params": {
+            "name": "ah_global",
+            "arguments": {
+                "project_path": proj_tmp.path(),
+                "goal": "List every open-source tool"
+            }
+        }
+    }));
+    assert!(
+        prompt_get["result"]["messages"][0]["content"]["text"]
+            .as_str()
+            .unwrap()
+            .contains("List every open-source tool")
+    );
+
+    // CRITICAL: Completing `ah_global` to `is_last_file: true` MUST NOT unlock `-n` while `-f` is still locked!
+    let end_blocked = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_end",
+            "arguments": {}
+        }
+    }));
+    assert_eq!(
+        end_blocked["result"]["isError"], true,
+        "ah_global completion must NEVER unlock an active ah_final (-f) lock on -n!"
+    );
+
+    let _ = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_daemon",
+            "arguments": { "action": "stop" }
+        }
+    }));
+    drop(mcp_in);
+    let _ = mcp.wait();
+
+    // 3. Verify Antigravity hooks:
+    //    - Main Conversation direct `ah_global` call is DENIED;
+    //    - `invoke_subagent` with `@ah_global:<path>|<goal>` preserves `<goal>` verbatim ( never overwritten into generic bug audit! );
+    //    - Main Conversation `Stop` on a clean project ( with only `ah_global` active ) is ALLOWED ( `ah_global` never locks Main `Stop` / `-n` / `-b` ).
+    let clean_proj = TempDir::new().unwrap();
+    fs::write(clean_proj.path().join("only.txt"), "hello\n").unwrap();
+
+    let run_hook = |event: &str, payload: serde_json::Value| -> serde_json::Value {
+        let mut child = Command::new(ah_bin)
+            .env("AH_HOME", home_tmp.path())
+            .args(["--hook", event])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(serde_json::to_string(&payload).unwrap().as_bytes())
+            .unwrap();
+        let out = child.wait_with_output().unwrap();
+        assert!(out.status.success());
+        serde_json::from_slice(&out.stdout).unwrap()
+    };
+
+    let main_direct = run_hook(
+        "pre-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-main-glb",
+            "isSubagent": false,
+            "toolCall": {
+                "name": "call_mcp_tool",
+                "args": {
+                    "ServerName": "auto-house_ah",
+                    "ToolName": "ah_global",
+                    "Arguments": {
+                        "project_path": clean_proj.path(),
+                        "goal": "Find OSS tools"
+                    }
+                }
+            }
+        }),
+    );
+    assert_eq!(main_direct["decision"], "deny");
+
+    let sentinel = format!(
+        "@ah_global:{}|Inventory every open-source build tool",
+        clean_proj.path().display()
+    );
+    let sub_intercept = run_hook(
+        "pre-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-main-glb",
+            "isSubagent": false,
+            "toolCall": {
+                "name": "invoke_subagent",
+                "args": {
+                    "TypeName": "self",
+                    "Role": "OSS Global Sweeper",
+                    "Prompt": sentinel
+                }
+            }
+        }),
+    );
+    assert_eq!(sub_intercept["decision"], "allow");
+    let expanded_p = sub_intercept["overwrite"]["Prompt"].as_str().unwrap();
+    assert!(
+        expanded_p.contains("Inventory every open-source build tool"),
+        "ah_global must preserve the exact target goal verbatim: {expanded_p}"
+    );
+
+    let main_stop = run_hook(
+        "stop",
+        serde_json::json!({
+            "conversationId": "conv-main-glb",
+            "isSubagent": false,
+            "hookEventName": "Stop",
+            "fullyIdle": true,
+            "terminationReason": "NO_TOOL_CALL"
+        }),
+    );
+    assert_eq!(
+        main_stop["decision"], "allow",
+        "ah_global must never lock Main Conversation Stop!"
+    );
+}
+
+#[test]
+fn test_audit_hardening_detached_head_dynamic_version_pep695_and_per_file_cache() {
+    // 1. SemVer 2.0.0 §11 numeric-aware pre-release ordering
+    assert!(auto_house::dist::is_semver_strictly_newer(
+        "0.7.2-rc.10",
+        "0.7.2-rc.2"
+    ));
+    assert!(!auto_house::dist::is_semver_strictly_newer(
+        "0.7.2-rc.2",
+        "0.7.2-rc.10"
+    ));
+    assert!(auto_house::dist::is_semver_strictly_newer(
+        "0.7.2",
+        "0.7.2-rc.10"
+    ));
+    assert!(auto_house::dist::is_semver_strictly_newer(
+        "0.7.2-rc.1.1",
+        "0.7.2-rc.1"
+    ));
+
+    // 2. Multi-line `dynamic = [\n  "version",\n]` + dynamic `HEAD` `__version__` check + detached `HEAD` guard
+    let git_proj = TempDir::new().unwrap();
+    let pkg_dir = git_proj.path().join("demo_pkg");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    fs::write(
+        git_proj.path().join("pyproject.toml"),
+        r#"[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "demo-pkg"
+dynamic = [
+    "readme",
+    "version", # PEP 621 multi-line dynamic version
+]
+"#,
+    )
+    .unwrap();
+    fs::write(
+        pkg_dir.join("__init__.py"),
+        "__version__ = \"0.2.0\"\n\n\ndef greet() -> str:\n    return \"hi\"\n",
+    )
+    .unwrap();
+
+    assert_eq!(
+        auto_house::tidy::read_project_version(git_proj.path()).as_deref(),
+        Some("0.2.0")
+    );
+
+    let run_git = |args: &[&str]| {
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(git_proj.path())
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run_git(&["init", "-b", "main"]);
+    run_git(&["config", "user.name", "Tester"]);
+    run_git(&["config", "user.email", "tester@example.com"]);
+    run_git(&[
+        "remote",
+        "add",
+        "origin",
+        "https://github.com/example/demo-pkg.git",
+    ]);
+    run_git(&["add", "-A"]);
+    run_git(&["commit", "-m", "Initial 0.2.0"]);
+
+    let ah_bin = env!("CARGO_BIN_EXE_ah");
+    let iso_home = short_ipc_tempdir();
+    seed_py_pack_dir(iso_home.path());
+
+    // Modify code without bumping `__version__ = "0.2.0"` -> `ah -b` must reject unbumped dynamic version!
+    fs::write(
+        pkg_dir.join("__init__.py"),
+        "__version__ = \"0.2.0\"\n\n\ndef greet() -> str:\n    return \"hello\"\n",
+    )
+    .unwrap();
+    let unbumped_out = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .env("AH_OFFLINE", "1")
+        .args(["-b", git_proj.path().to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(!unbumped_out.status.success());
+    let unbumped_err = String::from_utf8_lossy(&unbumped_out.stderr);
+    assert!(
+        unbumped_err.contains("has not been incremented since Git HEAD"),
+        "unexpected error: {unbumped_err}"
+    );
+
+    // Bump `__version__ = "0.3.0"`, detach HEAD, and confirm `ah -b` rejects detached HEAD before `git add`!
+    fs::write(
+        pkg_dir.join("__init__.py"),
+        "__version__ = \"0.3.0\"\n\n\ndef greet() -> str:\n    return \"hello\"\n",
+    )
+    .unwrap();
+    run_git(&["checkout", "--detach", "HEAD"]);
+    let detached_out = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .env("AH_OFFLINE", "1")
+        .args(["-b", git_proj.path().to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(!detached_out.status.success());
+    let detached_err = String::from_utf8_lossy(&detached_out.stderr);
+    assert!(
+        detached_err.contains("Detached Git HEAD detected"),
+        "unexpected error: {detached_err}"
+    );
+    let cache = Mutex::new(MemoryCache::new(64));
+
+    // 3. PEP 695 bounded `[T: Bound]`, variadic `[*Ts, **P]`, generic class superclass `class Sub[T](Base[T]):`,
+    //    and generic `type Alias[T: Bound] = list[T]` shadowing vs true outer references
+    let pep695_proj = TempDir::new().unwrap();
+    fs::write(
+        pep695_proj.path().join("pyproject.toml"),
+        "[project]\nname = \"pep695-demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    fs::write(
+        pep695_proj.path().join("generics.py"),
+        r#"class T:
+    pass
+
+
+class Base[U]:
+    pass
+
+
+class BoundedOnly[T: Base[float]]:
+    item: T
+
+
+class Sub[T](Base[T]):
+    value: T
+
+
+def transform[T: Base[str], *Ts, **P](item: T) -> T:
+    return item
+
+
+type Bucket[T: Base[bytes]] = list[T]
+"#,
+    )
+    .unwrap();
+    let (scan, parsed_map) =
+        auto_house::scanner::scan_project_with_parsed(pep695_proj.path(), &cache).unwrap();
+    let t_refs =
+        auto_house::refs::build_refs_report(&scan, &parsed_map, &["T".to_string()]).unwrap();
+    assert_eq!(
+        t_refs.summary.total_refs, 0,
+        "PEP 695 type parameters named `T` in class/def/type-alias must shadow outer `class T`: {:?}",
+        t_refs.targets
+    );
+    let base_refs =
+        auto_house::refs::build_refs_report(&scan, &parsed_map, &["Base".to_string()]).unwrap();
+    assert_eq!(
+        base_refs.summary.total_refs, 4,
+        "All 4 true outer `Base` references ( 3 PEP 695 bounds + 1 superclass `Base[T]` ) must be captured: {:?}",
+        base_refs.targets
+    );
+
+    // 4. Per-file cache invalidation on `ah -c edit` ( retains untouched sibling ASTs in MemoryCache )
+    let cache_proj = TempDir::new().unwrap();
+    fs::write(
+        cache_proj.path().join("pyproject.toml"),
+        "[project]\nname = \"cache-demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    fs::write(
+        cache_proj.path().join("a.py"),
+        "def alpha() -> int:\n    return 1\n",
+    )
+    .unwrap();
+    fs::write(
+        cache_proj.path().join("b.py"),
+        "def beta() -> int:\n    return 2\n",
+    )
+    .unwrap();
+    fs::write(
+        cache_proj.path().join("c.py"),
+        "def gamma() -> int:\n    return 3\n",
+    )
+    .unwrap();
+
+    let first_e = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .args(["-e", cache_proj.path().to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(first_e.status.success());
+    let first_stdout = String::from_utf8_lossy(&first_e.stdout);
+    assert!(
+        first_stdout.contains("cache: 0hit/3miss"),
+        "unexpected first scan output: {first_stdout}"
+    );
+
+    let mut edit_child = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .args([
+            "-c",
+            "edit",
+            "alpha",
+            cache_proj.path().to_str().unwrap(),
+            "--lines",
+            "2-2",
+            "--head",
+            "return 1",
+            "--tail",
+            "return 1",
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        edit_child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(b"    return 10\n")
+            .unwrap();
+    }
+    let edit_out = edit_child.wait_with_output().unwrap();
+    assert!(
+        edit_out.status.success(),
+        "ah -c edit failed: {}",
+        String::from_utf8_lossy(&edit_out.stderr)
+    );
+
+    let second_e = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .args(["-e", cache_proj.path().to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(second_e.status.success());
+    let second_stdout = String::from_utf8_lossy(&second_e.stdout);
+    assert!(
+        second_stdout.contains("cache: 2hit/1miss"),
+        "Editing `a.py` must preserve cached ASTs for `b.py` and `c.py`: {second_stdout}"
+    );
+
+    let _ = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .arg("--stop")
+        .output();
+}
+
+#[test]
+fn test_state_lock_concurrency_oss_svg_fills_and_python_readme_contract() {
+    let repo_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+    // 1. Every OSS tile SVG under `docs/assets/oss/*.svg` must declare explicit high-contrast fill/stroke (no default black `#000000` on `#1a1a1a`).
+    let oss_dir = repo_root.join("docs/assets/oss");
+    let mut svg_count = 0usize;
+    for entry in fs::read_dir(&oss_dir).unwrap() {
+        let p = entry.unwrap().path();
+        if p.extension().and_then(|s| s.to_str()) != Some("svg") {
+            continue;
+        }
+        svg_count += 1;
+        let raw = fs::read_to_string(&p).unwrap();
+        let after_bg = raw
+            .split_once("stroke=\"#2e2e2e\" stroke-width=\"1\"/>")
+            .map(|(_, rest)| rest)
+            .unwrap_or(&raw);
+        let before_label = after_bg
+            .rsplit_once("<text ")
+            .map(|(body, _)| body)
+            .unwrap_or(after_bg);
+        assert!(
+            before_label.contains("fill=\"")
+                || before_label.contains("stroke=\"")
+                || before_label.contains("fill:")
+                || before_label.contains("stroke:")
+                || before_label.contains("<image "),
+            "OSS logo `{}` lacks explicit fill/stroke/image and would render invisible black on `#1a1a1a`",
+            p.display()
+        );
+    }
+    assert!(svg_count >= 78, "expected >= 78 OSS SVGs, got {svg_count}");
+
+    // 2. `python/pyproject.toml` must declare `readme = "README.md"` and `python/README.md` must exist for PyPI metadata.
+    let py_toml = fs::read_to_string(repo_root.join("python/pyproject.toml")).unwrap();
+    assert!(
+        py_toml.contains("readme = \"README.md\""),
+        "python/pyproject.toml missing `readme = \"README.md\"`"
+    );
+    let py_readme = fs::read_to_string(repo_root.join("python/README.md")).unwrap();
+    assert!(py_readme.contains("from auto_house import ah"));
+
+    // 3. Cross-process concurrent read-modify-write lock test on `staging/active.json` and `final_audits.json`.
+    let ah_bin = env!("CARGO_BIN_EXE_ah");
+    let iso_home = tempfile::tempdir().unwrap();
+    seed_py_pack_dir(iso_home.path());
+    let proj = tempfile::tempdir().unwrap();
+    fs::write(
+        proj.path().join("pyproject.toml"),
+        "[project]\nname = \"conc-demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+
+    let mut children = Vec::new();
+    for idx in 0..8usize {
+        let mut child = Command::new(ah_bin)
+            .env("AH_HOME", iso_home.path())
+            .args([
+                "--no-daemon",
+                "-c",
+                "script",
+                &format!("mod_{idx}.py"),
+                proj.path().to_str().unwrap(),
+            ])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        {
+            use std::io::Write;
+            let body = format!("def fn_{idx}() -> int:\n    return {idx}\n");
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(body.as_bytes())
+                .unwrap();
+        }
+        children.push(child);
+    }
+    for ch in children {
+        let out = ch.wait_with_output().unwrap();
+        assert!(
+            out.status.success(),
+            "concurrent `ah -c script` failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    let undo_list = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .args(["--no-daemon", "-u", "-j"])
+        .output()
+        .unwrap();
+    assert!(undo_list.status.success());
+    let undo_json: serde_json::Value = serde_json::from_slice(&undo_list.stdout).unwrap();
+    assert_eq!(
+        undo_json["pending_staged_files"], 8,
+        "all 8 concurrent `ah -c script` mutations must survive without lost updates: {undo_json}"
+    );
+
+    // Concurrent `ah --no-daemon -f` steps must serialize cursor advancement cleanly without corrupting `final_audits.json`.
+    let mut final_children = Vec::new();
+    for _ in 0..4usize {
+        final_children.push(
+            Command::new(ah_bin)
+                .env("AH_HOME", iso_home.path())
+                .args(["--no-daemon", "-f", proj.path().to_str().unwrap(), "-j"])
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .unwrap(),
+        );
+    }
+    let mut seen_steps = std::collections::BTreeSet::new();
+    for ch in final_children {
+        let out = ch.wait_with_output().unwrap();
+        assert!(
+            out.status.success(),
+            "concurrent `ah -f` failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let rep: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        seen_steps.insert(rep["completed_steps"].as_u64().unwrap());
+    }
+    assert_eq!(
+        seen_steps.len(),
+        4,
+        "4 concurrent `ah -f` steps on a 9-file project must advance monotonically to 4 distinct steps: {seen_steps:?}"
+    );
+
+    // 4. Cross-artifact version parity contract across Rust crate, Homebrew formula, Python pack, UI, and changelogs.
+    let pkg_ver = env!("CARGO_PKG_VERSION");
+    assert_eq!(auto_house::python::PYTHON_PACK_VERSION, pkg_ver);
+    assert!(
+        py_toml.contains(&format!("version = \"{pkg_ver}\"")),
+        "python/pyproject.toml version mismatch with {pkg_ver}"
+    );
+    let py_init = fs::read_to_string(repo_root.join("python/src/auto_house/__init__.py")).unwrap();
+    assert!(
+        py_init.contains(&format!("__version__: Final[str] = \"{pkg_ver}\"")),
+        "python __init__.py __version__ mismatch with {pkg_ver}"
+    );
+    let formula = fs::read_to_string(repo_root.join("Formula/auto-house.rb")).unwrap();
+    assert!(
+        formula.contains(&format!("version \"{pkg_ver}\"")),
+        "Formula/auto-house.rb version mismatch with {pkg_ver}"
+    );
+    let docs_ver = fs::read_to_string(repo_root.join("docs/VERSION.md")).unwrap();
+    assert!(
+        docs_ver.contains(&format!("## v{pkg_ver} ( Current )")),
+        "docs/VERSION.md missing current header for v{pkg_ver}"
+    );
+    let py_ver_md = fs::read_to_string(repo_root.join("python/VERSION.md")).unwrap();
+    assert!(
+        py_ver_md.contains(&format!("## {pkg_ver}")),
+        "python/VERSION.md missing header for {pkg_ver}"
+    );
+    let mcp_html = fs::read_to_string(repo_root.join("src/assets/mcp_app.html")).unwrap();
+    assert!(
+        mcp_html.contains(&format!("version: \"{pkg_ver}\"")),
+        "mcp_app.html fallback version mismatch with {pkg_ver}"
+    );
+
+    // 5. `Stop` hook turn-retirement regression: after Turn 1 seals `@ah_round` and emits `<agent-embed>` (Stop -> allow),
+    // a subsequent pure Q&A Turn 2 (even if `PreInvocation` ran before `transcript.jsonl` flushed the new `USER_INPUT`)
+    // must NOT inherit Turn 1's `round_widget_path` or fire a bogus `<agent-embed>` reminder!
+    let stop_proj = tempfile::tempdir().unwrap();
+    fs::write(
+        stop_proj.path().join("pyproject.toml"),
+        "[project]\nname = \"stop-retire-demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    let mut create_py = Command::new(ah_bin)
+        .env("AH_HOME", iso_home.path())
+        .args([
+            "--no-daemon",
+            "-c",
+            "script",
+            "app.py",
+            stop_proj.path().to_str().unwrap(),
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        create_py
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(b"def app_ping() -> int:\n    return 1\n")
+            .unwrap();
+    }
+    assert!(create_py.wait_with_output().unwrap().status.success());
+
+    let brain_dir = iso_home.path().join("brain").join("conv-stop-retire");
+    let logs_dir = brain_dir.join(".system_generated").join("logs");
+    fs::create_dir_all(&logs_dir).unwrap();
+    let transcript_path = logs_dir.join("transcript.jsonl");
+    let widget_path = brain_dir.join("ah_round_1.html");
+
+    let run_hook_json = |hook_name: &str, payload: serde_json::Value| -> serde_json::Value {
+        let mut child = Command::new(ah_bin)
+            .env("AH_HOME", iso_home.path())
+            .env("PLUGIN_DATA", iso_home.path().join("plugin_data"))
+            .args(["--hook", hook_name])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        {
+            use std::io::Write;
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(serde_json::to_vec(&payload).unwrap().as_slice())
+                .unwrap();
+        }
+        let out = child.wait_with_output().unwrap();
+        assert!(
+            out.status.success(),
+            "hook `{hook_name}` failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        serde_json::from_slice(&out.stdout).unwrap()
+    };
+
+    fs::write(
+        &transcript_path,
+        "{\"type\":\"USER_INPUT\",\"step_index\":1,\"created_at\":\"2026-12-30T03:00:00Z\"}\n",
+    )
+    .unwrap();
+    let _ = run_hook_json(
+        "pre-invocation",
+        serde_json::json!({
+            "conversationId": "conv-stop-retire",
+            "invocationNum": 0,
+            "transcriptPath": transcript_path
+        }),
+    );
+    let _ = run_hook_json(
+        "post-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-stop-retire",
+            "transcriptPath": transcript_path,
+            "toolCall": {
+                "name": "ah_elements",
+                "args": { "project_path": stop_proj.path() }
+            }
+        }),
+    );
+    let _ = run_hook_json(
+        "post-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-stop-retire",
+            "transcriptPath": transcript_path,
+            "toolCall": {
+                "name": "ah_tree",
+                "args": { "project_path": stop_proj.path() }
+            }
+        }),
+    );
+    let _ = run_hook_json(
+        "post-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-stop-retire",
+            "transcriptPath": transcript_path,
+            "toolCall": {
+                "name": "ah_change",
+                "args": {
+                    "action": "script",
+                    "target": "app.py",
+                    "project_path": stop_proj.path()
+                }
+            }
+        }),
+    );
+    let pre_round = run_hook_json(
+        "pre-tool-use",
+        serde_json::json!({
+            "conversationId": "conv-stop-retire",
+            "transcriptPath": transcript_path,
+            "toolCall": {
+                "name": "write_file",
+                "args": {
+                    "Path": widget_path,
+                    "Content": "@ah_round",
+                    "Overwrite": true
+                }
+            }
+        }),
+    );
+    assert_eq!(pre_round["decision"], "allow");
+    let embed_line = format!(
+        "{{\"type\":\"PLANNER_RESPONSE\",\"content\":\"Done.\\n\\n<agent-embed src=\\\"file:///{}\\\"></agent-embed>\"}}\n",
+        widget_path.to_string_lossy().trim_start_matches('/')
+    );
+    fs::write(
+        &transcript_path,
+        format!(
+            "{{\"type\":\"USER_INPUT\",\"step_index\":1,\"created_at\":\"2026-12-30T03:00:00Z\"}}\n{embed_line}"
+        ),
+    )
+    .unwrap();
+    let stop_turn1 = run_hook_json(
+        "stop",
+        serde_json::json!({
+            "hookEventName": "Stop",
+            "fullyIdle": true,
+            "conversationId": "conv-stop-retire",
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": false,
+            "artifactDirectoryPath": brain_dir,
+            "transcriptPath": transcript_path
+        }),
+    );
+    assert_eq!(stop_turn1["decision"], "allow");
+
+    // Turn 2: pure Q&A reply WITHOUT `pre-invocation` seeing the new `USER_INPUT` early and WITHOUT `<agent-embed>`:
+    fs::write(
+        &transcript_path,
+        format!(
+            "{{\"type\":\"USER_INPUT\",\"step_index\":1,\"created_at\":\"2026-12-30T03:00:00Z\"}}\n{embed_line}{{\"type\":\"USER_INPUT\",\"step_index\":5,\"created_at\":\"2026-12-30T03:05:00Z\"}}\n{{\"type\":\"PLANNER_RESPONSE\",\"content\":\"Version is 0.7.2.\"}}\n"
+        ),
+    )
+    .unwrap();
+    let stop_turn2 = run_hook_json(
+        "stop",
+        serde_json::json!({
+            "hookEventName": "Stop",
+            "fullyIdle": true,
+            "conversationId": "conv-stop-retire",
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": false,
+            "artifactDirectoryPath": brain_dir,
+            "transcriptPath": transcript_path
+        }),
+    );
+    assert_eq!(
+        stop_turn2["decision"], "allow",
+        "Pure Q&A Turn 2 must NOT inherit Turn 1's retired `round_widget_path`: {stop_turn2}"
+    );
+
+    // 6. `extract_dunder_version` identifier-boundary & forward-annotation resilience + Windows build/TLS contracts.
+    assert_eq!(
+        auto_house::tidy::extract_dunder_version(
+            "__version__schema = \"v2\"\n__version__: str\nif __version__ == \"0.0.0\":\n    pass\n__version__ = \"1.2.3\"\n"
+        ),
+        Some("1.2.3".to_string())
+    );
+    assert_eq!(
+        auto_house::tidy::extract_dunder_version("__version__: Final[str] = '0.7.2'\n"),
+        Some("0.7.2".to_string())
+    );
+    assert_eq!(
+        auto_house::tidy::extract_dunder_version("__version__schema = \"v2\"\n"),
+        None
+    );
+    let root_cargo_toml = fs::read_to_string(repo_root.join("Cargo.toml")).unwrap();
+    assert!(
+        !root_cargo_toml.contains("split-debuginfo = \"unpacked\""),
+        "Cargo.toml must not set unconditional `split-debuginfo = \"unpacked\"` (unsupported on Windows MSVC/GNU)"
+    );
+    let install_ps1 = fs::read_to_string(repo_root.join("scripts/install.ps1")).unwrap();
+    assert!(
+        install_ps1.contains("SecurityProtocolType]::Tls12"),
+        "scripts/install.ps1 must enable TLS 1.2 for Windows PowerShell 5.1"
+    );
 }

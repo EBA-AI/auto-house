@@ -1127,6 +1127,60 @@ pub fn format_final_step_compact(rep: &FinalStepReport) -> String {
     out.trim_end().to_string()
 }
 
+pub fn format_global_step_compact(rep: &crate::model::GlobalStepReport) -> String {
+    let mut out = String::with_capacity(rep.content.len() + 512);
+    let range_lbl = if rep.file_total_lines == 0 {
+        "empty".to_string()
+    } else {
+        format!(
+            "L{}-L{} of {}",
+            rep.start_line, rep.end_line, rep.file_total_lines
+        )
+    };
+    let _ = writeln!(
+        out,
+        "# [global] sweep #{} | file {}/{}: {} | part {}/{} ( {range_lbl} ) | is_last_file: {} | steps: {}/{} ( remaining: {} files, {} steps ) | cache: {}hit/{}miss ( {}ms )",
+        rep.cycle_number,
+        rep.file_index,
+        rep.total_files,
+        rep.file_path,
+        rep.part_index,
+        rep.total_parts,
+        rep.is_last_file,
+        rep.completed_steps,
+        rep.total_steps,
+        rep.remaining_files,
+        rep.remaining_steps,
+        rep.cache_hits,
+        rep.cache_misses,
+        rep.scan_duration_ms
+    );
+    if let Some(g) = &rep.goal {
+        let _ = writeln!(out, "# [goal] {g}");
+    }
+    let _ = writeln!(out, "# [warning:high-token] {}", rep.high_token_warning);
+    if let Some(reason) = &rep.restarted_reason {
+        let _ = writeln!(out, "# [restarted] {reason}");
+    }
+    if rep.is_last_file {
+        let _ = writeln!(
+            out,
+            "# [sweep:completed] Final file reached ( `is_last_file: true` ) — synthesize findings strictly for `[goal]` above ( note: `ah_global` never locks or unlocks `-n` or `-b` )."
+        );
+    } else {
+        let _ = writeln!(
+            out,
+            "# [sweep:in-progress] Continue calling `ah_global` until `is_last_file: true`, focusing strictly on `[goal]` above and ignoring all unrelated concerns ( does NOT lock or unlock `-n` or `-b` )."
+        );
+    }
+    if rep.content.is_empty() {
+        let _ = writeln!(out, "# ( empty )");
+    } else {
+        let _ = writeln!(out, "{}", rep.content);
+    }
+    out.trim_end().to_string()
+}
+
 pub fn format_upgrade_compact(rep: &UpgradeReport) -> String {
     let mut out = String::with_capacity(512);
     let _ = writeln!(

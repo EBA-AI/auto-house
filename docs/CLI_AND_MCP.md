@@ -4,18 +4,19 @@
 
 ---
 
-Every CLI capability in `ah` has an exact 1-to-1 counterpart in `ah --mcp` ( add `-j` / `--json` to any CLI command for structured JSON ).
+Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `ah --mcp`, plus `1` MCP- & Plugin-exclusive goal-focused Subagent sweep tool ( `ah_global`, `17` MCP tools total; add `-j` / `--json` to any CLI command for structured JSON ).
 
 > [!NOTE]
-> **Non-Disappearing Command Policy**: All **16** CLI flags and MCP tools remain permanently visible in `ah --help` and MCP `tools/list` even before any language pack or plugin is installed. Calling a `[py]`-scoped command without `[py]` installed never crashes or hides — it returns an explicit hint: ``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``.
+> **Non-Disappearing Command Policy**: All **16** CLI flags and **17** MCP tools remain permanently visible in `ah --help` and MCP `tools/list` even before any language pack or plugin is installed. Calling a `[py]`-scoped command without `[py]` installed never crashes or hides — it returns an explicit hint: ``Language support pack `py` ( Python ) is not installed yet ( run `ah -l py` or install `py` in MON Console -> MANAGE first )``.
 
 ---
 
-## 1. Base Platform Tools ( 10 Tools — Work Without Language Packs or Plugins )
+## 1. Base Platform Tools ( 10 CLI / 11 MCP Tools — Work Without Language Packs or Plugins )
 
 | CLI Command | MCP Tool | UI Surface | Responsibility |
 | :--- | :--- | :--- | :--- |
 | `ah -f [<PATH>] [--final-reset]` | `ah_final` | Inline `-f` Card | Stream SHA-256-cached sequential full-project audit across any language & lock `-n` / `-b` until `is_last_file: true` |
+| *( MCP & Plugin only )* | `ah_global` | Inline `GLB` Card | Stream single-goal Subagent File `1..N` sweep strictly for one target `goal` ( never locks or unlocks `-n` / `-b` ) |
 | `ah -n [NOTE]` | `ah_end` / `@ah_round` | `<agent-embed>` `-n` | Seal modification round into 30-round history ( runs quality & Git auto-heal gates when a language pack is active ) |
 | `ah -u [<ID>] [--force]` | `ah_undo` | Console `HISTORY` | List latest 30 persistent modification rounds or roll back workspace files to prior to `<ID>` |
 | `ah -i` | `ah_installed` | Console `[2]` Pill | Query currently installed language support packs |
@@ -96,7 +97,8 @@ ah -f --final-reset ./any-project
 ```
 
 > [!TIP]
-> **Expiring Weekly Quota?** When your Weekly Usage limit is about to reset with plenty of quota remaining, run `-f` / `ah_final` to turn unused tokens into a full-project File `1..N` deep audit.
+> - **Expiring Weekly Quota?** When your Weekly Usage limit is about to reset with plenty of quota remaining, run `-f` / `ah_final` to turn unused tokens into a full-project File `1..N` deep audit.
+> - **Urgent Rescue / Hotfix?** Do **not** invoke `-f` / `ah_final` or `ah_global` during urgent troubleshooting or hotfixes ( sequential File `1..N` streaming is significantly more time-consuming — stick to sub-millisecond `-e` / `-t` / `-s` / `-r` / `-c` ).
 
 ### Two-Step GitHub Build & Push ( `-b` -> `-y` )
 

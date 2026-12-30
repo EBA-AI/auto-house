@@ -1,12 +1,12 @@
 class AutoHouse < Formula
   desc "Standalone multi-language AST structural scanner, call tree, and scoped AI editor ( ah )"
-  # Fill in `<owner>/<repo>` below once the GitHub repository is created.
-  GITHUB_REPO = "__GITHUB_REPO__".freeze
+  GITHUB_REPO = "youba-eba/auto-house".freeze
 
   homepage "https://github.com/#{GITHUB_REPO}"
-  version "0.7.1"
+  version "0.7.2"
   license :cannot_represent # MITNC-1.1 ( see LICENSE )
 
+  # Template checksum slots ( populated from release `.sha256` sidecars when syncing to `youba-eba/homebrew-tap` )
   on_macos do
     on_arm do
       url "https://github.com/#{GITHUB_REPO}/releases/download/v#{version}/auto-house-v#{version}-aarch64-apple-darwin.tar.gz"

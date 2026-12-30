@@ -1387,7 +1387,7 @@ pub fn run_project_quality_gate(
     let git_healed = ensure_shared_git_health(&project_root);
 
     let mut formatted_files = Vec::new();
-    let mut invalidated_any = false;
+    let mut formatted_abs_paths = Vec::new();
 
     for (abs_p, rel_p) in &py_files {
         let rel_str = rel_p.to_string_lossy().replace('\\', "/");
@@ -1410,16 +1410,17 @@ pub fn run_project_quality_gate(
                 Some(formatted.as_bytes()),
             );
             formatted_files.push(rel_str);
-            invalidated_any = true;
+            formatted_abs_paths.push(abs_p.clone());
         }
     }
 
-    if invalidated_any
+    if !formatted_abs_paths.is_empty()
         && let Some(c) = cache
         && let Ok(mut guard) = c.lock()
     {
-        let empty_keep = HashSet::new();
-        guard.prune_deleted_under_root(&project_root, &empty_keep);
+        for p in &formatted_abs_paths {
+            guard.invalidate_file(p);
+        }
     }
 
     if canonical.is_dir() {
@@ -1513,8 +1514,14 @@ pub fn execute_build_project(
     let setup_py_path = project_root.join("setup.py");
     let git_remote = detect_project_git_remote(&project_root);
 
-    // Pre-check version BEFORE building or `git add` when bound to GitHub / Git remote!
-    if git_remote.is_some() {
+    // Pre-check branch and version BEFORE building or `git add` when bound to GitHub / Git remote!
+    let checked_git_branch = if git_remote.is_some() {
+        let Some(branch) = git_current_branch(&project_root) else {
+            bail!(
+                "Detached Git HEAD detected in `{}`: check out a named branch ( e.g. `git switch <branch>` ) before running build on a Git-bound project ( aborted before `git add` ).",
+                gate.root_display
+            );
+        };
         let Some(ref ver) = detected_version else {
             bail!(
                 "Missing project version in `{}`: set `[project].version` in `pyproject.toml` before running build on a Git-bound project ( aborted before `git add` ).",
@@ -1528,7 +1535,10 @@ pub fn execute_build_project(
             );
         }
         verify_version_bumped_since_head(&project_root, ver)?;
-    }
+        Some(branch)
+    } else {
+        None
+    };
 
     if !pyproject_path.is_file() && !setup_py_path.is_file() {
         if crate::history::pending_staged_count_for_root(&project_root) == 0 {
@@ -1606,7 +1616,13 @@ pub fn execute_build_project(
             }
         }
         let status_lines = git_status_short_lines(&project_root)?;
-        let branch = git_current_branch(&project_root);
+        let branch = match checked_git_branch.or_else(|| git_current_branch(&project_root)) {
+            Some(b) => b,
+            None => bail!(
+                "Detached Git HEAD detected in `{}`: check out a named branch before staging a Git release.",
+                gate.root_display
+            ),
+        };
         let commit_msg = format!("Upgrade to {ver}");
 
         report.git_remote_url = Some(remote_url.clone());
@@ -1687,6 +1703,21 @@ pub fn confirm_pending_git_release(
     }
 
     crate::final_audit::verify_final_audit_gate(&root)?;
+    let Some(live_branch) = git_current_branch(&root) else {
+        bail!(
+            "Detached Git HEAD detected in `{}`: check out branch `{}` before confirming release push.",
+            pending.project_root,
+            pending.branch
+        );
+    };
+    if live_branch != pending.branch {
+        bail!(
+            "Active Git branch in `{}` changed from `{}` to `{live_branch}` since `ah -b`; switch back to `{}` or re-run `ah -b`.",
+            pending.project_root,
+            pending.branch,
+            pending.branch
+        );
+    }
     let had_completed_final = crate::final_audit::has_active_final_audit_session(&root);
     let gate = run_project_quality_gate(&root, cache)?;
     if had_completed_final {
@@ -1931,41 +1962,97 @@ pub fn read_project_version(project_root: &Path) -> Option<String> {
     let version_md = project_root.join("VERSION.md");
     if version_md.is_file()
         && let Ok(vtxt) = fs::read_to_string(&version_md)
+        && let Some(v) = extract_version_md_top_version(&vtxt)
     {
-        for ln in vtxt.lines() {
-            let t = ln.trim();
-            if let Some(rest) = t.strip_prefix("## ") {
-                let ver_cand = rest
-                    .split_whitespace()
-                    .next()
-                    .unwrap_or("")
-                    .trim_start_matches('v');
-                if is_valid_pep440_version(ver_cand) {
-                    return Some(ver_cand.to_string());
-                }
+        return Some(v);
+    }
+    None
+}
+
+fn extract_version_md_top_version(vtxt: &str) -> Option<String> {
+    for ln in vtxt.lines() {
+        let t = ln.trim();
+        if let Some(rest) = t.strip_prefix("## ") {
+            let ver_cand = rest
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .trim_start_matches('v');
+            if is_valid_pep440_version(ver_cand) {
+                return Some(ver_cand.to_string());
             }
         }
     }
     None
 }
 
+fn strip_toml_line_comment(line: &str) -> &str {
+    let mut in_quote: Option<char> = None;
+    let mut escaped = false;
+    for (idx, ch) in line.char_indices() {
+        if let Some(q) = in_quote {
+            if escaped {
+                escaped = false;
+            } else if q == '"' && ch == '\\' {
+                escaped = true;
+            } else if ch == q {
+                in_quote = None;
+            }
+        } else if ch == '"' || ch == '\'' {
+            in_quote = Some(ch);
+        } else if ch == '#' {
+            return &line[..idx];
+        }
+    }
+    line
+}
+
+fn toml_array_segment_has_version(seg: &str) -> bool {
+    seg.split(',').any(|item| {
+        let tok = item.trim();
+        tok == "\"version\"" || tok == "'version'"
+    })
+}
+
 fn toml_project_has_dynamic_version(txt: &str) -> bool {
     let mut in_project = false;
+    let mut in_dynamic_array = false;
     for line in txt.lines() {
-        let t = line.split('#').next().unwrap_or("").trim();
+        let t = strip_toml_line_comment(line).trim();
         if t.is_empty() {
             continue;
         }
-        if t.starts_with('[') {
+        if !in_dynamic_array && t.starts_with('[') {
             in_project = t.eq_ignore_ascii_case("[project]");
+            continue;
+        }
+        if in_dynamic_array {
+            let seg = if let Some((before_close, _)) = t.split_once(']') {
+                in_dynamic_array = false;
+                before_close
+            } else {
+                t
+            };
+            if toml_array_segment_has_version(seg) {
+                return true;
+            }
             continue;
         }
         if in_project
             && let Some((k, rhs)) = t.split_once('=')
             && k.trim() == "dynamic"
-            && (rhs.contains("\"version\"") || rhs.contains("'version'"))
+            && let Some(after_open) = rhs.trim().strip_prefix('[')
         {
-            return true;
+            if let Some((inside, _)) = after_open.split_once(']') {
+                if toml_array_segment_has_version(inside) {
+                    return true;
+                }
+            } else {
+                if toml_array_segment_has_version(after_open) {
+                    return true;
+                }
+                in_dynamic_array = true;
+            }
         }
     }
     false
@@ -1988,18 +2075,34 @@ fn read_project_version_from_toml_texts(
     None
 }
 
-fn extract_dunder_version(src: &str) -> Option<String> {
+pub fn extract_dunder_version(src: &str) -> Option<String> {
     for line in src.lines() {
         let t = line.trim();
-        if let Some(rest) = t.strip_prefix("__version__") {
-            let after_eq = rest.split_once('=')?.1.trim();
-            let q = after_eq.chars().next()?;
-            if (q == '"' || q == '\'')
-                && let Some(val) = after_eq[1..].split(q).next()
-                && !val.trim().is_empty()
-            {
-                return Some(val.trim().to_string());
-            }
+        let Some(rest) = t.strip_prefix("__version__") else {
+            continue;
+        };
+        if !rest
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_whitespace() || c == ':' || c == '=')
+        {
+            continue;
+        }
+        let Some((lhs_tail, rhs)) = rest.split_once('=') else {
+            continue;
+        };
+        if lhs_tail.ends_with(['!', '<', '>']) || rhs.starts_with('=') {
+            continue;
+        }
+        let after_eq = rhs.trim();
+        let Some(q) = after_eq.chars().next() else {
+            continue;
+        };
+        if (q == '"' || q == '\'')
+            && let Some(val) = after_eq[1..].split(q).next()
+            && !val.trim().is_empty()
+        {
+            return Some(val.trim().to_string());
         }
     }
     None
@@ -2896,27 +2999,46 @@ fn verify_version_bumped_since_head(project_root: &Path, current_ver: &str) -> R
         return Ok(());
     }
 
-    let head_pyproject = Command::new("git")
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .arg("-C")
-        .arg(project_root)
-        .args(["show", "HEAD:pyproject.toml"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
-    let head_cargo = Command::new("git")
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .arg("-C")
-        .arg(project_root)
-        .args(["show", "HEAD:Cargo.toml"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let git_show_head_rel = |rel: &str| -> Option<String> {
+        let spec = format!("HEAD:./{}", rel.trim_start_matches("./"));
+        Command::new("git")
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .arg("-C")
+            .arg(project_root)
+            .args(["show", &spec])
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
 
-    let head_ver =
+    let head_pyproject = git_show_head_rel("pyproject.toml");
+    let head_cargo = git_show_head_rel("Cargo.toml");
+
+    let mut head_ver =
         read_project_version_from_toml_texts(head_pyproject.as_deref(), head_cargo.as_deref());
+    if head_ver.is_none()
+        && head_pyproject.as_deref().is_none_or(|pt| {
+            !has_toml_section(pt, "project") || toml_project_has_dynamic_version(pt)
+        })
+    {
+        for (abs_p, rel_p) in discover_py_files_for_tidy(project_root) {
+            if abs_p.file_name().and_then(|n| n.to_str()) == Some("__init__.py") {
+                let rel_slash = rel_p.to_string_lossy().replace('\\', "/");
+                if let Some(head_init) = git_show_head_rel(&rel_slash)
+                    && let Some(v) = extract_dunder_version(&head_init)
+                {
+                    head_ver = Some(v);
+                    break;
+                }
+            }
+        }
+        if head_ver.is_none()
+            && let Some(head_vmd) = git_show_head_rel("VERSION.md")
+        {
+            head_ver = extract_version_md_top_version(&head_vmd);
+        }
+    }
     let last_subject = Command::new("git")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
@@ -3023,7 +3145,7 @@ fn git_has_staged_changes(project_root: &Path) -> Result<bool> {
     Ok(!String::from_utf8_lossy(&out.stdout).trim().is_empty())
 }
 
-fn git_current_branch(project_root: &Path) -> String {
+fn git_current_branch(project_root: &Path) -> Option<String> {
     Command::new("git")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
@@ -3034,7 +3156,6 @@ fn git_current_branch(project_root: &Path) -> String {
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "main".to_string())
 }
 
 fn git_has_local_identity(project_root: &Path) -> bool {

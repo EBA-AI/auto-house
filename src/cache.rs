@@ -68,14 +68,10 @@ pub fn save_config(cfg: &AppConfig) -> Result<()> {
     if cfg.max_memory_mb == 0 {
         bail!("Memory limit must be at least 1 MB");
     }
-    let dir = runtime_dir();
-    fs::create_dir_all(&dir)
-        .with_context(|| format!("Failed to create runtime dir {}", dir.display()))?;
     let path = config_path();
     let json = serde_json::to_string_pretty(cfg)?;
-    fs::write(&path, json)
-        .with_context(|| format!("Failed to write config file {}", path.display()))?;
-    Ok(())
+    crate::history::atomic_write_bytes(&path, json.as_bytes())
+        .with_context(|| format!("Failed to write config file {}", path.display()))
 }
 
 #[derive(Debug, Clone)]
@@ -291,6 +287,17 @@ impl MemoryCache {
         );
 
         self.evict_to_fit();
+    }
+
+    /// Invalidates a single mutated file path in the cache ( checking both raw and canonicalized path )
+    /// without evicting any other project files' cached ASTs or `-f` slices.
+    pub fn invalidate_file(&mut self, path: &Path) {
+        self.remove_path(path);
+        if let Ok(canon) = fs::canonicalize(path)
+            && canon != path
+        {
+            self.remove_path(&canon);
+        }
     }
 
     /// Removes cached AST payloads under `project_root` that are not in `active_files`

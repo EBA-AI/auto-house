@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Mermaid">
+  <title>Mermaid</title>
+  <rect x="2.5" y="2.5" width="95" height="95" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <svg x="34" y="20" width="32" height="32" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><path fill="#FF3670" d="M23.99 2.115A12.223 12.223 0 0 0 12 10.149 12.223 12.223 0 0 0 .01 2.115a12.23 12.23 0 0 0 5.32 10.604 6.562 6.562 0 0 1 2.845 5.423v3.754h7.65v-3.754a6.561 6.561 0 0 1 2.844-5.423 12.223 12.223 0 0 0 5.32-10.604Z"/></svg>
+  <text x="50" y="80" fill="#fafafa" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" text-anchor="middle">Mermaid</text>
+</svg>

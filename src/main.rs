@@ -83,7 +83,7 @@ struct Cli {
     )]
     refs: bool,
 
-    /// Sequentially output every readable project file from first to last ( 780-line / 40 KB slices; high token usage — locks `-n` and `-b` until `is_last_file: true` )
+    /// Sequentially output every readable project file from first to last ( 780-line / 40 KB slices; high token & time usage, avoid during urgent hotfixes — locks `-n` and `-b` until `is_last_file: true` )
     #[arg(
         short = 'f',
         long = "final",

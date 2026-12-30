@@ -1,4 +1,7 @@
 # Version History
 
+## 0.7.2
+- Added PyPI package `README.md` metadata and synchronized `@ah` runtime version with AutoHouse `v0.7.2`.
+
 ## 0.7.1
 - Pure `@ah` structural annotation and zero-overhead runtime metadata helpers with zero Ruff and Basedpyright warnings.

@@ -39,6 +39,8 @@ struct TurnGateState {
     #[serde(default)]
     final_audit_roots: BTreeSet<String>,
     #[serde(default)]
+    global_sweep_roots: BTreeSet<String>,
+    #[serde(default)]
     round_seq_at_turn_start: u64,
     #[serde(default)]
     turn_touched_project: bool,
@@ -124,7 +126,7 @@ fn write_plugin_bundle_files(
         "name": PLUGIN_DIR_NAME,
         "displayName": "AutoHouse ( ah )",
         "version": env!("CARGO_PKG_VERSION"),
-        "description": "Multi-language AST coding governance engine for AI agents: mandatory per-round architecture & call-tree context ( -e / -t ), enforced folded source reads & exact AST symbol references ( -s / -r ), optional language-agnostic Subagent sequential full-project audit with SHA-256 fallback capture ( -f ), and anchor-verified scoped editing with inline Red/Green Diffs ( -c ). Includes per-round quality & heuristic cohesion advisories ( -n ), optional two-step GitHub release ( -b / -y ), on-demand language packs ( -l / -i ), conversation-tagged 30-round undo history ( -u ), and a live MON Console ( --monitor ).",
+        "description": "Multi-language AST coding governance engine for AI agents: mandatory per-round architecture & call-tree context ( -e / -t ), enforced folded source reads & exact AST symbol references ( -s / -r ), optional language-agnostic Subagent sequential full-project audit with SHA-256 fallback capture ( -f ), goal-focused full-project Subagent sweep ( ah_global ), and anchor-verified scoped editing with inline Red/Green Diffs ( -c ). Includes per-round quality & heuristic cohesion advisories ( -n ), optional two-step GitHub release ( -b / -y ), on-demand language packs ( -l / -i ), conversation-tagged 30-round undo history ( -u ), and a live MON Console ( --monitor ).",
         "logo": "assets/logo.svg",
         "suggestedPrompts": [
             "Scan global project elements ( -e ) and call-flow topology tree ( -t )",
@@ -299,7 +301,7 @@ pub fn run_hook_handler(event: &str) -> Result<()> {
                 let reset_sig = match probe_transcript_user_turn(&payload) {
                     TranscriptTurnProbe::NoTranscriptProvided => Some(None),
                     TranscriptTurnProbe::IntraTurnWakeup(opt_sig) => {
-                        if prev_state.user_turn_sig.is_none() && opt_sig.is_some() {
+                        if opt_sig.is_some() && prev_state.user_turn_sig != opt_sig {
                             prev_state.user_turn_sig = opt_sig;
                             let _ = save_turn_gate_state(conv_id, &prev_state);
                         }
@@ -332,6 +334,7 @@ pub fn run_hook_handler(event: &str) -> Result<()> {
                         elements_roots: BTreeSet::new(),
                         tree_roots: BTreeSet::new(),
                         final_audit_roots: retained_final_roots,
+                        global_sweep_roots: BTreeSet::new(),
                         round_seq_at_turn_start: current_next_round_seq(),
                         turn_touched_project: false,
                         round_widget_path: None,
@@ -426,6 +429,23 @@ pub fn run_hook_handler(event: &str) -> Result<()> {
                                 &[conv_id],
                             );
                         }
+                    }
+                } else if is_global_tool(&tool_name)
+                    && let Some(raw_p) = args
+                        .get("project_path")
+                        .or_else(|| args.get("path"))
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                {
+                    let norm_root =
+                        crate::final_audit::resolve_final_project_root(Path::new(raw_p))
+                            .map(|p| clean_win_verbatim_path(&p))
+                            .unwrap_or_else(|_| normalize_scanned_target_dir(Path::new(raw_p)));
+                    if crate::final_audit::is_global_sweep_in_progress(Path::new(&norm_root))
+                        && state.global_sweep_roots.insert(norm_root)
+                    {
+                        state_dirty = true;
                     }
                 } else if matches!(
                     tool_name.as_str(),
@@ -746,6 +766,16 @@ fn handle_stop_hook(conv_id: &str, payload: &Value) -> Value {
                     });
                 }
             }
+            for root_str in &state.global_sweep_roots {
+                if crate::final_audit::is_global_sweep_in_progress(Path::new(root_str)) {
+                    return json!({
+                        "decision": "continue",
+                        "reason": format!(
+                            "AutoHouse `ah_global` goal-focused sweep incomplete on `{root_str}`: `is_last_file: true` has not been reached yet. Continue calling `ah_global` sequentially until `is_last_file: true` before returning your goal-focused findings to the Main Agent."
+                        )
+                    });
+                }
+            }
         }
         return json!({ "decision": "allow" });
     }
@@ -781,6 +811,14 @@ fn handle_stop_hook(conv_id: &str, payload: &Value) -> Value {
     let has_turn_sealed = !conv_turn_rounds.is_empty();
 
     if !state.turn_touched_project || (!has_unsealed && !has_turn_sealed) {
+        if state.turn_touched_project
+            || state.round_widget_path.is_some()
+            || !state.elements_roots.is_empty()
+            || !state.tree_roots.is_empty()
+            || !state.global_sweep_roots.is_empty()
+        {
+            retire_completed_main_turn_state(conv_id, state);
+        }
         return json!({ "decision": "allow" });
     }
 
@@ -831,7 +869,28 @@ fn handle_stop_hook(conv_id: &str, payload: &Value) -> Value {
     if has_unsealed {
         let _ = seal_round_for_conv_emergency(Some(conv_id), None);
     }
+    retire_completed_main_turn_state(conv_id, state);
     json!({ "decision": "allow" })
+}
+
+fn retire_completed_main_turn_state(conv_id: &str, mut state: TurnGateState) {
+    if pending_staged_count_for_conv(conv_id) == 0 {
+        crate::final_audit::clear_completed_clean_sessions_for_conv(
+            conv_id,
+            &state.final_audit_roots,
+        );
+    }
+    state
+        .final_audit_roots
+        .retain(|r| crate::final_audit::has_active_final_audit_session(Path::new(r)));
+    state.elements_roots.clear();
+    state.tree_roots.clear();
+    state.global_sweep_roots.clear();
+    state.round_seq_at_turn_start = current_next_round_seq();
+    state.turn_touched_project = false;
+    state.round_widget_path = None;
+    state.last_round_advisories.clear();
+    let _ = save_turn_gate_state(conv_id, &state);
 }
 
 fn resolve_artifact_dir(payload: &Value) -> Option<PathBuf> {
@@ -984,18 +1043,6 @@ fn xml_escape(raw: &str) -> String {
     out
 }
 
-fn truncate_middle_chars(raw: &str, max_chars: usize) -> String {
-    let chars: Vec<char> = raw.chars().collect();
-    if chars.len() <= max_chars {
-        return raw.to_string();
-    }
-    let keep_tail = max_chars.saturating_sub(2);
-    let tail: String = chars[chars.len().saturating_sub(keep_tail)..]
-        .iter()
-        .collect();
-    format!("…/{}", tail.trim_start_matches('/'))
-}
-
 fn render_diff_hunks_html(hunks: &[DiffHunk]) -> String {
     let mut out = String::from(r#"<div class="diff-box"><div class="scroll-track">"#);
     for h in hunks {
@@ -1030,10 +1077,11 @@ fn render_interactive_round_embed_html(
     recorded_cnt: usize,
     files: &[RoundFileEntry],
 ) -> String {
-    let subtitle_html = match note.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(n) => xml_escape(&truncate_middle_chars(n, 40)),
-        None => "Sealed Modification Snapshot".to_string(),
-    };
+    let subtitle_raw = note
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Sealed Modification Snapshot");
+    let subtitle_html = xml_escape(subtitle_raw);
 
     let total_delta = added_total + removed_total;
     let (green_blks, red_blks) = if total_delta == 0 {
@@ -1077,7 +1125,7 @@ fn render_interactive_round_embed_html(
     let mut details_html = String::new();
     if files.is_empty() {
         details_html.push_str(
-            r#"<div class="empty-note">[CLEAN] No net line-level file modifications in this round</div>"#,
+            r#"<div class="empty-note" data-tip-body="[CLEAN] No net line-level file modifications in this round">[CLEAN] No net line-level file modifications in this round</div>"#,
         );
     } else {
         for f in files {
@@ -1091,9 +1139,9 @@ fn render_interactive_round_embed_html(
             } else {
                 "muted"
             };
+            let esc_fp = xml_escape(&f.display_path);
             details_html.push_str(&format!(
-                r#"<div class="rf-block"><div class="rf-hdr"><span class="rf-left"><span class="{badge_cls}"><span class="ah-opt-glyph" data-opt="cap">{st_lbl}</span></span><span class="rf-path ah-opt-box"><span class="ah-opt-glyph" data-opt="cap">{}</span></span></span><span class="rf-right ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+{}</span><span class="muted"> / </span><span class="{f_del_cls}">-{}</span></span></span></div>"#,
-                xml_escape(&f.display_path),
+                r#"<div class="rf-block"><div class="rf-hdr"><span class="rf-left"><span class="{badge_cls}"><span class="ah-opt-glyph" data-opt="cap">{st_lbl}</span></span><span class="rf-path ah-opt-box" data-tip-head="{st_lbl}" data-tip-body="{esc_fp}"><span class="ah-opt-glyph" data-opt="cap">{esc_fp}</span></span></span><span class="rf-right ah-opt-box"><span class="ah-opt-glyph" data-opt="cap"><span class="stat-add">+{}</span><span class="muted"> / </span><span class="{f_del_cls}">-{}</span></span></span></div>"#,
                 f.added_lines,
                 f.removed_lines
             ));
@@ -1105,6 +1153,9 @@ fn render_interactive_round_embed_html(
     }
 
     let esc_id = xml_escape(round_id);
+    let stats_tip = xml_escape(&format!(
+        "{files_cnt} {f_word} · +{added_total} added / -{removed_total} removed"
+    ));
 
     format!(
         r##"<!DOCTYPE html>
@@ -1245,13 +1296,13 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   min-width: 0;
 }}
 .ah-opt-glyph {{ display: inline-block; height: 18px; line-height: 18px; }}
-.ah-opt-box {{ height: 18px; display: inline-flex; align-items: center; min-width: 0; }}
+.ah-opt-box {{ height: 18px; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; overflow: hidden; }}
 .ah-opt-box > .ah-opt-glyph {{ height: 18px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }}
 .ah-mode {{ font-weight: 600; color: var(--oc-link); }}
 .ah-sep {{ color: var(--oc-faint); padding: 0 5px; }}
 .ah-title {{ font-weight: 600; color: var(--oc-strong); }}
 .ah-sub {{ font-weight: 400; color: var(--oc-muted); }}
-.ah-hdr-right {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 18px; }}
+.ah-hdr-right {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; max-width: 46%; height: 18px; }}
 .ah-cli {{
   height: 18px;
   display: inline-flex;
@@ -1263,8 +1314,11 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   padding: 0 7px;
   border: 1px solid var(--oc-border);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }}
-.ah-cli .ah-opt-glyph {{ height: 16px; line-height: 16px; }}
+.ah-cli .ah-opt-glyph {{ height: 16px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }}
 .ah-cli-id {{ color: var(--oc-link); font-weight: 600; margin-left: 4px; }}
 .sum-wrap {{ padding: 8px 11px; }}
 .sum-strip {{
@@ -1272,18 +1326,19 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   padding: 6px 9px;
   background: var(--oc-bg);
   border: 1px solid var(--oc-border);
   border-left: 2px solid var(--oc-link);
 }}
-.sum-left {{ display: flex; align-items: center; gap: 9px; min-width: 0; flex-wrap: wrap; }}
+.sum-left {{ display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; flex-wrap: nowrap; overflow: hidden; }}
 .seg-blocks {{ display: inline-flex; gap: 2px; flex-shrink: 0; }}
 .seg-blk {{ width: 6px; height: 8px; background: var(--oc-weaker); display: inline-block; }}
 .seg-blk.is-add {{ background: var(--oc-ok); }}
 .seg-blk.is-del {{ background: var(--oc-err); }}
-.sum-stats {{ font-size: 11px; white-space: nowrap; }}
+.sum-stats {{ font-size: 11px; white-space: nowrap; min-width: 0; overflow: hidden; }}
 .strong-val {{ color: var(--oc-strong); font-weight: 700; }}
 .stat-add {{ color: var(--oc-ok); font-weight: 600; }}
 .stat-del {{ color: var(--oc-err); font-weight: 600; }}
@@ -1305,13 +1360,14 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   padding: 4px 8px;
   background: var(--oc-weak);
   border: 1px solid var(--oc-border);
   font-size: 11px;
 }}
-.rf-left {{ display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }}
+.rf-left {{ display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }}
 .rf-path {{ color: var(--oc-strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .rf-right {{ font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }}
 .badge {{
@@ -1372,7 +1428,28 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
 .diff-add .d-sign {{ color: var(--oc-ok); }}
 .diff-del .d-sign {{ color: var(--oc-err); }}
 .d-txt {{ padding-right: 10px; }}
-.empty-note {{ padding: 7px 9px; background: var(--oc-bg); border: 1px solid var(--oc-border); color: var(--oc-muted); font-size: 11px; }}
+.empty-note {{ padding: 7px 9px; background: var(--oc-bg); border: 1px solid var(--oc-border); color: var(--oc-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.ah-tui-tip {{
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px 9px;
+  background: var(--oc-bg);
+  border: 1px solid var(--oc-border-strong);
+  border-left: 2px solid var(--oc-link);
+  color: var(--oc-strong);
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  line-height: 1.45;
+  pointer-events: none;
+  display: none;
+  word-break: break-word;
+}}
+.ah-tui-tip.is-vis {{ display: block; }}
+.ah-tip-hd {{ font-size: 9.8px; color: var(--oc-muted); margin-bottom: 3px; letter-spacing: 0.02em; white-space: pre-line; line-height: 1.45; }}
+.ah-tip-bd {{ color: var(--oc-strong); white-space: pre-wrap; word-break: break-word; }}
 </style>
 </head>
 <body>
@@ -1381,17 +1458,17 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
     <div class="ah-hdr-left">
       <svg class="ah-logo" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></svg>
       <span class="ah-flag"><span class="ah-opt-glyph" data-opt="self">-n</span></span>
-      <span class="ah-heading"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode">End</span><span class="ah-sep">·</span><span class="ah-title">{esc_id}</span><span class="ah-sep">·</span><span class="ah-sub">{subtitle_html}</span></span></span>
+      <span class="ah-heading" data-tip-head="-n · {esc_id}" data-tip-body="{subtitle_html}"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode">End</span><span class="ah-sep">·</span><span class="ah-title">{esc_id}</span><span class="ah-sep">·</span><span class="ah-sub">{subtitle_html}</span></span></span>
     </div>
     <div class="ah-hdr-right">
-      <code class="ah-cli"><span class="ah-opt-glyph" data-opt="cap"><span>ah -u</span><span class="ah-cli-id">{esc_id}</span></span></code>
+      <code class="ah-cli" data-tip-head="COMMAND" data-tip-body="ah -u {esc_id}"><span class="ah-opt-glyph" data-opt="cap"><span>ah -u</span><span class="ah-cli-id">{esc_id}</span></span></code>
     </div>
   </div>
   <div class="sum-wrap">
     <div class="sum-strip">
       <div class="sum-left">
         <div class="seg-blocks">{segs_html}</div>
-        <div class="sum-stats ah-opt-box"><span class="ah-opt-glyph" data-opt="cap">{stats_html}</span></div>
+        <div class="sum-stats ah-opt-box" data-tip-head="SUMMARY" data-tip-body="{stats_tip}"><span class="ah-opt-glyph" data-opt="cap">{stats_html}</span></div>
       </div>
       <div class="sum-right">
         <span class="sum-hist ah-opt-box"><span class="ah-opt-glyph" data-opt="cap">HISTORY <b>{recorded_cnt}</b> / 30</span></span>
@@ -1402,8 +1479,49 @@ code {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
     {details_html}
   </div>
 </div>
+<div id="ah-tui-tip" class="ah-tui-tip" aria-hidden="true"></div>
 <script>
 (function() {{
+  function escHtml(s) {{
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }}
+  let activeTip = null;
+  function hideTip() {{
+    activeTip = null;
+    const tip = document.getElementById("ah-tui-tip");
+    if (tip) tip.classList.remove("is-vis");
+  }}
+  function showTip(target) {{
+    const tip = document.getElementById("ah-tui-tip");
+    if (!tip || !target) return;
+    if (target.getAttribute("data-tip-force") !== "1") {{
+      const glyph = target.querySelector(".ah-opt-glyph, .ah-heading-inner") || target;
+      if (glyph.scrollWidth <= glyph.clientWidth + 1) {{ hideTip(); return; }}
+    }}
+    const hd = target.getAttribute("data-tip-head") || "",
+          bd = target.getAttribute("data-tip-body") || "";
+    if (!bd) {{ hideTip(); return; }}
+    activeTip = target;
+    tip.innerHTML = (hd ? `<div class="ah-tip-hd">${{escHtml(hd)}}</div>` : "") + `<div class="ah-tip-bd">${{escHtml(bd)}}</div>`;
+    tip.classList.add("is-vis");
+    const rect = target.getBoundingClientRect(),
+          tRect = tip.getBoundingClientRect(),
+          vw = window.innerWidth || document.documentElement.clientWidth || 400,
+          vh = window.innerHeight || document.documentElement.clientHeight || 600,
+          left = Math.max(8, Math.min(rect.left, vw - tRect.width - 8));
+    let top = rect.bottom + 5;
+    if (top + tRect.height > vh - 6 && rect.top - tRect.height - 5 >= 4) top = rect.top - tRect.height - 5;
+    tip.style.left = `${{Math.round(left)}}px`;
+    tip.style.top = `${{Math.round(top)}}px`;
+  }}
+  document.addEventListener("mouseover", ev => {{
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-tip-body]") : null;
+    if (t) showTip(t); else if (activeTip) hideTip();
+  }});
+  document.addEventListener("mouseout", ev => {{
+    if (activeTip && (!ev.relatedTarget || !activeTip.contains(ev.relatedTarget))) hideTip();
+  }});
+  window.addEventListener("scroll", hideTip, true);
   let cv = null, probe = null;
   function applyOpticalAlignment() {{
     try {{
@@ -1546,6 +1664,8 @@ fn ui_kind_for_hook_tool(name: &str) -> Option<&'static str> {
         Some("refs")
     } else if is_final_tool(name) {
         Some("final")
+    } else if is_global_tool(name) {
+        Some("global")
     } else if is_change_tool(name) {
         Some("change")
     } else if is_build_tool(name) {
@@ -1568,15 +1688,13 @@ fn deny_with_guardrail_notice(tool_name: &str, raw_reason: String) -> Value {
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         let p = last_hook_denial_path();
-        if let Some(parent) = p.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
         let rec = json!({
             "kind": kind,
             "timestamp_ms": now_ms,
             "reason": reason
         });
-        let _ = fs::write(&p, serde_json::to_vec(&rec).unwrap_or_default());
+        let _ =
+            crate::history::atomic_write_bytes(&p, &serde_json::to_vec(&rec).unwrap_or_default());
     }
     json!({
         "decision": "deny",
@@ -1603,15 +1721,17 @@ fn handle_pre_tool_use_hook(conv_id: &str, payload: &Value) -> Value {
     let tool_name = tool_name_owned.as_str();
     let is_subagent = is_subagent_conversation(payload);
 
-    // 0a-0. Three-Stage `-f` / `ah_final` Subagent Prompt Policy (`CleanRoom` Overwrite -> `CustomReview` Preserve -> `CleanRoom` Sign-Off Overwrite)
-    if !is_subagent
-        && tool_name == "invoke_subagent"
-        && let Some(intercept_out) = maybe_intercept_final_audit_subagent(conv_id, payload, &args)
-    {
-        return intercept_out;
+    // 0a-0. `ah_global` Goal-Focused Subagent Sweep & Three-Stage `-f` / `ah_final` Subagent Prompt Policy
+    if !is_subagent && tool_name == "invoke_subagent" {
+        if let Some(global_out) = maybe_intercept_global_sweep_subagent(conv_id, payload, &args) {
+            return global_out;
+        }
+        if let Some(intercept_out) = maybe_intercept_final_audit_subagent(conv_id, payload, &args) {
+            return intercept_out;
+        }
     }
 
-    // 0a. `-f` / `ah_final` context-isolation gate: Main Conversation is denied and must spawn 1 dedicated Subagent!
+    // 0a. `-f` / `ah_final` & `ah_global` context-isolation gate: Main Conversation is denied and must spawn 1 dedicated Subagent!
     if is_final_tool(tool_name) {
         if !is_subagent {
             let proj_hint = args
@@ -1625,6 +1745,31 @@ fn handle_pre_tool_use_hook(conv_id: &str, payload: &Value) -> Value {
                 tool_name,
                 format!(
                     "AutoHouse `-f` / `ah_final` context-isolation policy: sequential full-project audit streams every project file from start to finish and consumes substantial context tokens, so calling `ah_final` directly in the Main Conversation is forbidden. Spawn 1 dedicated isolated Subagent ( `invoke_subagent` with `TypeName: \"self\"`, NOT a multi-worker Swarm ) to run a zero-trust adversarial read-only `ah_final` pass on `{proj_hint}` from File 1 through `is_last_file: true` ( reading every spilled `output.txt` slice in full and logging batch findings incrementally to `<Artifact Directory Path>/scratch/` ) and report all findings back to you."
+                ),
+            );
+        }
+        return json!({ "decision": "allow" });
+    }
+
+    if is_global_tool(tool_name) {
+        if !is_subagent {
+            let proj_hint = args
+                .get("project_path")
+                .or_else(|| args.get("path"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("<project_path>");
+            let goal_hint = args
+                .get("goal")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("<your_target_goal>");
+            return deny_with_guardrail_notice(
+                tool_name,
+                format!(
+                    "AutoHouse `ah_global` context-isolation policy: goal-focused full-project sweep streams every project file from start to finish and consumes substantial context tokens, so calling `ah_global` directly in the Main Conversation is forbidden. Spawn 1 dedicated isolated Subagent ( `invoke_subagent` with `TypeName: \"self\"`, NOT a multi-worker Swarm ) with `Prompt: \"@ah_global:{proj_hint}|{goal_hint}\"` ( or a focused prompt instructing the Subagent to run `ah_global` on `{proj_hint}` strictly for `{goal_hint}` ) from File 1 through `is_last_file: true`."
                 ),
             );
         }
@@ -1651,24 +1796,29 @@ fn handle_pre_tool_use_hook(conv_id: &str, payload: &Value) -> Value {
         } else {
             extract_native_edit_path(&args).map(PathBuf::from)
         };
+        let mut combined_ro_roots = sub_state.final_audit_roots.clone();
+        combined_ro_roots.extend(sub_state.global_sweep_roots.iter().cloned());
         let is_scratchpad_write = !is_change_tool(tool_name)
             && args
                 .get("Content")
                 .and_then(Value::as_str)
                 .and_then(parse_ah_round_placeholder)
                 .is_none()
-            && probe_opt.as_deref().is_some_and(|tp| {
-                is_allowed_audit_scratch_path(tp, payload, &sub_state.final_audit_roots)
-            });
+            && probe_opt
+                .as_deref()
+                .is_some_and(|tp| is_allowed_audit_scratch_path(tp, payload, &combined_ro_roots));
         let touches_active_audit = !is_scratchpad_write
-            && (!sub_state.final_audit_roots.is_empty()
+            && (!combined_ro_roots.is_empty()
                 || probe_opt
                     .as_deref()
-                    .is_some_and(crate::final_audit::has_active_final_audit_session));
+                    .is_some_and(crate::final_audit::has_active_final_audit_session)
+                || probe_opt
+                    .as_deref()
+                    .is_some_and(crate::final_audit::is_global_sweep_in_progress));
         if touches_active_audit {
             return deny_with_guardrail_notice(
                 tool_name,
-                "AutoHouse `-f` / `ah_final` read-only audit subagent policy: audit Subagents must NOT modify files directly ( any edit invalidates the active `-f` sequential pass ). Finish calling `ah_final` sequentially until `is_last_file: true`, then report all findings back to the Main Agent so the Main Agent performs the modifications.".to_string(),
+                "AutoHouse read-only audit subagent policy: `ah_final` / `ah_global` Subagents must NOT modify project files directly. Finish streaming sequentially until `is_last_file: true`, then report all findings back to the Main Agent.".to_string(),
             );
         }
     }
@@ -2034,6 +2184,10 @@ fn is_final_tool(name: &str) -> bool {
     name == "ah_final" || name.ends_with("_ah_final")
 }
 
+fn is_global_tool(name: &str) -> bool {
+    name == "ah_global" || name.ends_with("_ah_global")
+}
+
 /// Extracts the Parent Main Conversation ID from a Subagent's hook payload:
 /// - Honors explicit `parentConversationId` if present;
 /// - Otherwise scans up to the first 64 JSON steps in `transcriptPath` for a `SYSTEM_MESSAGE` carrying `sender=<parent_conv_id>`.
@@ -2161,11 +2315,168 @@ fn load_turn_gate_state(conv_id: &str) -> TurnGateState {
 
 fn save_turn_gate_state(conv_id: &str, state: &TurnGateState) -> Result<()> {
     let p = turn_gate_file_path(conv_id);
-    if let Some(parent) = p.parent() {
-        fs::create_dir_all(parent)?;
+    crate::history::atomic_write_bytes(&p, &serde_json::to_vec(state)?)
+}
+
+fn maybe_intercept_global_sweep_subagent(
+    conv_id: &str,
+    payload: &Value,
+    args: &Value,
+) -> Option<Value> {
+    let type_name = args
+        .get("TypeName")
+        .and_then(Value::as_str)
+        .unwrap_or("self")
+        .trim();
+    if !type_name.is_empty() && !type_name.eq_ignore_ascii_case("self") {
+        return None;
     }
-    fs::write(&p, serde_json::to_vec(state)?)?;
-    Ok(())
+
+    let raw_prompt = args
+        .get("Prompt")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    let raw_role = args
+        .get("Role")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    if !is_global_sweep_subagent_invocation(raw_prompt, raw_role) {
+        return None;
+    }
+
+    let (sentinel_path, extracted_goal) = parse_ah_global_sentinel_or_goal(raw_prompt);
+    let goal_text = extracted_goal.filter(|g| !g.trim().is_empty())?;
+    let target_dir = sentinel_path
+        .or_else(|| extract_project_path_from_prompt(raw_prompt, payload))
+        .or_else(|| {
+            payload
+                .get("cwd")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(PathBuf::from)
+        })
+        .or_else(|| {
+            payload
+                .get("workspacePaths")
+                .and_then(Value::as_array)
+                .and_then(|arr| arr.first())
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(PathBuf::from)
+        })?;
+
+    let goal_summary: String = goal_text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let goal_short: String = goal_summary.chars().take(4096).collect();
+
+    let (project_root, next_cycle) =
+        crate::final_audit::prepare_subagent_global_sweep(&target_dir, &goal_short).ok()?;
+    let wrapped_prompt = build_goal_focused_global_sweep_prompt(
+        &project_root,
+        &goal_text,
+        &goal_short,
+        payload,
+        next_cycle,
+    );
+
+    let mut state = load_turn_gate_state(conv_id);
+    let notice = format!(
+        "[AutoHouse `ah_global` Goal-Focused Sweep ( Sweep #{next_cycle} on `{project_root}` — Goal Preserved )]: Launched 1 isolated read-only Subagent to stream File 1..N focusing exclusively on your target goal ( `ah_global` never overwrites your objective and never locks or unlocks `-n` or `-b` )."
+    );
+    state.pending_subagent_notice = Some(notice.clone());
+    let _ = save_turn_gate_state(conv_id, &state);
+
+    Some(json!({
+        "decision": "allow",
+        "reason": notice,
+        "overwrite": {
+            "Prompt": wrapped_prompt
+        }
+    }))
+}
+
+fn is_global_sweep_subagent_invocation(raw_prompt: &str, raw_role: &str) -> bool {
+    if raw_prompt.starts_with("@ah_global") || raw_prompt.contains("ah_global") {
+        return true;
+    }
+    let lower_r = raw_role.to_ascii_lowercase();
+    lower_r.contains("ah_global") || lower_r.contains("global sweep")
+}
+
+fn parse_ah_global_sentinel_or_goal(raw_prompt: &str) -> (Option<PathBuf>, Option<String>) {
+    let trimmed = raw_prompt.trim();
+    if let Some(rest) = trimmed.strip_prefix("@ah_global") {
+        let rest_clean = rest.trim_start_matches(':').trim();
+        if let Some((left, right)) = rest_clean.split_once('|') {
+            let p_str = left.trim().trim_matches(|c| matches!(c, '"' | '\'' | '`'));
+            let path_opt =
+                (!p_str.is_empty() && Path::new(p_str).exists()).then(|| PathBuf::from(p_str));
+            let g_str = right.trim();
+            return (path_opt, (!g_str.is_empty()).then(|| g_str.to_string()));
+        }
+        if !rest_clean.is_empty() {
+            return (None, Some(rest_clean.to_string()));
+        }
+        return (None, None);
+    }
+    (None, (!trimmed.is_empty()).then(|| trimmed.to_string()))
+}
+
+fn build_goal_focused_global_sweep_prompt(
+    project_root: &str,
+    full_goal_instructions: &str,
+    goal_param: &str,
+    payload: &Value,
+    cycle_num: u32,
+) -> String {
+    let scratch_file = resolve_artifact_dir(payload)
+        .map(|ad| {
+            clean_win_verbatim_path(
+                &ad.join("scratch")
+                    .join(format!("ah_global_sweep_{cycle_num}.md")),
+            )
+        })
+        .unwrap_or_else(|| {
+            clean_win_verbatim_path(
+                &std::env::temp_dir().join(format!("ah_global_sweep_{cycle_num}.md")),
+            )
+        });
+    let mcp_schema_hint = user_home_dir()
+        .map(|h| {
+            clean_win_verbatim_path(
+                &h.join(".gemini")
+                    .join("antigravity")
+                    .join("mcp")
+                    .join("auto-house_ah")
+                    .join("ah_global.json"),
+            )
+        })
+        .unwrap_or_else(|| String::from("<appDataDir>/mcp/auto-house_ah/ah_global.json"));
+
+    let root_json =
+        serde_json::to_string(project_root).unwrap_or_else(|_| format!("\"{project_root}\""));
+    let goal_json =
+        serde_json::to_string(goal_param).unwrap_or_else(|_| format!("\"{goal_param}\""));
+
+    format!(
+        "Use AutoHouse `ah_global` to execute a strictly READ-ONLY, single-goal sequential sweep of `{project_root}` from File 1 through `is_last_file: true`.\n\n\
+PRIMARY & EXCLUSIVE TARGET GOAL ( focus 100% on this mission; ignore all unrelated code style, lint, architecture, or defect commentary ):\n\
+{full_goal_instructions}\n\n\
+MANDATORY `ah_global` SWEEP PROTOCOL:\n\
+1. Read `{mcp_schema_hint}` first if needed, then call `call_mcp_tool` ( `ServerName: \"auto-house_ah\"`, `ToolName: \"ah_global\"` ) with `{{\"project_path\": {root_json}, \"goal\": {goal_json}, \"reset\": true}}` on Step 1 ONLY, followed by `{{\"project_path\": {root_json}}}` sequentially until `is_last_file: true` ( `# [sweep:completed]` ) is reached.\n\
+2. Strictly READ-ONLY inside `{project_root}`: do NOT modify, create, or delete any project file ( `ah_global` never locks or unlocks `-n` or `-b` ).\n\
+3. Inspect 100% of every file slice for information relevant to the TARGET GOAL above ( whenever any `ah_global` output is truncated to a `.system_generated/steps/<step>/output.txt` file, read that `output.txt` file in full via `read_file` ).\n\
+4. After each batch of slices, append extracted matches and source citations to `{scratch_file}` ( outside the project workspace ) so context compaction cannot lose early-file findings.\n\
+5. Once `is_last_file: true` is reached, read `{scratch_file}` in full and return a clean, complete, deduplicated answer focused strictly on the TARGET GOAL above ( omitting all unrelated commentary )."
+    )
 }
 
 fn maybe_intercept_final_audit_subagent(
@@ -2442,7 +2753,7 @@ MANDATORY CLEAN-ROOM PROTOCOL:\n\
 }
 
 fn build_skill_markdown() -> String {
-    let desc = "AutoHouse multi-language AST coding governance workflow. Activate whenever inspecting, creating, auditing, or modifying managed language projects, sealing or rolling back 30-round edit history, or managing AutoHouse language packs, plugins, cache daemon, upgrades, or purges: per-round context scan ( ah_elements + ah_tree ), source & reference lookup ( ah_see, ah_refs ), optional Subagent sequential full-project audit ( ah_final ), anchor-verified edits & optional project init ( ah_change ), round-end quality gates & non-mandatory overlap advisories ( ah_end ), optional packaging & two-step GitHub release ( ah_build ), 30-round rollback ( ah_undo ), live console ( ah_monitor ), and runtime management ( ah_installed, ah_language, ah_plugin, ah_daemon, ah_upgrade, ah_purge ).";
+    let desc = "AutoHouse multi-language AST coding governance workflow. Activate whenever inspecting, creating, auditing, or modifying managed language projects, sealing or rolling back 30-round edit history, or managing AutoHouse language packs, plugins, cache daemon, upgrades, or purges: per-round context scan ( ah_elements + ah_tree ), source & reference lookup ( ah_see, ah_refs ), optional Subagent sequential full-project audit ( ah_final ), goal-focused Subagent sweep ( ah_global ), anchor-verified edits & optional project init ( ah_change ), round-end quality gates & non-mandatory overlap advisories ( ah_end ), optional packaging & two-step GitHub release ( ah_build ), 30-round rollback ( ah_undo ), live console ( ah_monitor ), and runtime management ( ah_installed, ah_language, ah_plugin, ah_daemon, ah_upgrade, ah_purge ).";
     let instructions = autohouse_mcp_instructions();
     format!(
         "---\n\
@@ -2471,7 +2782,7 @@ AutoHouse keeps AI edits structurally grounded, token-efficient, lint-verified, 
 ## Core Capabilities\n\
 - **Per-Round Architecture Context ( `-e` + `-t` )**: Enforces a `< 1ms` SHA-256 cached structural scan and call-flow topology review once per round before modifying any file inside a managed project.\n\
 - **Enforced Token-Saving Source Reads & Exact References ( `-s` / `-r` )**: Blocks blind native full-file reads on managed source files, folding child definitions by default ( `-s` ), expanding edit anchors on demand ( `-sa` ), pruning target call trees ( `-st` ), and locating exact AST references across modules ( `-r` ).\n\
-- **Optional Language-Agnostic Subagent Full-Project Audit ( `-f` )**: Streams every readable file across any project language from File 1 to File N in `780`-line / `40 KB`-capped slices inside 1 isolated Subagent, locking `-n` and `-b` until `is_last_file: true` with SHA-256 disk-diff fallback capture for native and shell/Bash edits.\n\
+- **Optional Language-Agnostic Subagent Full-Project Audit & Goal Sweep ( `-f` / `ah_global` )**: Streams every readable file across any project language from File 1 to File N in `780`-line / `40 KB`-capped slices inside 1 isolated Subagent — `-f` ( `ah_final` ) runs unbiased full-project defect audits and locks `-n` / `-b` until clean, whereas `ah_global` ( MCP & Plugin exclusive ) focuses strictly on one specified target goal without locking or unlocking `-n` / `-b` ( do NOT invoke `ah_final` or `ah_global` during urgent hotfixes or time-critical rescue tasks, as sequential File 1..N streaming is significantly more time-consuming ).\n\
 - **Anchor-Verified Scoped Editing, Friendly Guardrails & Optional Init ( `-c` )**: Protects managed source files via object-scoped line + 8-char `head`/`tail` anchor verification with inline Red/Green Diff and non-hanging `Guardrail Intercepted` cards, plus optional project scaffolding ( `pyproject.toml`, `VERSION.md`, `README.md`, `.gitignore`, `<pkg>/__init__.py` `__version__` ).\n\
 - **Quality Gates & Non-Mandatory Cohesion Advisories ( `-n` / `-b` )**: Automatically heals shared-filesystem Git anomalies ( macOS / Linux / Windows ), enforces language quality & failsafe checks ( PEP 8/440/621, `<= 60`-char `@ah`, `ruff`, `basedpyright` ), and emits non-mandatory advisories on naming overlap, physical adjacency, prefix front-loading, logic overlap, and conditional version updates.\n\
 - **Live `MON Console` & Conversation-Tagged 30-Round Time Machine ( `--monitor` / `-u` )**: Side-pane console displaying resident SHA-256 memory cache telemetry, one-click language pack & plugin management ( `MANAGE` ), and collapsible 30-round modification diffs tagged live with each Antigravity conversation name ( or `CLI` ).\n\n\
@@ -2483,6 +2794,7 @@ AutoHouse keeps AI edits structurally grounded, token-efficient, lint-verified, 
 | Source Slice | `ah_see` | `ah -s` / `-sa` / `-st` | Enforced folded or full symbol source with optional pruned call tree |\n\
 | Symbol Refs | `ah_refs` | `ah -r` | Exact AST reference & call-site locator across 6 symbol kinds |\n\
 | Full-Project Audit | `ah_final` | `ah -f` | Language-agnostic Subagent file-by-file stream with SHA-256 fallback capture |\n\
+| Goal-Focused Sweep | `ah_global` | *( MCP & Plugin )* | Single-goal Subagent file-by-file stream ( never locks or unlocks `-n` / `-b` ) |\n\
 | Scoped Change | `ah_change` | `ah -c` | Optional `init`, `pkg`, `script`, clustered `add`, and anchor-verified `edit` |\n\
 | Build & Release | `ah_build` | `ah -b` / `ah -y` | Optional package build, quality gates, and two-step GitHub `Upgrade to <version>` push |\n\
 | Round Seal | `ah_end` | `ah -n` | Quality-gated round snapshot, non-mandatory overlap advisories, and version prompt |\n\

@@ -1,9 +1,10 @@
 #Requires -Version 5.1
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-# Fill in `<owner>/<repo>` once the GitHub repository is created ( or override via `$env:AH_GITHUB_REPO` ).
-$DefaultGitHubRepo = "__GITHUB_REPO__"
+# Canonical AutoHouse GitHub repository ( override anytime via `$env:AH_GITHUB_REPO` ).
+$DefaultGitHubRepo = "youba-eba/auto-house"
 $GitHubRepo = if ($env:AH_GITHUB_REPO -and $env:AH_GITHUB_REPO.Trim()) {
     $env:AH_GITHUB_REPO.Trim()
 } else {

@@ -336,7 +336,7 @@ Desktop.ini
     );
     created_files.push(init_py_rel.clone());
 
-    invalidate_project_cache(&project_root, cache);
+    invalidate_file_cache(&init_py_abs, cache);
 
     let (added, removed, hunks, udiff) =
         compute_unified_diff(&old_init, &formatted_init_py, &init_py_rel, 3);
@@ -532,7 +532,7 @@ fn execute_create_package(req: &ChangeRequest, cache: &Mutex<MemoryCache>) -> Re
         Some(formatted_py.as_bytes()),
     );
 
-    invalidate_project_cache(&project_root, cache);
+    invalidate_file_cache(&init_abs, cache);
 
     let (added, removed, hunks, udiff) =
         compute_unified_diff(&old_src, &formatted_py, &init_rel, 3);
@@ -596,7 +596,7 @@ fn execute_create_script(req: &ChangeRequest, cache: &Mutex<MemoryCache>) -> Res
         Some(formatted_py.as_bytes()),
     );
 
-    invalidate_project_cache(&project_root, cache);
+    invalidate_file_cache(&script_abs, cache);
 
     let (added, removed, hunks, udiff) =
         compute_unified_diff(&old_src, &formatted_py, &script_rel, 3);
@@ -689,7 +689,7 @@ fn execute_add_code(req: &ChangeRequest, cache: &Mutex<MemoryCache>) -> Result<C
         Some(orig_src.as_bytes()),
         Some(formatted_src.as_bytes()),
     );
-    invalidate_project_cache(&project_root, cache);
+    invalidate_file_cache(&abs_file, cache);
 
     let (added, removed, hunks, udiff) =
         compute_unified_diff(&orig_src, &formatted_src, &rel_file, 3);
@@ -828,7 +828,7 @@ fn execute_edit_code(req: &ChangeRequest, cache: &Mutex<MemoryCache>) -> Result<
         Some(orig_src.as_bytes()),
         Some(formatted_src.as_bytes()),
     );
-    invalidate_project_cache(&project_root, cache);
+    invalidate_file_cache(&abs_file, cache);
 
     let (added, removed, hunks, udiff) =
         compute_unified_diff(&orig_src, &formatted_src, &rel_file, 3);
@@ -1881,10 +1881,9 @@ fn to_python_pkg_ident(raw: &str) -> String {
     }
 }
 
-fn invalidate_project_cache(project_root: &Path, cache: &Mutex<MemoryCache>) {
+fn invalidate_file_cache(file_path: &Path, cache: &Mutex<MemoryCache>) {
     if let Ok(mut guard) = cache.lock() {
-        let empty = HashSet::new();
-        guard.prune_deleted_under_root(project_root, &empty);
+        guard.invalidate_file(file_path);
     }
 }
 

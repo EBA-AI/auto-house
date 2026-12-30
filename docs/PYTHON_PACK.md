@@ -72,6 +72,6 @@ Before every Round End ( `-n` ) and Build ( `-b` / `-y` ), AutoHouse automatical
 
 | Document | Contents |
 | :--- | :--- |
-| **[CLI & MCP Reference](./CLI_AND_MCP.md)** | 16-tool matrix, TUI card previews, anchor edits & release flow |
+| **[CLI & MCP Reference](./CLI_AND_MCP.md)** | 16 CLI + 17 MCP tools, TUI card previews, anchor edits & release flow |
 | **[UI Design Spec](./DESIGN.md)** | Brutalist TUI tokens, emblem geometry & optical centering |
 | **[VERSION.md](./VERSION.md)** | Release history and architectural milestones |

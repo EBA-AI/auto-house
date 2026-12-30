@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="uv">
+  <title>uv</title>
+  <rect x="2.5" y="2.5" width="95" height="95" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <svg x="34" y="20" width="32" height="32" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><path fill="#DE5FE9" d="m0 .1058.0504 11.9496.0403 9.5597c.0055 1.3199 1.08 2.3854 2.4 2.3798l9.5596-.0403 5.9749-.0252.6075-.0026c1.316-.0056 2.3799-1.0963 2.3799-2.4123h1.0946v2.3894L24 23.9042 23.8992.005 12.9056.0513l.0463 9.5245v5.9637h-1.9583L11.04 9.584 10.9936.0594Z"/></svg>
+  <text x="50" y="80" fill="#fafafa" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" text-anchor="middle">uv</text>
+</svg>

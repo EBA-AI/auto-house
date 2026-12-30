@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="TOML">
+  <title>TOML</title>
+  <rect x="2.5" y="2.5" width="95" height="95" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <svg x="34" y="20" width="32" height="32" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><path fill="#E06C4C" d="M.014 0h5.34v2.652H2.888v18.681h2.468V24H.015V0Zm17.622 5.049v2.78h-4.274v12.935h-3.008V7.83H6.059V5.05h11.577ZM23.986 24h-5.34v-2.652h2.467V2.667h-2.468V0h5.34v24Z"/></svg>
+  <text x="50" y="80" fill="#fafafa" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" text-anchor="middle">TOML</text>
+</svg>

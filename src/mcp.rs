@@ -8,8 +8,8 @@ use serde_json::{Value, json};
 use crate::change::ChangeRequest;
 use crate::daemon::{
     build_via_daemon, change_via_daemon, final_step_via_daemon, flush_daemon_cache_if_running,
-    query_daemon_status, refs_via_daemon, scan_via_daemon, see_and_tree_via_daemon, see_via_daemon,
-    stop_daemon, tree_via_daemon, update_memory_limit,
+    global_step_via_daemon, query_daemon_status, refs_via_daemon, scan_via_daemon,
+    see_and_tree_via_daemon, see_via_daemon, stop_daemon, tree_via_daemon, update_memory_limit,
 };
 use crate::dist::{
     PendingBinarySelfDelete, execute_purge, execute_upgrade, extensions_catalog_report,
@@ -17,9 +17,9 @@ use crate::dist::{
 };
 use crate::formatter::{
     format_build_compact, format_change_compact, format_extensions_catalog_compact,
-    format_final_step_compact, format_installed_compact, format_language_install_compact,
-    format_plugin_install_compact, format_project_compact, format_purge_compact,
-    format_refs_compact, format_round_end_compact, format_rounds_compact,
+    format_final_step_compact, format_global_step_compact, format_installed_compact,
+    format_language_install_compact, format_plugin_install_compact, format_project_compact,
+    format_purge_compact, format_refs_compact, format_round_end_compact, format_rounds_compact,
     format_see_and_tree_compact, format_see_compact, format_status_compact, format_tree_compact,
     format_undo_compact, format_upgrade_compact,
 };
@@ -107,12 +107,19 @@ pub fn autohouse_mcp_instructions() -> String {
    - Use `ah_undo` ( `ah -u [<ID>]` ) to inspect or roll back rounds across the 30-round history.
 
 5. **Optional Language-Agnostic Sequential Full-Project Audit ( `-f` / `--final` / `ah_final` )**:
-   - **On-Demand Deep Audit Across Any Project ( High Token Usage, SHA-256 Cached )**: `-f` / `ah_final` is **not** mandatory on normal turns and works on **any** project directory ( managed Python projects as well as pure Rust, TypeScript, Go, C/C++, or polyglot repositories ). When invoked, it streams every readable text/source/config file under the project root sequentially from File 1 to File N ( in contiguous `780`-line / `40 KB`-capped slices backed by the SHA-256 LRU memory cache, summarizing only `> 20 KB` single-line minified vendor blobs while still hashing 100% raw file bytes ), consuming substantial context tokens.
+   - **On-Demand Deep Audit Across Any Project ( High Token & Time Usage, SHA-256 Cached )**: `-f` / `ah_final` is **not** mandatory on normal turns and works on **any** project directory ( managed Python projects as well as pure Rust, TypeScript, Go, C/C++, or polyglot repositories ). When invoked, it streams every readable text/source/config file under the project root sequentially from File 1 to File N ( in contiguous `780`-line / `40 KB`-capped slices backed by the SHA-256 LRU memory cache, summarizing only `> 20 KB` single-line minified vendor blobs while still hashing 100% raw file bytes ), consuming substantial context tokens and wall-clock time.
+   - **Do NOT Invoke During Urgent Hotfixes or Time-Critical Rescue**: sequential File 1..N streaming is significantly more time-consuming — never invoke `-f` / `ah_final` ( or `ah_global` ) during urgent bug fixes, production incidents, or time-sensitive rescue tasks unless the user explicitly requests it ( use fast `< 1ms` targeted `ah_elements`, `ah_tree`, `ah_see`, `ah_refs`, and `ah_change` instead ).
    - **Mandatory Single-Subagent Context Isolation & Clean-Room Prompt Policy**: in **Antigravity** ( and any subagent-capable host ), calling `ah_final` directly in the Main Conversation is **blocked** — spawn **1 dedicated isolated Subagent** ( `invoke_subagent` with `TypeName: \"self\"`, NOT a multi-worker Swarm ) to call `ah_final` sequentially from File 1 until `is_last_file: true` in a strictly read-only pass ( reading every spilled `output.txt` slice in full and appending batch findings to `<Artifact Directory Path>/scratch/` ):
      1. **Pass #1 — Initial Clean-Room Pass ( `Prompt` WILL Be Overwritten )**: on the first `-f` pass, AutoHouse's `PreToolUse` hook **always** overwrites `invoke_subagent`'s `Prompt` with the built-in zero-bias full-project audit template ( eliminating anchoring bias; you may also pass `Prompt: \"@ah_final:<project_path>\"` ) and notifies you why. If Pass #1 finishes `is_last_file: true` with zero issues and zero edits, `-n` and `-b` unlock in 1 pass.
      2. **Pass #2+ — Free-Form Custom `Prompt` on Any Subsequent Pass ( Custom `Prompt` NEVER Overwritten )**: from Pass #2 onward ( after modifications via `ah_change`, native `edit_file` / `write_file`, or shell/Bash `run_command`, or whenever you want extra targeted checks ), AutoHouse **no longer overwrites** custom `Prompt`s across any number of passes; if you have no custom focus to add, pass `Prompt: \"@ah_final:<project_path>\"` directly to run a promptless Clean-Room pass that unlocks upon zero-edit completion.
      3. **Final Promptless Clean-Room Sign-Off ( `@ah_final:<project_path>` Required After Custom `Prompt`s )**: whenever you provide a custom `Prompt` on Pass #2+, `-n` and `-b` stay locked after `is_last_file: true` until you run **1 final promptless Subagent pass** via `Prompt: \"@ah_final:<project_path>\"` ( expanded by AutoHouse into the zero-bias Clean-Room template ) through `is_last_file: true` with zero subsequent edits.
-   - **Hard Gate Lock, Proactive Re-Audit After All Edits & SHA-256 Fallback Capture**: once `-f` / `ah_final` is called once on a project, `-n` ( `@ah_round` / `ah_end` ), `-b` / `-y` ( `ah_build` ), and turn completion ( `Stop` ) are **locked** until a promptless Clean-Room pass reaches `is_last_file: true` with zero subsequent modifications across **all** edit channels ( `ah_change`, native `edit_file` / `write_file`, and unrecorded shell/Bash commands detected via SHA-256 disk-diff fallback capture ).",
+   - **Hard Gate Lock, Proactive Re-Audit After All Edits & SHA-256 Fallback Capture**: once `-f` / `ah_final` is called once on a project, `-n` ( `@ah_round` / `ah_end` ), `-b` / `-y` ( `ah_build` ), and turn completion ( `Stop` ) are **locked** until a promptless Clean-Room pass reaches `is_last_file: true` with zero subsequent modifications across **all** edit channels ( `ah_change`, native `edit_file` / `write_file`, and unrecorded shell/Bash commands detected via SHA-256 disk-diff fallback capture ).
+
+6. **Optional Goal-Focused Full-Project Sweep ( `ah_global` — MCP & Plugin Only )**:
+   - **Single-Goal Extraction Across Any Project ( High Token & Time Usage, SHA-256 Cached )**: `ah_global` is the goal-focused twin of `-f` / `ah_final` ( exposed exclusively in MCP & host plugins, with no CLI flag ) and works on **any** project directory. Use it whenever you need to sweep File 1 to File N for **one specific target mission** ( e.g. inventorying all referenced open-source tools/dependencies, environment variables, API endpoints, or domain patterns across the entire codebase ).
+   - **Do NOT Invoke During Urgent Hotfixes or Time-Critical Rescue**: like `-f` / `ah_final`, `ah_global` streams File 1..N sequentially and is significantly more time-consuming — never invoke `ah_global` ( or `ah_final` ) during urgent hotfixes, production incidents, or time-sensitive rescue tasks unless explicitly requested.
+   - **Mandatory Single-Subagent Context Isolation & Goal Preservation**: in **Antigravity** ( and any subagent-capable host ), calling `ah_global` directly in the Main Conversation is **blocked** — spawn **1 dedicated isolated Subagent** ( `invoke_subagent` with `TypeName: \"self\"`, NOT a multi-worker Swarm ) carrying your explicit target `goal` ( or `Prompt: \"@ah_global:<project_path>|<goal>\"` ) to call `ah_global` sequentially from File 1 until `is_last_file: true` in a strictly read-only pass, focusing **exclusively** on that single `goal` and ignoring all unrelated code style, lint, or defect commentary.
+   - **Zero `-n` / `-b` Gate Side Effects**: `ah_global` maintains an independent cursor ( `global_sweeps.json` ) physically isolated from `-f` / `ah_final` — it **never locks** `-n` or `-b`, and completing `ah_global` **never unlocks** an active `-f` audit lock on `-n` or `-b`.",
     );
 
     doc
@@ -143,6 +150,11 @@ const UI_KINDS: &[(&str, &str, &str)] = &[
         "ui://auto-house/final.html",
         "final",
         "AutoHouse Sequential Full-Project Audit View ( -f )",
+    ),
+    (
+        "ui://auto-house/global.html",
+        "global",
+        "AutoHouse Goal-Focused Full-Project Sweep View ( ah_global )",
     ),
     (
         "ui://auto-house/change.html",
@@ -378,6 +390,22 @@ fn build_mcp_prompts_list() -> Value {
             {
                 "name": "autohouse-standards",
                 "description": "AutoHouse per-round ( -e + -t ) review rule, installed language pack standards, ah_change editing, and 30-round rollback workflow."
+            },
+            {
+                "name": "ah_global",
+                "description": "Spawn 1 isolated read-only Subagent to stream every project file from File 1 to is_last_file: true via ah_global focusing exclusively on one target goal ( never locks or unlocks -n / -b ).",
+                "arguments": [
+                    {
+                        "name": "project_path",
+                        "description": "Absolute or relative path to the project root directory to sweep.",
+                        "required": true
+                    },
+                    {
+                        "name": "goal",
+                        "description": "Single target mission or extraction objective for the full-project sweep.",
+                        "required": true
+                    }
+                ]
             }
         ]
     })
@@ -385,6 +413,44 @@ fn build_mcp_prompts_list() -> Value {
 
 fn dispatch_mcp_prompt_get(params: &Value) -> std::result::Result<Value, (i32, String)> {
     let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+    if name == "ah_global" {
+        let args = params
+            .get("arguments")
+            .cloned()
+            .unwrap_or_else(|| json!({}));
+        let proj = args
+            .get("project_path")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(".");
+        let goal = args
+            .get("goal")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| {
+                (
+                    -32602,
+                    "Missing required prompt argument `goal` for `ah_global`".to_string(),
+                )
+            })?;
+        let prompt_txt = format!(
+            "Spawn 1 dedicated isolated read-only Subagent ( `invoke_subagent` with `TypeName: \"self\"` ) to run `ah_global` sequentially from File 1 through `is_last_file: true` on `{proj}`.\n\nTarget Goal ( focus EXCLUSIVELY on this objective and ignore all unrelated concerns; `ah_global` never locks or unlocks `-n` or `-b` ):\n{goal}"
+        );
+        return Ok(json!({
+            "description": "AutoHouse goal-focused full-project sweep ( ah_global )",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": {
+                        "type": "text",
+                        "text": prompt_txt
+                    }
+                }
+            ]
+        }));
+    }
     if name != "autohouse-standards" && name != "autohouse-python-standards" {
         return Err((-32602, format!("Unknown prompt `{name}`")));
     }
@@ -495,7 +561,7 @@ fn build_mcp_tools_list() -> Vec<Value> {
         json!({
             "name": "ah_final",
             "title": "Sequential Full-Project Audit ( -f / --final )",
-            "description": "WARNING — HIGH TOKEN CONSUMPTION ( language-agnostic — works on any project directory, Python or non-Python ): sequentially stream every readable source and core configuration file in the project from File 1 to File N ( in contiguous 780-line / 40 KB-capped slices backed by the SHA-256 LRU memory cache ). In Antigravity, calling `ah_final` in the Main Conversation is forbidden — spawn 1 dedicated isolated Subagent ( `invoke_subagent` with `TypeName: \"self\"` ): on Pass #1 ( initial pass ), AutoHouse always overwrites `Prompt` with the built-in zero-bias full-project audit template and notifies you why; from Pass #2 onward ( after edits via `ah_change`, native `edit_file` / `write_file`, or shell/Bash `run_command`, or on any subsequent pass ), AutoHouse never overwrites custom `Prompt`s — if you pass a custom `Prompt`, 1 final promptless pass ( `Prompt: \"@ah_final:<project_path>\"` ) is required at the end before `-n` ( Round End ) or `-b` ( Build ) unlocks ( whereas passing `Prompt: \"@ah_final:<project_path>\"` without custom text runs a promptless Clean-Room pass that unlocks upon zero-edit completion ).",
+            "description": "WARNING — HIGH TOKEN & TIME CONSUMPTION ( do NOT invoke during urgent hotfixes or time-critical rescue tasks — sequential File 1..N streaming is significantly slower than targeted `ah_elements` / `ah_see` / `ah_refs`; language-agnostic — works on any project directory, Python or non-Python ): sequentially stream every readable source and core configuration file in the project from File 1 to File N ( in contiguous 780-line / 40 KB-capped slices backed by the SHA-256 LRU memory cache ). In Antigravity, calling `ah_final` in the Main Conversation is forbidden — spawn 1 dedicated isolated Subagent ( `invoke_subagent` with `TypeName: \"self\"` ): on Pass #1 ( initial pass ), AutoHouse always overwrites `Prompt` with the built-in zero-bias full-project audit template and notifies you why; from Pass #2 onward ( after edits via `ah_change`, native `edit_file` / `write_file`, or shell/Bash `run_command`, or on any subsequent pass ), AutoHouse never overwrites custom `Prompt`s — if you pass a custom `Prompt`, 1 final promptless pass ( `Prompt: \"@ah_final:<project_path>\"` ) is required at the end before `-n` ( Round End ) or `-b` ( Build ) unlocks ( whereas passing `Prompt: \"@ah_final:<project_path>\"` without custom text runs a promptless Clean-Room pass that unlocks upon zero-edit completion ).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -512,6 +578,32 @@ fn build_mcp_tools_list() -> Vec<Value> {
             },
             "_meta": {
                 "ui": { "resourceUri": "ui://auto-house/final.html" }
+            }
+        }),
+        json!({
+            "name": "ah_global",
+            "title": "Goal-Focused Full-Project Sweep ( ah_global )",
+            "description": "WARNING — HIGH TOKEN & TIME CONSUMPTION ( do NOT invoke during urgent hotfixes or time-critical rescue tasks — sequential File 1..N streaming is significantly more time-consuming; MCP & Plugin exclusive; language-agnostic across any project directory ): sequentially stream every readable source and configuration file in the project from File 1 to File N ( in contiguous 780-line / 40 KB-capped slices backed by the SHA-256 LRU memory cache ) to answer or extract data for ONE specific `goal`, ignoring all unrelated concerns. Unlike `ah_final` ( `-f` ), `ah_global` NEVER overwrites your target `goal`, NEVER locks `-n` or `-b`, and NEVER unlocks an active `-f` audit gate. In Antigravity, calling `ah_global` directly in the Main Conversation is forbidden — spawn 1 dedicated isolated Subagent ( `invoke_subagent` with `TypeName: \"self\"` ) carrying your target `goal` ( or `Prompt: \"@ah_global:<project_path>|<goal>\"` ) to stream File 1 through `is_last_file: true` and return findings strictly for that goal.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "project_path": {
+                        "type": "string",
+                        "description": "Absolute or relative path to the project root directory to sweep sequentially."
+                    },
+                    "goal": {
+                        "type": "string",
+                        "description": "Target mission or extraction objective for this sweep ( required on Step 1; subsequent steps inherit the active session goal automatically )."
+                    },
+                    "reset": {
+                        "type": "boolean",
+                        "description": "If true, restarts the sequential `ah_global` cursor back at File 1 Part 1."
+                    }
+                },
+                "required": ["project_path"]
+            },
+            "_meta": {
+                "ui": { "resourceUri": "ui://auto-house/global.html" }
             }
         }),
         json!({
@@ -1029,6 +1121,31 @@ fn dispatch_mcp_tool_call(params: &Value) -> Value {
             })
         }
 
+        "ah_global" => {
+            let p = req_str(&args, "project_path").or_else(|_| req_str(&args, "path"));
+            let goal = args
+                .get("goal")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string);
+            let reset = args.get("reset").and_then(Value::as_bool).unwrap_or(false);
+            p.and_then(|path_str| {
+                let rep = global_step_via_daemon(Path::new(&path_str), goal, reset)?;
+                let compact = format_global_step_compact(&rep);
+                let total_line_cnt = rep.content.lines().count();
+                let ui_lines: String = rep.content.lines().take(240).collect::<Vec<_>>().join("\n");
+                let ui_truncated = total_line_cnt > 240;
+                let mut ui_data = serde_json::to_value(&rep)?;
+                if let Some(obj) = ui_data.as_object_mut() {
+                    obj.insert("ui_kind".to_string(), json!("global"));
+                    obj.insert("content".to_string(), json!(ui_lines));
+                    obj.insert("content_truncated".to_string(), json!(ui_truncated));
+                }
+                Ok((compact, ui_data))
+            })
+        }
+
         "ah_change" => serde_json::from_value::<ChangeRequest>(args.clone())
             .map_err(|e| anyhow::anyhow!("Invalid `ah_change` arguments: {e}"))
             .and_then(|req| {
@@ -1331,6 +1448,7 @@ fn dispatch_mcp_tool_call(params: &Value) -> Value {
         "ah_see" => Some("see"),
         "ah_refs" => Some("refs"),
         "ah_final" => Some("final"),
+        "ah_global" => Some("global"),
         "ah_change" => Some("change"),
         "ah_build" => Some("build"),
         _ => None,

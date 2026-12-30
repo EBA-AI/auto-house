@@ -20,10 +20,10 @@ use crate::cache::{
 };
 use crate::callgraph::ProjectCallGraph;
 use crate::change::{ChangeRequest, execute_change};
-use crate::final_audit::step_final_audit_with_cache;
+use crate::final_audit::{step_final_audit_with_cache, step_global_sweep_with_cache};
 use crate::model::{
-    BuildReport, ChangeReport, FinalStepReport, ProjectScanResult, RefsReport, SeeAndTreeReport,
-    SeeReport, TreeReport,
+    BuildReport, ChangeReport, FinalStepReport, GlobalStepReport, ProjectScanResult, RefsReport,
+    SeeAndTreeReport, SeeReport, TreeReport,
 };
 use crate::refs::build_refs_report;
 use crate::scanner::{scan_project, scan_project_with_parsed};
@@ -62,6 +62,13 @@ pub enum DaemonRequest {
         #[serde(default)]
         reset: bool,
     },
+    GlobalStep {
+        target_path: String,
+        #[serde(default)]
+        goal: Option<String>,
+        #[serde(default)]
+        reset: bool,
+    },
     Change {
         req: Box<ChangeRequest>,
     },
@@ -97,6 +104,7 @@ pub enum DaemonResponse {
     SeeAndTreeResult(SeeAndTreeReport),
     RefsResult(RefsReport),
     FinalStepResult(FinalStepReport),
+    GlobalStepResult(GlobalStepReport),
     ChangeResult(ChangeReport),
     BuildResult(BuildReport),
     ActivityFeedResult {
@@ -282,6 +290,25 @@ pub fn final_step_via_daemon(target_path: &Path, reset: bool) -> Result<FinalSte
         reset,
     })? {
         DaemonResponse::FinalStepResult(res) => Ok(res),
+        DaemonResponse::Error { message } => bail!("{message}"),
+        other => bail!("Unexpected daemon response: {other:?}"),
+    }
+}
+
+/// Advances the goal-focused `ah_global` sequential full-project sweep cursor via the resident SHA-256 memory cache daemon.
+pub fn global_step_via_daemon(
+    target_path: &Path,
+    goal: Option<String>,
+    reset: bool,
+) -> Result<GlobalStepReport> {
+    ensure_daemon_running()?;
+    let path_str = target_path.to_string_lossy().to_string();
+    match send_request(DaemonRequest::GlobalStep {
+        target_path: path_str,
+        goal,
+        reset,
+    })? {
+        DaemonResponse::GlobalStepResult(res) => Ok(res),
         DaemonResponse::Error { message } => bail!("{message}"),
         other => bail!("Unexpected daemon response: {other:?}"),
     }
@@ -1014,6 +1041,49 @@ fn process_daemon_request(
                 }
             }
         }
+        DaemonRequest::GlobalStep {
+            target_path,
+            goal,
+            reset,
+        } => {
+            let t0 = Instant::now();
+            let ev_id = push_activity_start(
+                lock,
+                "global",
+                "Goal-focused project sweep step ( ah_global )",
+                &target_path,
+            );
+            match step_global_sweep_with_cache(
+                Path::new(&target_path),
+                goal.as_deref(),
+                reset,
+                cache_ref,
+            ) {
+                Ok(res) => {
+                    finish_activity(
+                        lock,
+                        ev_id,
+                        true,
+                        t0.elapsed().as_millis() as u64,
+                        &format!(
+                            "sweep #{} · {}/{} {} ( part {}/{} )",
+                            res.cycle_number,
+                            res.file_index,
+                            res.total_files,
+                            res.file_path,
+                            res.part_index,
+                            res.total_parts
+                        ),
+                    );
+                    DaemonResponse::GlobalStepResult(res)
+                }
+                Err(err) => {
+                    let msg = format!("{err:#}");
+                    finish_activity(lock, ev_id, false, t0.elapsed().as_millis() as u64, &msg);
+                    DaemonResponse::Error { message: msg }
+                }
+            }
+        }
         DaemonRequest::Change { req } => {
             let t0 = Instant::now();
             let detail_in = format!(
@@ -1306,7 +1376,10 @@ fn write_frame<W: Write, T: Serialize>(writer: &mut W, payload: &T) -> Result<()
 fn read_frame<R: Read, T: for<'de> Deserialize<'de>>(reader: &mut R) -> Result<T> {
     let mut len_buf = [0u8; 8];
     reader.read_exact(&mut len_buf)?;
-    let len = u64::from_be_bytes(len_buf) as usize;
+    let raw_len = u64::from_be_bytes(len_buf);
+    let Ok(len) = usize::try_from(raw_len) else {
+        bail!("IPC frame length {raw_len} exceeds platform address space");
+    };
     if len > MAX_IPC_FRAME_BYTES {
         bail!("IPC frame length {len} exceeds safety limit");
     }
