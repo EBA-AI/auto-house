@@ -6,10 +6,6 @@
     <pattern id="halftone" width="8" height="8" patternUnits="userSpaceOnUse">
       <circle cx="4" cy="4" r="0.9" fill="#fafafa" fill-opacity="0.10"/>
     </pattern>
-    <radialGradient id="center-glow" cx="50%" cy="50%" r="44%">
-      <stop offset="0%" stop-color="#00ff66" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#00ff66" stop-opacity="0"/>
-    </radialGradient>
   </defs>
 
   <!-- Base Carbon Frame & Blueprint Grid -->
@@ -18,7 +14,6 @@
   <rect x="2" y="2" width="1076" height="260" fill="url(#bp-grid)"/>
   <rect x="2" y="2" width="210" height="260" fill="url(#halftone)"/>
   <rect x="868" y="2" width="210" height="260" fill="url(#halftone)"/>
-  <rect x="180" y="12" width="720" height="240" fill="url(#center-glow)"/>
 
   <!-- 4 Corner Registration L-Brackets -->
   <path d="M 14 28 L 14 14 L 28 14" fill="none" stroke="#00ff66" stroke-width="2"/>
