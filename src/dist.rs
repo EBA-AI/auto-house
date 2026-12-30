@@ -124,7 +124,7 @@ pub fn synthesize_python_runtime_wheel() -> Vec<u8> {
         "Metadata-Version: 2.1\n\
 Name: auto-house\n\
 Version: {ver}\n\
-Summary: AutoHouse Python @ah structural annotation and zero-overhead runtime metadata helpers\n\
+Summary: AutoHouse Python @ah structural annotation and zero-overhead runtime metadata helpers.\n\
 License: LicenseRef-MITNC-1.1\n\
 Requires-Python: >=3.10\n\n\
 AutoHouse Python `@ah` structural annotation and runtime metadata helpers ( `from auto_house import ah` ).\n"

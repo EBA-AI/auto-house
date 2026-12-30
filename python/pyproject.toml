@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-house"
-version = "0.7.2"
-description = "AutoHouse Python @ah structural annotation and zero-overhead runtime metadata helpers ( from auto_house import ah )"
+version = "0.7.3"
+description = "AutoHouse Python @ah structural annotation and zero-overhead runtime metadata helpers."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-MITNC-1.1"

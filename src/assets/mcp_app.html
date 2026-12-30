@@ -1354,7 +1354,7 @@ var dg = window.__AH_VIEW_KIND__ || "monitor",
     cardMountMs = Date.now(),
     gateProbeTimer = null,
     hardStopTimer = null,
-    nt = new Va({ name: "AutoHouse", version: "0.7.2" }, {}, { autoResize: dg !== "monitor" });
+    nt = new Va({ name: "AutoHouse", version: "0.7.3" }, {}, { autoResize: dg !== "monitor" });
 
 function N(e) {
   return e == null ? "" : String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -2126,7 +2126,7 @@ function statusBadgeClass(st) {
 function renderExtensionsSubView(e) {
   let tr = TR,
       cat = (e && e.catalog) || {},
-      ver = (e && e.version) || cat.version || "0.7.2",
+      ver = (e && e.version) || cat.version || "0.7.3",
       langs = Array.isArray(cat.languages) && cat.languages.length > 0 ? cat.languages : [{
         code: "py",
         name: "Python",
@@ -2423,7 +2423,7 @@ function en() {
 
   let isMon = t === "monitor",
       monTitle = isMon && monitorSubView === "extensions" ? tr.extTitleSub : titleText,
-      verStr = "v" + ((_e && _e.version) || "0.7.2"),
+      verStr = "v" + ((_e && _e.version) || "0.7.3"),
       verBadgeHtml = isMon
         ? `<span class="ah-ver-badge"><span class="ah-opt-glyph" data-opt="self">${N(verStr)}</span></span>`
         : "",

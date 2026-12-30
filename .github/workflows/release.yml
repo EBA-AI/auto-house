@@ -17,10 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: ubuntu-latest
             label: apple-darwin
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             archive: tar.gz
+            zigbuild: true
           - os: ubuntu-latest
             label: x86_64-unknown-linux-musl
             targets: x86_64-unknown-linux-musl
@@ -47,6 +48,15 @@ jobs:
         with:
           targets: ${{ matrix.targets }}
 
+      - uses: actions/setup-python@v6
+        if: ${{ matrix.zigbuild == true }}
+        with:
+          python-version: "3.12"
+
+      - name: Install cargo-zigbuild ( macOS cross-compiler )
+        if: ${{ matrix.zigbuild == true }}
+        run: python -m pip install --upgrade cargo-zigbuild
+
       - name: Install musl tools ( Linux )
         if: ${{ matrix.musl == true }}
         run: sudo apt-get update && sudo apt-get install -y musl-tools
@@ -56,6 +66,7 @@ jobs:
         shell: bash
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
+          USE_ZIGBUILD: ${{ matrix.zigbuild == true && '1' || '0' }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
@@ -67,7 +78,11 @@ jobs:
           IFS=',' read -ra TARGET_LIST <<< "${{ matrix.targets }}"
           for TARGET in "${TARGET_LIST[@]}"; do
             echo "Building release binary for ${TARGET}..."
-            cargo build --release --target "${TARGET}"
+            if [[ "${USE_ZIGBUILD}" == "1" ]]; then
+              cargo zigbuild --release --target "${TARGET}"
+            else
+              cargo build --release --target "${TARGET}"
+            fi
             NAME="auto-house-v${VER}-${TARGET}.tar.gz"
             tar -C "target/${TARGET}/release" -czf "dist/${NAME}" ah
             shasum -a 256 "dist/${NAME}" | awk -v n="${NAME}" '{print $1 "  " n}' > "dist/${NAME}.sha256"

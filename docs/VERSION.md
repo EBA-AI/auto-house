@@ -4,7 +4,11 @@
 
 ---
 
-## v0.7.2 ( Current )
+## v0.7.3 ( Current )
+
+- **Ubuntu Cloud Cross-Compilation for macOS & PyPI Metadata Refinement**: Switched `apple-darwin` release builds in `release.yml` to `ubuntu-latest` + `cargo-zigbuild` ( eliminating hosted macOS runner queue bottlenecks ), added `cargo-zigbuild` and `Zig` to the `A–Z` Open-Source Acknowledgements wall, and refined the Python `@ah` package summary description for PyPI.
+
+## v0.7.2
 
 - **Goal-Focused Full-Project Sweep ( `ah_global` )**: Added the MCP- & Plugin-exclusive single-goal `ah_global` Subagent sweep and inline `GLB` card, isolated in `global_sweeps.json` so single-objective repository sweeps never lock or unlock `-n` or `-b`, alongside urgent-rescue guidance against running full-project streams during hotfixes.
 - **Single-Line Ellipsis & Brutalist TUI Hover Panels**: Added universal single-line `...` truncation with `#ah-tui-tip` zero-delay full-text hover previews across MCP App views and `<agent-embed>` `-n End` cards ( preserving green folded code-frame banners ), plus `2ch` hanging-indent `- ` metadata lists on `MON Console -> HISTORY` rows.

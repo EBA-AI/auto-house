@@ -1,5 +1,8 @@
 # Version History
 
+## 0.7.3
+- Refined PyPI package summary description and synchronized `@ah` runtime version with AutoHouse `v0.7.3`.
+
 ## 0.7.2
 - Added PyPI package `README.md` metadata and synchronized `@ah` runtime version with AutoHouse `v0.7.2`.
 
