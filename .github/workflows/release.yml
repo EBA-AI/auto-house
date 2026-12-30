@@ -11,31 +11,33 @@ permissions:
 
 jobs:
   build-binaries:
-    name: Build ( ${{ matrix.target }} )
+    name: Build ( ${{ matrix.label }} )
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            archive: tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
+          - os: macos-15
+            label: apple-darwin
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
             archive: tar.gz
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-musl
+            label: x86_64-unknown-linux-musl
+            targets: x86_64-unknown-linux-musl
             archive: tar.gz
             musl: true
           - os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-musl
+            label: aarch64-unknown-linux-musl
+            targets: aarch64-unknown-linux-musl
             archive: tar.gz
             musl: true
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
+            label: x86_64-pc-windows-msvc
+            targets: x86_64-pc-windows-msvc
             archive: zip
           - os: windows-11-arm
-            target: aarch64-pc-windows-msvc
+            label: aarch64-pc-windows-msvc
+            targets: aarch64-pc-windows-msvc
             archive: zip
 
     steps:
@@ -43,18 +45,17 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
 
       - name: Install musl tools ( Linux )
         if: ${{ matrix.musl == true }}
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
-      - name: Build release binary
-        run: cargo build --release --target ${{ matrix.target }}
-
-      - name: Package Unix archive & SHA-256
+      - name: Build & package Unix archives + SHA-256
         if: ${{ matrix.archive == 'tar.gz' }}
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
@@ -62,12 +63,17 @@ jobs:
           else
             VER="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
           fi
-          NAME="auto-house-v${VER}-${{ matrix.target }}.tar.gz"
           mkdir -p dist
-          tar -C "target/${{ matrix.target }}/release" -czf "dist/${NAME}" ah
-          shasum -a 256 "dist/${NAME}" | awk -v n="${NAME}" '{print $1 "  " n}' > "dist/${NAME}.sha256"
+          IFS=',' read -ra TARGET_LIST <<< "${{ matrix.targets }}"
+          for TARGET in "${TARGET_LIST[@]}"; do
+            echo "Building release binary for ${TARGET}..."
+            cargo build --release --target "${TARGET}"
+            NAME="auto-house-v${VER}-${TARGET}.tar.gz"
+            tar -C "target/${TARGET}/release" -czf "dist/${NAME}" ah
+            shasum -a 256 "dist/${NAME}" | awk -v n="${NAME}" '{print $1 "  " n}' > "dist/${NAME}.sha256"
+          done
 
-      - name: Package Windows archive & SHA-256
+      - name: Build & package Windows archives + SHA-256
         if: ${{ matrix.archive == 'zip' }}
         shell: pwsh
         run: |
@@ -76,15 +82,19 @@ jobs:
           } else {
             $Ver = ((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version)
           }
-          $Name = "auto-house-v$Ver-${{ matrix.target }}.zip"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -LiteralPath "target/${{ matrix.target }}/release/ah.exe" -DestinationPath "dist/$Name" -Force
-          $Hash = (Get-FileHash -LiteralPath "dist/$Name" -Algorithm SHA256).Hash.ToLowerInvariant()
-          Set-Content -LiteralPath "dist/$Name.sha256" -Value "$Hash  $Name"
+          foreach ($Target in ("${{ matrix.targets }}" -split ",")) {
+            cargo build --release --target $Target
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $Name = "auto-house-v$Ver-$Target.zip"
+            Compress-Archive -LiteralPath "target/$Target/release/ah.exe" -DestinationPath "dist/$Name" -Force
+            $Hash = (Get-FileHash -LiteralPath "dist/$Name" -Algorithm SHA256).Hash.ToLowerInvariant()
+            Set-Content -LiteralPath "dist/$Name.sha256" -Value "$Hash  $Name"
+          }
 
       - uses: actions/upload-artifact@v7
         with:
-          name: bin-${{ matrix.target }}
+          name: bin-${{ matrix.label }}
           path: dist/*
 
   build-python-annotation-wheel:
