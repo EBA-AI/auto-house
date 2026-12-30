@@ -4,7 +4,7 @@ $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 # Canonical AutoHouse GitHub repository ( override anytime via `$env:AH_GITHUB_REPO` ).
-$DefaultGitHubRepo = "youba-eba/auto-house"
+$DefaultGitHubRepo = "eba-ai/auto-house"
 $GitHubRepo = if ($env:AH_GITHUB_REPO -and $env:AH_GITHUB_REPO.Trim()) {
     $env:AH_GITHUB_REPO.Trim()
 } else {

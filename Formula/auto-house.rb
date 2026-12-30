@@ -1,12 +1,12 @@
 class AutoHouse < Formula
   desc "Standalone multi-language AST structural scanner, call tree, and scoped AI editor ( ah )"
-  GITHUB_REPO = "youba-eba/auto-house".freeze
+  GITHUB_REPO = "eba-ai/auto-house".freeze
 
   homepage "https://github.com/#{GITHUB_REPO}"
-  version "0.7.4"
+  version "0.7.5"
   license :cannot_represent # MITNC-1.1 ( see LICENSE )
 
-  # Template checksum slots ( populated from release `.sha256` sidecars when syncing to `youba-eba/homebrew-tap` )
+  # Template checksum slots ( populated from release `.sha256` sidecars when syncing to `eba-ai/homebrew-tap` )
   on_macos do
     on_arm do
       url "https://github.com/#{GITHUB_REPO}/releases/download/v#{version}/auto-house-v#{version}-aarch64-apple-darwin.tar.gz"

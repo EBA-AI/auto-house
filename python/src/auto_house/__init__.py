@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final, TypeVar, final, get_args, get_origin, get_type_hints
 
-__version__: Final[str] = "0.7.4"
+__version__: Final[str] = "0.7.5"
 
 __all__ = [
     "AH_MAX_CHARS",

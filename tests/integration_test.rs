@@ -4065,7 +4065,7 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     );
     assert_eq!(
         poll_resp["result"]["structuredContent"]["catalog"]["github_repo"],
-        "youba-eba/auto-house"
+        "eba-ai/auto-house"
     );
     assert_eq!(
         poll_resp["result"]["structuredContent"]["catalog"]["languages"][0]["installed"],

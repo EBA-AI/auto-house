@@ -1,5 +1,8 @@
 # Version History
 
+## 0.7.5
+- Updated repository URLs to `eba-ai/auto-house` and synchronized `@ah` runtime version with AutoHouse `v0.7.5`.
+
 ## 0.7.4
 - Synchronized `@ah` runtime package version with AutoHouse `v0.7.4`.
 

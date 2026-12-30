@@ -2,7 +2,11 @@
 
 [← Back Home](../README.md)
 
-## v0.7.4 ( Current )
+## v0.7.5 ( Current )
+
+- **EBA AI Organization Migration**: Migrated canonical GitHub repository, self-upgrade coordinates, Homebrew Tap formula ( `eba-ai/tap/auto-house` ), Windows installer script, and PyPI package URLs from personal namespace to `eba-ai/auto-house`.
+
+## v0.7.4
 
 - **Structured Zero-Argument CLI Overview & Grouped `--help` Layout**: Running bare `ah` now prints a clean, logically grouped command overview ( `AST Inspection & Audit`, `Editing, History & Release`, `Extensions & Distribution`, `Change Modifiers ( -c )`, `Daemon & Runtime` ) with a 4-line `Quick Start` footer instead of a raw `ArgGroup` error wall, and hides internal plumbing flags ( `--hook`, `--daemon` ) from `Usage:`.
 

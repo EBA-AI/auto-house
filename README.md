@@ -2,8 +2,8 @@
 
 <div align="center">
 
-[![Build](https://github.com/youba-eba/auto-house/actions/workflows/release.yml/badge.svg)](https://github.com/youba-eba/auto-house/actions/workflows/release.yml)
-[![Release](https://img.shields.io/github/v/release/youba-eba/auto-house?color=0969da)](https://github.com/youba-eba/auto-house/releases)
+[![Build](https://github.com/eba-ai/auto-house/actions/workflows/release.yml/badge.svg)](https://github.com/eba-ai/auto-house/actions/workflows/release.yml)
+[![Release](https://img.shields.io/github/v/release/eba-ai/auto-house?color=0969da)](https://github.com/eba-ai/auto-house/releases)
 [![PyPI](https://img.shields.io/pypi/v/auto-house?color=0969da)](https://pypi.org/project/auto-house/)
 [![CLI & MCP](https://img.shields.io/badge/CLI_16_%C2%B7_MCP_17-2ea44f)](./docs/CLI_AND_MCP.md)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
@@ -90,12 +90,12 @@ Unmanaged directories always have **zero** scan or edit restrictions.
 
 ```bash
 # macOS & Linux ( Homebrew )
-brew install youba-eba/tap/auto-house
+brew install eba-ai/tap/auto-house
 ```
 
 ```powershell
 # Windows ( PowerShell 5.1+ / pwsh )
-powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/youba-eba/auto-house/main/scripts/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/eba-ai/auto-house/main/scripts/install.ps1 | iex"
 ```
 
 ### 2. Optional Pack, PyPI Runtime & Plugin

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::model::{InstalledLanguagesReport, LanguagePackInfo};
 
 /// Canonical AutoHouse GitHub `<owner>/<repo>` repository ( override anytime via `AH_GITHUB_REPO` ).
-pub const DEFAULT_GITHUB_REPO: &str = "youba-eba/auto-house";
+pub const DEFAULT_GITHUB_REPO: &str = "eba-ai/auto-house";
 
 /// Resolves the configured GitHub `<owner>/<repo>` coordinate ( if bound ).
 pub fn configured_github_repo() -> Option<String> {

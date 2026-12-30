@@ -1,6 +1,6 @@
 # auto-house ( Python `@ah` Runtime )
 
-Zero-dependency, zero-overhead `@ah` structural summary annotation and `Annotated[T, ah("...")]` runtime metadata helpers for Python projects managed by **[AutoHouse ( `ah` )](https://github.com/youba-eba/auto-house)**.
+Zero-dependency, zero-overhead `@ah` structural summary annotation and `Annotated[T, ah("...")]` runtime metadata helpers for Python projects managed by **[AutoHouse ( `ah` )](https://github.com/eba-ai/auto-house)**.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Zero-dependency, zero-overhead `@ah` structural summary annotation and `Annotate
 pip install auto-house
 ```
 
-> Note: This PyPI package ships the pure-Python `auto_house` annotation module ( `from auto_house import ah` ). To install the standalone Rust `ah` CLI & MCP AST engine, see the **[AutoHouse GitHub Repository](https://github.com/youba-eba/auto-house)**.
+> Note: This PyPI package ships the pure-Python `auto_house` annotation module ( `from auto_house import ah` ). To install the standalone Rust `ah` CLI & MCP AST engine, see the **[AutoHouse GitHub Repository](https://github.com/eba-ai/auto-house)**.
 
 ## Usage
 
