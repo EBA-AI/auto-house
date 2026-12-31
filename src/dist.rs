@@ -1034,6 +1034,30 @@ pub fn sync_installed_host_plugins(custom_plugins_root: Option<&Path>) -> Vec<St
     synced
 }
 
+fn sync_installed_language_packs_via_exe(
+    new_exe: &Path,
+    custom_plugins_root: Option<&Path>,
+) -> Vec<String> {
+    let mut synced = Vec::new();
+    let opt_plugins_root = resolve_antigravity_plugins_root(custom_plugins_root).ok();
+    for pack in supported_language_packs() {
+        if !is_pack_installed(pack.code) {
+            continue;
+        }
+        let mut cmd = Command::new(new_exe);
+        cmd.env("AH_OFFLINE", "1")
+            .env("AH_SKIP_PY_CHECKERS", "1")
+            .args(["-l", pack.code]);
+        if let Some(ref p_root) = opt_plugins_root {
+            cmd.arg("--plugin-dir").arg(p_root);
+        }
+        if cmd.output().is_ok_and(|o| o.status.success()) {
+            synced.push(pack.code.to_string());
+        }
+    }
+    synced
+}
+
 fn sync_installed_host_plugins_via_exe(
     new_exe: &Path,
     custom_plugins_root: Option<&Path>,
@@ -1145,11 +1169,30 @@ pub fn extensions_catalog_report(custom_plugins_root: Option<&Path>) -> Extensio
         })
         .collect();
 
+    let (install_channel, homebrew_formula, executable) = match env::current_exe() {
+        Ok(cur_exe) => {
+            let canon_exe = fs::canonicalize(&cur_exe).unwrap_or_else(|_| cur_exe.clone());
+            let stable_exe = crate::lang::prefer_stable_exe_path(&cur_exe, &canon_exe);
+            let is_brew = is_homebrew_cellar_exe(&canon_exe);
+            let channel = if is_brew { "homebrew" } else { "standalone" };
+            let formula = is_brew.then(|| resolve_homebrew_formula_spec(&canon_exe).0);
+            (
+                Some(channel.to_string()),
+                formula,
+                Some(clean_win_verbatim_path(&stable_exe)),
+            )
+        }
+        Err(_) => (None, None, None),
+    };
+
     ExtensionsCatalogReport {
         platform: "auto-house".to_string(),
         version: ver,
         home_dir: home,
         github_repo: configured_github_repo(),
+        install_channel,
+        homebrew_formula,
+        executable,
         languages,
         plugins,
     }
@@ -1519,9 +1562,49 @@ fn resolve_homebrew_formula_spec(canon_exe: &Path) -> (String, bool) {
     (formula_name.to_string(), false)
 }
 
+/// Fast-refreshes ONLY the specific Homebrew tap Git clone ( e.g. `eba-ai/tap`, `< 1s` )
+/// so `brew upgrade <owner>/<tap>/auto-house` immediately discovers newly published releases
+/// without waiting for a full multi-repository `brew update`.
+fn refresh_homebrew_tap_fast(formula_spec: &str) {
+    if env::var("AH_OFFLINE").as_deref() == Ok("1") {
+        return;
+    }
+    let parts: Vec<&str> = formula_spec.split('/').collect();
+    if parts.len() != 3 || !is_safe_homebrew_token(parts[0]) || !is_safe_homebrew_token(parts[1]) {
+        return;
+    }
+    let tap_slug = format!("{}/{}", parts[0], parts[1]);
+    let Ok(repo_out) = Command::new("brew").args(["--repo", &tap_slug]).output() else {
+        return;
+    };
+    if !repo_out.status.success() {
+        return;
+    }
+    let tap_dir_raw = String::from_utf8_lossy(&repo_out.stdout);
+    let tap_dir = Path::new(tap_dir_raw.trim());
+    if tap_dir.join(".git").exists() {
+        let _ = Command::new("git")
+            .arg("-C")
+            .arg(tap_dir)
+            .args(["pull", "--ff-only", "--quiet"])
+            .output();
+    }
+}
+
+fn probe_exe_version(exe: &Path) -> Option<String> {
+    let out = Command::new(exe).arg("--version").output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&out.stdout);
+    let tok = s.split_whitespace().last()?.trim().trim_start_matches('v');
+    (!tok.is_empty() && tok.chars().next().is_some_and(|c| c.is_ascii_digit()))
+        .then(|| tok.to_string())
+}
+
 /// Executes `ah --upgrade`:
-/// - When installed via Homebrew ( macOS / Linux ), delegates to `brew upgrade <tap>/auto-house` and refreshes installed plugins.
-/// - When standalone ( e.g. Windows PowerShell ), checks `configured_github_repo()` Releases API, verifies SHA-256, and replaces binary.
+/// - When installed via Homebrew ( macOS / Linux ), fast-refreshes the tap, delegates to `brew upgrade <tap>/auto-house`, and refreshes installed packs & plugins.
+/// - When standalone ( e.g. Windows PowerShell ), checks `configured_github_repo()` Releases API, verifies SHA-256, replaces binary, and refreshes installed packs & plugins.
 pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeReport> {
     let cur_ver = env!("CARGO_PKG_VERSION").to_string();
     let cur_exe = env::current_exe().context("Failed to locate current `ah` executable")?;
@@ -1538,12 +1621,15 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
                 status: "delegated_brew".to_string(),
                 github_repo: configured_github_repo(),
                 executable: exe_disp,
+                synced_languages: Vec::new(),
                 synced_plugins: Vec::new(),
                 message: format!(
                     "Detected Homebrew installation ( dry-run: would execute `brew upgrade {formula_spec}` )."
                 ),
             });
         }
+
+        refresh_homebrew_tap_fast(&formula_spec);
 
         let mut out = Command::new("brew")
             .args(["upgrade", &formula_spec])
@@ -1568,17 +1654,51 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
         }
         let _ = stop_daemon();
         let new_brew_exe = crate::lang::prefer_stable_exe_path(&cur_exe, &canon_exe);
+        let disk_ver = probe_exe_version(&new_brew_exe);
+        let upgraded = disk_ver
+            .as_deref()
+            .is_some_and(|v| is_semver_strictly_newer(v, &cur_ver));
+        let synced_languages = if upgraded {
+            sync_installed_language_packs_via_exe(&new_brew_exe, custom_plugins_root)
+        } else {
+            Vec::new()
+        };
         let synced_plugins =
             sync_installed_host_plugins_via_exe(&new_brew_exe, custom_plugins_root);
+        let (status, latest_version, message) = if upgraded {
+            let nv = disk_ver.unwrap_or_else(|| cur_ver.clone());
+            (
+                "upgraded".to_string(),
+                Some(nv.clone()),
+                format!(
+                    "Upgraded AutoHouse binary to v{nv} via Homebrew ( `brew upgrade {formula_spec}` )."
+                ),
+            )
+        } else if let Some(dv) = disk_ver {
+            (
+                "up_to_date".to_string(),
+                Some(dv),
+                format!(
+                    "AutoHouse v{cur_ver} is already up to date via Homebrew ( `{formula_spec}` )."
+                ),
+            )
+        } else {
+            (
+                "delegated_brew".to_string(),
+                None,
+                format!("Executed `brew upgrade {formula_spec}` via Homebrew."),
+            )
+        };
         return Ok(UpgradeReport {
             current_version: cur_ver,
-            latest_version: None,
+            latest_version,
             channel: "homebrew".to_string(),
-            status: "delegated_brew".to_string(),
+            status,
             github_repo: configured_github_repo(),
             executable: clean_win_verbatim_path(&new_brew_exe),
+            synced_languages,
             synced_plugins,
-            message: format!("Executed `brew upgrade {formula_spec}` via Homebrew."),
+            message,
         });
     }
 
@@ -1590,6 +1710,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
             status: "unconfigured".to_string(),
             github_repo: None,
             executable: exe_disp,
+            synced_languages: Vec::new(),
             synced_plugins: Vec::new(),
             message: "GitHub repository slot is not configured yet ( set DEFAULT_GITHUB_REPO after creating the GitHub repository, or override via AH_GITHUB_REPO=<owner>/<repo> ).".to_string(),
         });
@@ -1603,6 +1724,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
             status: "offline".to_string(),
             github_repo: Some(repo),
             executable: exe_disp,
+            synced_languages: Vec::new(),
             synced_plugins: Vec::new(),
             message:
                 "Offline mode active ( `AH_OFFLINE=1` ); skipped remote GitHub Releases check."
@@ -1635,6 +1757,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
             status: "up_to_date".to_string(),
             github_repo: Some(repo),
             executable: exe_disp,
+            synced_languages: Vec::new(),
             synced_plugins,
             message: format!("AutoHouse v{cur_ver} is already up to date."),
         });
@@ -1656,6 +1779,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
 
     replace_current_binary_from_archive(&canon_exe, &archive_name, &archive_bytes)?;
     let _ = stop_daemon();
+    let synced_languages = sync_installed_language_packs_via_exe(&canon_exe, custom_plugins_root);
     let synced_plugins = sync_installed_host_plugins_via_exe(&canon_exe, custom_plugins_root);
 
     Ok(UpgradeReport {
@@ -1665,6 +1789,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
         status: "upgraded".to_string(),
         github_repo: Some(repo),
         executable: exe_disp,
+        synced_languages,
         synced_plugins,
         message: format!("Upgraded AutoHouse binary to v{latest_ver}."),
     })

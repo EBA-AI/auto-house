@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 444" width="1080" height="444">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 546" width="1080" height="546">
   <defs>
     <pattern id="mon-dots" width="8" height="8" patternUnits="userSpaceOnUse">
       <rect width="8" height="8" fill="#1a1a1a"/>
@@ -6,10 +6,10 @@
     </pattern>
     <style>.mono { font-family: "Geist Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }</style>
   </defs>
-  <rect width="1080" height="444" fill="#0c0c0c"/>
+  <rect width="1080" height="546" fill="#0c0c0c"/>
 
   <!-- Left Panel: MON Console Primary View ( lg() ) -->
-  <rect x="0" y="0" width="528" height="444" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="0" y="0" width="528" height="546" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
   <rect x="1" y="1" width="518" height="34" fill="url(#mon-dots)"/>
   <line x1="1" y1="35" x2="519" y2="35" stroke="#2e2e2e" stroke-width="1"/>
   <g transform="translate(11,9) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
@@ -17,9 +17,9 @@
   <text x="77.0" y="22" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
   <text x="131.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
   <text x="144.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse Monitor</text>
-  <rect x="270.9" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="295.9" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.9</text>
-  <rect x="443.0" y="9.0" width="65.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="475.5" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">MANAGE →</text>
-  <rect x="519" y="1" width="8" height="442" fill="#1a1a1a"/><line x1="519" y1="1" x2="519" y2="443" stroke="#2e2e2e" stroke-width="1"/><rect x="520" y="1" width="6" height="148" fill="#4b4b4b"/>
+  <rect x="381.0" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="406.0" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.8.0</text>
+  <rect x="437.0" y="9.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="472.5" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">MANAGE →</text>
+  <rect x="519" y="1" width="8" height="544" fill="#1a1a1a"/><line x1="519" y1="1" x2="519" y2="545" stroke="#2e2e2e" stroke-width="1"/><rect x="520" y="1" width="6" height="176" fill="#4b4b4b"/>
 
   <rect x="11" y="45" width="498" height="54" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
   <rect x="11" y="45" width="2" height="54" fill="#00ff66"/>
@@ -37,73 +37,90 @@
   <rect x="11" y="154" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
   <rect x="11" y="154" width="2" height="30" fill="#00ff66"/>
   <rect x="21.0" y="160.0" width="55.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="48.5" y="172.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">HISTORY</text>
-  <text x="83.0" y="173" class="mono" font-size="10.8" font-weight="600" fill="#fafafa">[3] ROUND MODIFICATION HISTORY ( 5 / 30 )</text>
+  <text x="83.0" y="173" class="mono" font-size="10.8" font-weight="600" fill="#fafafa">[3] ROUND MODIFICATION HISTORY ( 8 / 30 )</text>
   <text x="499" y="173" text-anchor="end" class="mono" font-size="10" fill="#8f8f8f">ah -u &lt;ID&gt;</text>
 
-  <rect x="11" y="194" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="215" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="202.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="214.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r5-9c4e10</text><rect x="111.0" y="202.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="214.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><rect x="172.0" y="202.0" width="47.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="195.5" y="214.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#00ff66">LATEST</text><text x="226.0" y="215" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/service/ledger</text><text x="424" y="215" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:03</text><text x="500" y="215" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
-  <rect x="11" y="234" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="255" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="242.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="254.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r4-3b81d2</text><rect x="111.0" y="242.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="254.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><text x="173.0" y="255" class="mono" font-size="10.2" fill="#8f8f8f">2 files · …/service/ledger</text><text x="424" y="255" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">15:37</text><text x="500" y="255" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+48 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-12</tspan></text>
-  <rect x="11" y="274" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="295" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="282.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="294.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r3-7b40d8</text><rect x="111.0" y="282.0" width="31.0" height="18.0" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><text x="126.5" y="294.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#8f8f8f">CLI</text><text x="149.0" y="295" class="mono" font-size="10.2" fill="#8f8f8f">3 files · …/ebaai-server-core</text><text x="424" y="295" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:38</text><text x="500" y="295" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+94 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-16</tspan></text>
-  <rect x="11" y="314" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="335" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="322.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="334.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r2-51fa09</text><rect x="111.0" y="322.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="334.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#88efff</text><text x="173.0" y="335" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/ebaai-server-core</text><text x="424" y="335" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:22</text><text x="500" y="335" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+32 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-4</tspan></text>
-  <rect x="11" y="354" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="375" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="362.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="374.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r1-d310a6</text><rect x="111.0" y="362.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="374.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#88efff</text><text x="173.0" y="375" class="mono" font-size="10.2" fill="#8f8f8f">5 files · …/ebaai-server-core</text><text x="424" y="375" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:10</text><text x="500" y="375" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+126 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#8f8f8f">-0</tspan></text>
+  <rect x="11" y="194" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="215" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="202.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="214.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r8-4a12e8</text><rect x="111.0" y="202.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="214.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><rect x="172.0" y="202.0" width="47.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="195.5" y="214.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#00ff66">LATEST</text><text x="226.0" y="215" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/service/ledger</text><text x="424" y="215" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">18:42</text><text x="500" y="215" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+6 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-2</tspan></text>
+  <rect x="11" y="234" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="255" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="242.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="254.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r7-8c04b1</text><rect x="111.0" y="242.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="254.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><text x="173.0" y="255" class="mono" font-size="10.2" fill="#8f8f8f">2 files · …/service/ledger</text><text x="424" y="255" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:58</text><text x="500" y="255" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+19 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-5</tspan></text>
+  <rect x="11" y="274" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="295" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="282.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="294.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r6-1f92c7</text><rect x="111.0" y="282.0" width="31.0" height="18.0" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><text x="126.5" y="294.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#8f8f8f">CLI</text><text x="149.0" y="295" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/ebaai-server-core</text><text x="424" y="295" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:19</text><text x="500" y="295" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+14 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-3</tspan></text>
+  <rect x="11" y="314" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="335" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="322.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="334.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r5-9c4e10</text><rect x="111.0" y="322.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="334.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><text x="173.0" y="335" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/service/ledger</text><text x="424" y="335" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">17:03</text><text x="500" y="335" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+3 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-1</tspan></text>
+  <rect x="11" y="354" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="375" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="362.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="374.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r4-3b81d2</text><rect x="111.0" y="362.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="374.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#691046</text><text x="173.0" y="375" class="mono" font-size="10.2" fill="#8f8f8f">2 files · …/service/ledger</text><text x="424" y="375" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">15:37</text><text x="500" y="375" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+48 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-12</tspan></text>
+  <rect x="11" y="394" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="415" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="402.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="414.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r3-7b40d8</text><rect x="111.0" y="402.0" width="31.0" height="18.0" fill="#242424" stroke="#2e2e2e" stroke-width="1"/><text x="126.5" y="414.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#8f8f8f">CLI</text><text x="149.0" y="415" class="mono" font-size="10.2" fill="#8f8f8f">3 files · …/ebaai-server-core</text><text x="424" y="415" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:38</text><text x="500" y="415" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+94 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-16</tspan></text>
+  <rect x="11" y="434" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="455" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="442.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="454.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r2-51fa09</text><rect x="111.0" y="442.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="454.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#88efff</text><text x="173.0" y="455" class="mono" font-size="10.2" fill="#8f8f8f">1 file · …/ebaai-server-core</text><text x="424" y="455" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:22</text><text x="500" y="455" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+32 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#ed5a5a">-4</tspan></text>
+  <rect x="11" y="474" width="498" height="34" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="20" y="495" class="mono" font-size="9.8" fill="#00ff66">▶</text><rect x="34.0" y="482.0" width="71.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="69.5" y="494.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">r1-d310a6</text><rect x="111.0" y="482.0" width="55.0" height="18.0" fill="#0b1f2a" stroke="#164e63" stroke-width="1"/><text x="138.5" y="494.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#38bdf8">#88efff</text><text x="173.0" y="495" class="mono" font-size="10.2" fill="#8f8f8f">5 files · …/ebaai-server-core</text><text x="424" y="495" text-anchor="end" class="mono" font-size="9.8" fill="#6a6a6a">13:10</text><text x="500" y="495" text-anchor="end" class="mono" font-size="10.4" font-weight="700" fill="#54d483">+126 <tspan fill="#8f8f8f" font-weight="400">/</tspan> <tspan fill="#8f8f8f">-0</tspan></text>
 
   <!-- Right Panel: MON Console MANAGE Sub-View ( renderExtensionsSubView() ) -->
-  <rect x="552" y="0" width="528" height="444" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="552" y="0" width="528" height="546" fill="#161616" stroke="#2e2e2e" stroke-width="1"/>
   <rect x="553" y="1" width="518" height="34" fill="url(#mon-dots)"/>
   <line x1="553" y1="35" x2="1071" y2="35" stroke="#2e2e2e" stroke-width="1"/>
   <g transform="translate(563,9) scale(0.0703125)"><rect width="256" height="256" fill="#fafafa"/><path fill-rule="evenodd" clip-rule="evenodd" d="M59 65H191L215 89V191H65L41 167V137L65 113H173V89H59V65ZM83 137V161H173V137H83Z" fill="#0c0c0c"/></g>
   <rect x="588.0" y="9.0" width="33.0" height="18.0" fill="#00ff66"/><text x="604.5" y="21.68" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0c0c0c">MON</text>
   <text x="629.0" y="22" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
   <text x="683.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
-  <text x="696.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Language Packs &amp; Host Plugins</text>
-  <rect x="906.4" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="931.4" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.9</text>
+  <text x="696.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Update, Packs &amp; Plugins</text>
+  <rect x="933.0" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="958.0" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.8.0</text>
   <rect x="989.0" y="9.0" width="71.0" height="18.0" fill="#0d2616" stroke="#00b347" stroke-width="1"/><text x="1024.5" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#00ff66">← MONITOR</text>
-  <rect x="1071" y="1" width="8" height="442" fill="#1a1a1a"/><line x1="1071" y1="1" x2="1071" y2="443" stroke="#2e2e2e" stroke-width="1"/><rect x="1072" y="1" width="6" height="132" fill="#4b4b4b"/>
+  <rect x="1071" y="1" width="8" height="544" fill="#1a1a1a"/><line x1="1071" y1="1" x2="1071" y2="545" stroke="#2e2e2e" stroke-width="1"/><rect x="1072" y="1" width="6" height="162" fill="#4b4b4b"/>
 
-  <rect x="563" y="45" width="498" height="30" fill="#0d2215" stroke="#22683b" stroke-width="1"/>
-  <rect x="563" y="45" width="2" height="30" fill="#54d483"/>
-  <text x="573" y="64" class="mono" font-size="10.3" fill="#54d483">✓ Synced [py] offline wheel &amp; updated Antigravity rules.</text>
-  <rect x="1030.0" y="51.0" width="21.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="1040.5" y="63.67" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#fafafa">×</text>
+  <!-- [1] AUTOHOUSE UPDATE -->
+  <rect x="563" y="45" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="45" width="2" height="30" fill="#00ff66"/>
+  <rect x="573.0" y="51.0" width="49.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="597.5" y="63.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">UPDATE</text>
+  <text x="629.0" y="64" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[1] AUTOHOUSE UPDATE ( ah --upgrade )</text>
 
-  <rect x="563" y="82" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
-  <rect x="563" y="82" width="2" height="30" fill="#00ff66"/>
-  <rect x="573.0" y="88.0" width="43.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="594.5" y="100.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">PACKS</text>
-  <text x="623.0" y="101" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[1] LANGUAGE SUPPORT PACKS ( ah -l / ah --purge &lt;lang&gt; )</text>
+  <rect x="563" y="81" width="498" height="98" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="81" width="2" height="98" fill="#00ff66"/>
+  <rect x="573.0" y="90.0" width="27.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="586.5" y="102.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#00ff66">ah</text>
+  <text x="607.0" y="103" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse</text>
+  <rect x="677.0" y="90.0" width="105.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="729.5" y="102.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">ACTIVE · v0.8.0</text>
+  <rect x="943.0" y="90.0" width="108.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="997.0" y="102.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">CHECK &amp; UPGRADE</text>
+  <text x="573" y="124" class="mono" font-size="10.2" fill="#aeaeae">Upgrades ah binary and automatically refreshes installed packs &amp; plugins</text>
+  <line x1="573" y1="133" x2="1051" y2="133" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="150" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">CHANNEL</text><text x="645" y="150" class="mono" font-size="10" fill="#aeaeae">Homebrew ( brew upgrade eba-ai/tap/auto-house )</text>
+  <text x="573" y="167" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">BINARY</text><text x="645" y="167" class="mono" font-size="10" fill="#aeaeae">/opt/homebrew/bin/ah</text>
 
-  <rect x="563" y="119" width="498" height="132" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
-  <rect x="563" y="119" width="2" height="132" fill="#00ff66"/>
-  <rect x="573.0" y="128.0" width="27.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="586.5" y="140.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#00ff66">py</text>
-  <text x="607.0" y="141" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Python</text>
-  <rect x="655.7" y="128.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="714.2" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.9</text>
-  <rect x="924.0" y="128.0" width="79.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="963.5" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PYTHON</text>
-  <rect x="1008.0" y="128.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
-  <text x="573" y="162" class="mono" font-size="10.2" fill="#aeaeae">AST scanner, call tree, scoped editor, PEP 8/440/621 &amp; Ruff/Basedpyright...</text>
-  <line x1="573" y1="171" x2="1051" y2="171" stroke="#2e2e2e" stroke-width="1"/>
-  <text x="573" y="187" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">MARKERS</text><text x="645" y="187" class="mono" font-size="10" fill="#aeaeae">.py, .pyi · pyproject.toml, setup.py, requirements.txt</text>
-  <text x="573" y="204" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">PYTHON</text><text x="645" y="204" class="mono" font-size="10" fill="#aeaeae">…/miniforge3/bin/python3 · …/ledger/.venv/bin/python</text>
-  <text x="573" y="221" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">PACKAGE</text><text x="645" y="221" class="mono" font-size="10" fill="#aeaeae">auto-house ( from auto_house import ah ) · offline wheel · inje...</text>
-  <text x="573" y="238" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">CHECKERS</text><text x="645" y="238" class="mono" font-size="10" fill="#aeaeae">ruff: …/packs/py/tools/bin/ruff · basedpyright: …/tools/bin/bas...</text>
+  <!-- [2] LANGUAGE SUPPORT PACKS -->
+  <rect x="563" y="187" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="187" width="2" height="30" fill="#00ff66"/>
+  <rect x="573.0" y="193.0" width="43.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="594.5" y="205.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">PACKS</text>
+  <text x="623.0" y="206" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[2] LANGUAGE SUPPORT PACKS ( ah -l / ah --purge &lt;lang&gt; )</text>
 
-  <rect x="563" y="259" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
-  <rect x="563" y="259" width="2" height="30" fill="#00ff66"/>
-  <rect x="573.0" y="265.0" width="43.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="594.5" y="277.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">HOSTS</text>
-  <text x="623.0" y="278" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[2] AI HOST PLUGINS ( ah -p / ah --purge &lt;host&gt; )</text>
+  <rect x="563" y="223" width="498" height="132" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="223" width="2" height="132" fill="#00ff66"/>
+  <rect x="573.0" y="232.0" width="27.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="586.5" y="244.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#00ff66">py</text>
+  <text x="607.0" y="245" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Python</text>
+  <rect x="655.7" y="232.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="714.2" y="244.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.8.0</text>
+  <rect x="934.0" y="232.0" width="69.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="968.5" y="244.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">REINSTALL</text>
+  <rect x="1008.0" y="232.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="244.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
+  <text x="573" y="266" class="mono" font-size="10.2" fill="#aeaeae">AST scanner, call tree, scoped editor, PEP 8/440/621 &amp; Ruff/Basedpyright...</text>
+  <line x1="573" y1="275" x2="1051" y2="275" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="291" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">MARKERS</text><text x="645" y="291" class="mono" font-size="10" fill="#aeaeae">.py, .pyi · pyproject.toml, setup.py, requirements.txt</text>
+  <text x="573" y="308" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">PYTHON</text><text x="645" y="308" class="mono" font-size="10" fill="#aeaeae">…/miniforge3/bin/python3 · …/ledger/.venv/bin/python</text>
+  <text x="573" y="325" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">PACKAGE</text><text x="645" y="325" class="mono" font-size="10" fill="#aeaeae">auto-house ( from auto_house import ah ) · offline wheel · inje...</text>
+  <text x="573" y="342" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">CHECKERS</text><text x="645" y="342" class="mono" font-size="10" fill="#aeaeae">ruff: …/packs/py/tools/bin/ruff · basedpyright: …/tools/bin/bas...</text>
 
-  <rect x="563" y="296" width="498" height="98" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
-  <rect x="563" y="296" width="2" height="98" fill="#00ff66"/>
-  <text x="573" y="318" class="mono" font-size="11.2" font-weight="600" fill="#fafafa">Google Antigravity</text>
-  <text x="702.0" y="318" class="mono" font-size="10.2" fill="#8f8f8f">( antigravity )</text>
-  <rect x="801.5" y="305.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="860.0" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.9</text>
-  <rect x="924.0" y="305.0" width="79.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="963.5" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PLUGIN</text>
-  <rect x="1008.0" y="305.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
-  <text x="573" y="339" class="mono" font-size="10.2" fill="#aeaeae">MCP server, MON Console, PreToolUse/Stop lifecycle gates, and dynamic...</text>
-  <line x1="573" y1="348" x2="1051" y2="348" stroke="#2e2e2e" stroke-width="1"/>
-  <text x="573" y="365" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">DIRECTORY</text><text x="645" y="365" class="mono" font-size="10" fill="#aeaeae">~/.gemini/config/plugins/auto-house</text>
-  <text x="573" y="382" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">STANDARDS</text><text x="645" y="382" class="mono" font-size="10" fill="#aeaeae">Synced language packs: py</text>
+  <!-- [3] AI HOST PLUGINS -->
+  <rect x="563" y="363" width="498" height="30" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="363" width="2" height="30" fill="#00ff66"/>
+  <rect x="573.0" y="369.0" width="43.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="594.5" y="381.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#00ff66">HOSTS</text>
+  <text x="623.0" y="382" class="mono" font-size="10.5" font-weight="600" fill="#fafafa">[3] AI HOST PLUGINS ( ah -p / ah --purge &lt;host&gt; )</text>
 
-  <rect x="563" y="403" width="498" height="30" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
-  <text x="573" y="422" class="mono" font-size="10" fill="#8f8f8f">HOME</text>
-  <rect x="607.0" y="409.0" width="84.0" height="18.0" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="649.0" y="421.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#fafafa">~/.autohouse</text>
-  <text x="698.0" y="422" class="mono" font-size="10" fill="#6a6a6a">·</text>
-  <text x="709.0" y="422" class="mono" font-size="10" fill="#8f8f8f">GITHUB</text>
-  <rect x="751.3" y="409.0" width="113.0" height="18.0" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="807.8" y="421.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#fafafa">eba-ai/auto-house</text>
+  <rect x="563" y="399" width="498" height="98" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <rect x="563" y="399" width="2" height="98" fill="#00ff66"/>
+  <text x="573" y="421" class="mono" font-size="11.2" font-weight="600" fill="#fafafa">Google Antigravity</text>
+  <text x="702.0" y="421" class="mono" font-size="10.2" fill="#8f8f8f">( antigravity )</text>
+  <rect x="805.0" y="408.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="863.5" y="420.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.8.0</text>
+  <rect x="934.0" y="408.0" width="69.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="968.5" y="420.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">REINSTALL</text>
+  <rect x="1008.0" y="408.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="420.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
+  <text x="573" y="442" class="mono" font-size="10.2" fill="#aeaeae">MCP server, MON Console, PreToolUse/Stop lifecycle gates, and dynamic...</text>
+  <line x1="573" y1="451" x2="1051" y2="451" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="468" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">DIRECTORY</text><text x="645" y="468" class="mono" font-size="10" fill="#aeaeae">~/.gemini/config/plugins/auto-house</text>
+  <text x="573" y="485" class="mono" font-size="10" font-weight="600" fill="#6a6a6a">STANDARDS</text><text x="645" y="485" class="mono" font-size="10" fill="#aeaeae">Synced language packs: py</text>
+
+  <rect x="563" y="505" width="498" height="30" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/>
+  <text x="573" y="524" class="mono" font-size="10" fill="#8f8f8f">HOME</text>
+  <rect x="607.0" y="511.0" width="84.0" height="18.0" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="649.0" y="523.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#fafafa">~/.autohouse</text>
+  <text x="698.0" y="524" class="mono" font-size="10" fill="#6a6a6a">·</text>
+  <text x="709.0" y="524" class="mono" font-size="10" fill="#8f8f8f">GITHUB</text>
+  <rect x="751.3" y="511.0" width="113.0" height="18.0" fill="#1a1a1a" stroke="#2e2e2e" stroke-width="1"/><text x="807.8" y="523.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#fafafa">eba-ai/auto-house</text>
 </svg>

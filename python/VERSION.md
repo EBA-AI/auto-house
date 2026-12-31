@@ -1,5 +1,8 @@
 # Version History
 
+## 0.8.0
+- Synchronized `@ah` runtime package version with AutoHouse `v0.8.0`.
+
 ## 0.7.9
 - Synchronized `@ah` runtime package version with AutoHouse `v0.7.9`.
 

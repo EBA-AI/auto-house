@@ -1202,6 +1202,9 @@ pub fn format_upgrade_compact(rep: &UpgradeReport) -> String {
     if let Some(lat) = &rep.latest_version {
         let _ = writeln!(out, "  latest_version: {lat}");
     }
+    if !rep.synced_languages.is_empty() {
+        let _ = writeln!(out, "  synced_languages: {}", rep.synced_languages.join(", "));
+    }
     if !rep.synced_plugins.is_empty() {
         let _ = writeln!(out, "  synced_plugins: {}", rep.synced_plugins.join(", "));
     }

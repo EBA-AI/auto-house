@@ -638,11 +638,6 @@ fn seal_round_for_conv_inner(
             }
         }
 
-        // Enforce optional `-f` / `--final` sequential audit lock BEFORE quality gates mutate spacing!
-        for audit_root in &final_audit_roots_checked {
-            crate::final_audit::verify_final_audit_gate(audit_root)?;
-        }
-
         let mut py_roots_to_check: Vec<String> = Vec::new();
         for entry in pre_staging.entries.values() {
             if entry_matches_conv(entry, cid_opt, claim_roots) {
@@ -656,7 +651,7 @@ fn seal_round_for_conv_inner(
             }
         }
 
-        // If standalone `ah -n` is invoked inside a managed project directory with 0 staged AutoHouse files,
+        // If standalone `ah -n` is invoked inside a managed project directory with 0 matching staged files,
         // still run the project quality & shared-FS Git health gate on the current directory.
         if py_roots_to_check.is_empty()
             && cid_opt.is_none()
@@ -664,6 +659,15 @@ fn seal_round_for_conv_inner(
             && let Some(py_root) = crate::lang::detect_managed_project_root(&cwd)
         {
             py_roots_to_check.push(py_root);
+        }
+
+        for py_root in &py_roots_to_check {
+            push_audit_root(PathBuf::from(py_root));
+        }
+
+        // Enforce optional `-f` / `--final` sequential audit lock BEFORE quality gates mutate spacing!
+        for audit_root in &final_audit_roots_checked {
+            crate::final_audit::verify_final_audit_gate(audit_root)?;
         }
 
         for py_root in &py_roots_to_check {

@@ -1059,11 +1059,12 @@ pub fn refresh_completed_final_audit_snapshot(project_root: &Path) {
 
     for (key, sess) in &mut store.sessions {
         let sp = Path::new(key.as_str());
-        if (tp.starts_with(sp) || sp.starts_with(tp))
+        if sess.status == FinalAuditStatus::CompletedClean
+            && sess.pass_mode == FinalPassMode::CleanRoom
+            && (tp.starts_with(sp) || sp.starts_with(tp))
             && sp.is_dir()
             && let Ok(live_meta) = discover_auditable_meta_only(sp)
         {
-            sess.status = FinalAuditStatus::CompletedClean;
             sess.next_file_idx = live_meta.len();
             sess.next_part_idx = 0;
             sess.files = live_meta;

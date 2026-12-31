@@ -3,7 +3,7 @@ class AutoHouse < Formula
   GITHUB_REPO = "eba-ai/auto-house".freeze
 
   homepage "https://github.com/#{GITHUB_REPO}"
-  version "0.7.9"
+  version "0.8.0"
   license :cannot_represent # MITNC-1.1 ( see LICENSE )
 
   # Template checksum slots ( populated from release `.sha256` sidecars when syncing to `eba-ai/homebrew-tap` )

@@ -2,7 +2,11 @@
 
 [← Back Home](../README.md)
 
-## v0.7.9 ( Current )
+## v0.8.0 ( Current )
+
+- **`MANAGE` Console Full-Stack Self-Upgrade Card & `REINSTALL` Lifecycle Labels**: Added `[1] AUTOHOUSE UPDATE ( ah --upgrade )` to `MON Console -> MANAGE` with on-demand `CHECK & UPGRADE` ( zero background GitHub polling, `< 1s` targeted Homebrew tap Git refresh before `brew upgrade`, automatic offline `.whl` & host-plugin refresh across installed packs and plugins, and explicit `DISK vX.Y.Z · RELOAD MCP` activation telemetry ), renamed post-install action labels on `[2] LANGUAGE SUPPORT PACKS` and `[3] AI HOST PLUGINS` from `SYNC PYTHON` / `SYNC PLUGIN` to `REINSTALL` ( while keeping `INSTALL` when uninstalled ), and hardened standalone `ah -n` `cwd`-fallback `-f` gate verification before quality-gate snapshot refreshes.
+
+## v0.7.9
 
 - **Tap-Qualified Homebrew Self-Upgrade ( `ah --upgrade` )**: Resolved `Formulae found in multiple taps` conflicts when multiple Homebrew taps define `auto-house` by reading `<Cellar>/auto-house/<ver>/INSTALL_RECEIPT.json` ( `source.tap` ) or deriving `<owner>/tap/auto-house` ( e.g. `eba-ai/tap/auto-house` ) during `ah --upgrade`, with automatic bare-formula fallback when custom tap names differ.
 

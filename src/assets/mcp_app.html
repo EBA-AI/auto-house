@@ -217,10 +217,13 @@ button, code, pre {
 .ah-hdr-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
   max-width: 46%;
   height: 18px;
+}
+.ah-card.is-monitor .ah-hdr-right {
+  max-width: none;
 }
 .ah-cli {
   height: 18px;
@@ -281,6 +284,10 @@ button, code, pre {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+}
+.ah-nav-btn {
+  min-width: 71px;
+  box-sizing: border-box;
 }
 .ah-nav-btn .ah-opt-glyph,
 .ah-mini-btn .ah-opt-glyph,
@@ -1307,22 +1314,27 @@ var TR = {
   standby: "STANDBY",
   filesUnit: "files",
   langsTitle: "[2] INSTALLED LANGUAGE PACKS",
-  extTitleSub: "Language Packs & Host Plugins",
+  extTitleSub: "Update, Packs & Plugins",
   extNavBtn: "MANAGE →",
   backNavBtn: "← MONITOR",
   noneInstalled: "NONE",
-  extLangsSection: "[1] LANGUAGE SUPPORT PACKS ( ah -l / ah --purge <lang> )",
-  extPluginsSection: "[2] AI HOST PLUGINS ( ah -p / ah --purge <host> )",
+  extUpdateSection: "[1] AUTOHOUSE UPDATE ( ah --upgrade )",
+  extLangsSection: "[2] LANGUAGE SUPPORT PACKS ( ah -l / ah --purge <lang> )",
+  extPluginsSection: "[3] AI HOST PLUGINS ( ah -p / ah --purge <host> )",
+  extActive: ver => ver ? `ACTIVE · v${ver}` : "ACTIVE",
+  extUpToDate: ver => ver ? `UP TO DATE · v${ver}` : "UP TO DATE",
+  extReloadMcp: ver => `DISK v${ver} · RELOAD MCP`,
   extInstalled: ver => ver ? `INSTALLED · v${ver}` : "INSTALLED",
   extAvailable: ver => ver ? `AVAILABLE · v${ver}` : "AVAILABLE",
   extNotInstalled: ver => ver ? `NOT INSTALLED · v${ver}` : "NOT INSTALLED",
+  btnCheckUpgrade: "CHECK & UPGRADE",
   btnInstallLang: code => `INSTALL ( ah -l ${code} )`,
-  btnSyncPython: "SYNC PYTHON",
   btnInstallPlugin: host => `INSTALL ( ah -p ${host} )`,
-  btnSyncPlugin: "SYNC PLUGIN",
+  btnReinstall: "REINSTALL",
   btnPurge: "PURGE",
   btnConfirmPurge: "CONFIRM PURGE?",
   btnCancel: "CANCEL",
+  upgradeBusyMsg: "Checking release channel & upgrading AutoHouse binary...",
   extBusyMsg: "Applying extension changes & syncing runtime environment...",
   roundsTitle: (cnt, max) => `[3] ROUND MODIFICATION HISTORY ( ${cnt} / ${max} )`,
   pendingBadge: n => `UNSEALED: ${n}`,
@@ -1353,6 +1365,7 @@ var dg = window.__AH_VIEW_KIND__ || "monitor",
     manageBusyKey = null,
     manageNotice = null,
     manageErr = null,
+    lastUpgradeReport = null,
     optCanvas = null,
     optProbe = null,
     optResizeObs = null,
@@ -1362,7 +1375,7 @@ var dg = window.__AH_VIEW_KIND__ || "monitor",
     cardMountMs = Date.now(),
     gateProbeTimer = null,
     hardStopTimer = null,
-    nt = new Va({ name: "AutoHouse", version: "0.7.9" }, {}, { autoResize: dg !== "monitor" });
+    nt = new Va({ name: "AutoHouse", version: "0.8.0" }, {}, { autoResize: dg !== "monitor" });
 
 function N(e) {
   return e == null ? "" : String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1543,6 +1556,9 @@ window.__ahManageExt = async function(action, target) {
     } else if (res && res.structuredContent) {
       if (res.structuredContent.poll_sig) {
         lastServerSig = res.structuredContent.poll_sig;
+      }
+      if (res.structuredContent.upgrade_report) {
+        lastUpgradeReport = res.structuredContent.upgrade_report;
       }
       _e = res.structuredContent;
       lastPollSig = JSON.stringify(res.structuredContent);
@@ -2137,7 +2153,7 @@ function statusBadgeClass(st) {
 function renderExtensionsSubView(e) {
   let tr = TR,
       cat = (e && e.catalog) || {},
-      ver = (e && e.version) || cat.version || "0.7.9",
+      ver = (e && e.version) || cat.version || "0.8.0",
       langs = Array.isArray(cat.languages) && cat.languages.length > 0 ? cat.languages : [{
         code: "py",
         name: "Python",
@@ -2162,10 +2178,11 @@ function renderExtensionsSubView(e) {
         summary: "MCP server, MON Console, PreToolUse/Stop lifecycle gates, and dynamic language AGENTS.md"
       }],
       disabledAttr = manageBusyKey ? " disabled" : "",
+      busyTxt = manageBusyKey && manageBusyKey.startsWith("upgrade_base:") ? tr.upgradeBusyMsg : tr.extBusyMsg,
       parts = [];
 
   if (manageBusyKey) {
-    parts.push(`<div class="tui-live-block"><div class="tui-status-line">${renderPixelWave()}<span class="tui-status-txt" data-tip-body="${N(tr.extBusyMsg)}">${N(tr.extBusyMsg)}</span></div></div>`);
+    parts.push(`<div class="tui-live-block"><div class="tui-status-line">${renderPixelWave()}<span class="tui-status-txt" data-tip-body="${N(busyTxt)}">${N(busyTxt)}</span></div></div>`);
   }
   if (manageErr) {
     parts.push(`<div class="err-box">${N(manageErr)}</div>`);
@@ -2173,6 +2190,45 @@ function renderExtensionsSubView(e) {
   if (manageNotice) {
     parts.push(`<div class="ext-notice"><span class="ext-notice-txt" data-tip-head="NOTICE" data-tip-body="${N(manageNotice)}">✓ ${N(manageNotice)}</span><button type="button" class="ah-mini-btn" onclick="window.__ahDismissNotice()"><span class="ah-opt-glyph" data-opt="self">×</span></button></div>`);
   }
+
+  let baseChan = cat.install_channel || (lastUpgradeReport && lastUpgradeReport.channel) || "standalone",
+      baseChanDesc = baseChan === "homebrew"
+        ? `Homebrew ( brew upgrade ${cat.homebrew_formula || "eba-ai/tap/auto-house"} )`
+        : `Standalone Release ( GitHub SHA-256 verified${cat.github_repo ? " · " + cat.github_repo : ""} )`,
+      rawBaseExe = String(cat.executable || (lastUpgradeReport && lastUpgradeReport.executable) || "ah"),
+      shortBaseExe = fg(rawBaseExe),
+      baseExeForce = rawBaseExe && shortBaseExe !== rawBaseExe ? ` data-tip-force="1"` : "",
+      baseSummary = "Upgrades ah binary and automatically refreshes installed packs & plugins",
+      upStatus = lastUpgradeReport && lastUpgradeReport.status,
+      upVer = lastUpgradeReport && lastUpgradeReport.latest_version,
+      baseBadgeHtml = upStatus === "upgraded" && upVer
+        ? B("badge badge-warn", tr.extReloadMcp(upVer))
+        : (upStatus === "up_to_date"
+            ? B("badge badge-ok", tr.extUpToDate(upVer || ver))
+            : B("badge badge-ok", tr.extActive(ver))),
+      reloadRowHtml = upStatus === "upgraded" && upVer
+        ? `<div class="ext-meta-row"><span class="ext-meta-key">STATUS</span><span class="ext-meta-val" style="color:var(--oc-ok)" data-tip-head="STATUS" data-tip-body="${N(`Upgraded to v${upVer} on disk — reload MCP servers or restart IDE to activate v${upVer}`)}">${N(`Upgraded to v${upVer} on disk — reload MCP servers or restart IDE to activate`)}</span></div>`
+        : "";
+
+  parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "UPDATE", "self")}${O("strong-id", tr.extUpdateSection, "cap", "UPDATE")}</div></div>`);
+  parts.push(
+    `<div class="ext-card is-installed">` +
+      `<div class="ext-top">` +
+        `<div class="ext-title-row">` +
+          `<span class="lang-pill"><span class="ah-opt-glyph" data-opt="self">ah</span></span>` +
+          O("strong-id", "AutoHouse") +
+          baseBadgeHtml +
+        `</div>` +
+        `<div class="ext-actions"><button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahManageExt('upgrade_base', 'ah')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnCheckUpgrade)}</span></button></div>` +
+      `</div>` +
+      `<div class="ext-desc" data-tip-head="AutoHouse" data-tip-body="${N(baseSummary)}">${N(baseSummary)}</div>` +
+      `<div class="ext-meta-grid">` +
+        `<div class="ext-meta-row"><span class="ext-meta-key">CHANNEL</span><span class="ext-meta-val" data-tip-head="CHANNEL" data-tip-body="${N(baseChanDesc)}">${N(baseChanDesc)}</span></div>` +
+        `<div class="ext-meta-row"><span class="ext-meta-key">BINARY</span><span class="ext-meta-val" data-tip-head="BINARY" data-tip-body="${N(rawBaseExe)}"${baseExeForce}>${N(shortBaseExe)}</span></div>` +
+        reloadRowHtml +
+      `</div>` +
+    `</div>`
+  );
 
   parts.push(`<div class="sub-header"><div class="sub-left">${B("badge", "PACKS", "self")}${O("strong-id", tr.extLangsSection, "cap", "PACKS")}</div></div>`);
 
@@ -2204,7 +2260,7 @@ function renderExtensionsSubView(e) {
     } else if (askingPurge) {
       btnsHtml = `<button type="button" class="ah-act-btn is-danger-fill"${disabledAttr} onclick="window.__ahManageExt('purge_language', '${J(l.code)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnConfirmPurge)}</span></button><button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahCancelPurge()"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnCancel)}</span></button>`;
     } else {
-      btnsHtml = `<button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahManageExt('install_language', '${J(l.code)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnSyncPython)}</span></button><button type="button" class="ah-act-btn is-danger"${disabledAttr} onclick="window.__ahAskPurge('${J(pKey)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnPurge)}</span></button>`;
+      btnsHtml = `<button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahManageExt('install_language', '${J(l.code)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnReinstall)}</span></button><button type="button" class="ah-act-btn is-danger"${disabledAttr} onclick="window.__ahAskPurge('${J(pKey)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnPurge)}</span></button>`;
     }
 
     parts.push(
@@ -2247,7 +2303,7 @@ function renderExtensionsSubView(e) {
     } else if (askingPurge) {
       btnsHtml = `<button type="button" class="ah-act-btn is-danger-fill"${disabledAttr} onclick="window.__ahManageExt('purge_plugin', '${J(p.host)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnConfirmPurge)}</span></button><button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahCancelPurge()"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnCancel)}</span></button>`;
     } else {
-      btnsHtml = `<button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahManageExt('install_plugin', '${J(p.host)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnSyncPlugin)}</span></button><button type="button" class="ah-act-btn is-danger"${disabledAttr} onclick="window.__ahAskPurge('${J(pKey)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnPurge)}</span></button>`;
+      btnsHtml = `<button type="button" class="ah-act-btn"${disabledAttr} onclick="window.__ahManageExt('install_plugin', '${J(p.host)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnReinstall)}</span></button><button type="button" class="ah-act-btn is-danger"${disabledAttr} onclick="window.__ahAskPurge('${J(pKey)}')"><span class="ah-opt-glyph" data-opt="cap">${N(tr.btnPurge)}</span></button>`;
     }
 
     parts.push(
@@ -2435,7 +2491,7 @@ function en() {
 
   let isMon = t === "monitor",
       monTitle = isMon && monitorSubView === "extensions" ? tr.extTitleSub : titleText,
-      verStr = "v" + ((_e && _e.version) || "0.7.9"),
+      verStr = "v" + ((_e && _e.version) || "0.8.0"),
       verBadgeHtml = isMon
         ? `<span class="ah-ver-badge"><span class="ah-opt-glyph" data-opt="self">${N(verStr)}</span></span>`
         : "",
@@ -2444,13 +2500,13 @@ function en() {
   let rightHdr = tt
     ? `${renderPixelWave()}<span class="oc-live-tag" data-opt="cap">${N(tr.runningTag)}</span>`
     : isMon
-      ? `<button type="button" class="ah-nav-btn${monitorSubView === "extensions" ? " is-active" : ""}" onclick="window.__ahSetMonView('${monitorSubView === "extensions" ? "main" : "extensions"}')"><span class="ah-opt-glyph" data-opt="cap">${N(monitorSubView === "extensions" ? tr.backNavBtn : tr.extNavBtn)}</span></button>`
+      ? `${verBadgeHtml}<button type="button" class="ah-nav-btn${monitorSubView === "extensions" ? " is-active" : ""}" onclick="window.__ahSetMonView('${monitorSubView === "extensions" ? "main" : "extensions"}')"><span class="ah-opt-glyph" data-opt="cap">${N(monitorSubView === "extensions" ? tr.backNavBtn : tr.extNavBtn)}</span></button>`
       : `<code class="ah-cli" data-tip-head="COMMAND" data-tip-body="${N(fullCliCmd)}"${cliForce}><span class="ah-opt-glyph" data-opt="cap">${N(cliCmd)}</span></code>`;
 
   let flagClasses = "ah-flag" + (isErr ? " is-err" : "");
   let cardClass = "ah-card" + (isMon ? " is-monitor" : "");
 
-  e.innerHTML = `<div class="${cardClass}"><div class="ah-hdr"><div class="ah-hdr-left">${AH_LOGO_SVG}<span class="${flagClasses}"><span class="ah-opt-glyph" data-opt="self">${N(n.flag)}</span></span><span class="ah-heading" data-tip-head="${N(n.flag)}" data-tip-body="${N(n.mode + " · " + monTitle)}"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode${isErr ? " is-err" : ""}">${N(n.mode)}</span><span class="ah-sep">·</span><span class="ah-title">${N(monTitle)}</span></span></span>${verBadgeHtml}</div><div class="ah-hdr-right">${rightHdr}</div></div><div class="ah-body">${bodyHtml}</div></div>`;
+  e.innerHTML = `<div class="${cardClass}"><div class="ah-hdr"><div class="ah-hdr-left">${AH_LOGO_SVG}<span class="${flagClasses}"><span class="ah-opt-glyph" data-opt="self">${N(n.flag)}</span></span><span class="ah-heading" data-tip-head="${N(n.flag)}" data-tip-body="${N(n.mode + " · " + monTitle)}"><span class="ah-heading-inner" data-opt="cap"><span class="ah-mode${isErr ? " is-err" : ""}">${N(n.mode)}</span><span class="ah-sep">·</span><span class="ah-title">${N(monTitle)}</span></span></span></div><div class="ah-hdr-right">${rightHdr}</div></div><div class="ah-body">${bodyHtml}</div></div>`;
 
   scheduleOpticalAlignment();
 }

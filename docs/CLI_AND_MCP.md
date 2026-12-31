@@ -18,11 +18,11 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 | `ah -n [NOTE]` | `ah_end` / `@ah_round` | `<agent-embed>` `-n` | Seal modification round into 30-round history ( runs quality & Git auto-heal gates when a language pack is active ) |
 | `ah -u [<ID>] [--force]` | `ah_undo` | Console `HISTORY` | List latest 30 persistent modification rounds or roll back workspace files to prior to `<ID>` |
 | `ah -i` | `ah_installed` | Console `[2]` Pill | Query currently installed language support packs |
-| `ah -l [<LANG>] [PY_SCOPE]` | `ah_language` | Console `MANAGE` | List extensions catalog or install/sync a language pack, offline wheel & isolated checkers |
-| `ah -p [<HOST>]` | `ah_plugin` | Console `MANAGE` | List or install/sync an AI host plugin bundle ( e.g. `antigravity` ) |
+| `ah -l [<LANG>] [PY_SCOPE]` | `ah_language` | Console `MANAGE` | List extensions catalog or install/reinstall a language pack, offline wheel & isolated checkers |
+| `ah -p [<HOST>]` | `ah_plugin` | Console `MANAGE` | List or install/reinstall an AI host plugin bundle ( e.g. `antigravity` ) |
 | `ah --monitor` | `ah_monitor` | Side-Pane `MON` | Output or render live memory daemon, installed packs & 30-round diff history |
 | `ah --status` / `-m <MB>` / `--stop` | `ah_daemon` | Console `[1]` Gauge | Query resident SHA-256 cache telemetry, resize memory cap ( default `800 MB` ), or stop daemon ( auto-exits after `45m` idle ) |
-| `ah --upgrade` | `ah_upgrade` | CLI / MCP Report | Self-upgrade `ah` via Homebrew or SHA-256-verified GitHub Releases |
+| `ah --upgrade` | `ah_upgrade` | Console `MANAGE` | Self-upgrade `ah` via Homebrew or SHA-256-verified GitHub Releases & refresh active packs/plugins |
 | `ah --purge [<TARGET>] [-y]` | `ah_purge` | Console `PURGE` | Uninstall one language pack ( `py` ), one plugin ( `antigravity` ), or self-destruct AutoHouse with zero residue |
 
 ## 2. Python `[py]` Pack Tools ( 6 Tools — Activated via `ah -l py` )

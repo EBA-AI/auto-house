@@ -535,6 +535,12 @@ pub struct ExtensionsCatalogReport {
     pub home_dir: String,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub github_repo: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub install_channel: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub homebrew_formula: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub executable: Option<String>,
     pub languages: Vec<LanguageCatalogEntry>,
     pub plugins: Vec<PluginCatalogEntry>,
 }
@@ -657,6 +663,8 @@ pub struct UpgradeReport {
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub github_repo: Option<String>,
     pub executable: String,
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub synced_languages: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty", default)]
     pub synced_plugins: Vec<String>,
     pub message: String,

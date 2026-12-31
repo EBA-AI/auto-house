@@ -4223,7 +4223,32 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     assert!(!mon_html.contains("manageBtn:"));
     assert!(mon_html.contains("← MONITOR"));
     assert!(mon_html.contains("ah_app_manage"));
+    assert!(mon_html.contains("[1] AUTOHOUSE UPDATE ( ah --upgrade )"));
+    assert!(!mon_html.contains("AutoHouse Core"));
+    assert!(mon_html.contains("CHECK & UPGRADE"));
+    assert!(mon_html.contains("btnReinstall: \"REINSTALL\""));
+    assert!(!mon_html.contains("SYNC PLUGIN"));
+    assert!(!mon_html.contains("SYNC PYTHON"));
     assert!(mon_html.contains("CONFIRM PURGE?"));
+
+    let manage_upgrade = rpc(serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 25,
+        "method": "tools/call",
+        "params": {
+            "name": "ah_app_manage",
+            "arguments": { "action": "upgrade_base", "target": "ah" }
+        }
+    }));
+    assert_eq!(manage_upgrade["result"]["isError"], false);
+    assert_eq!(
+        manage_upgrade["result"]["structuredContent"]["upgrade_report"]["status"],
+        "offline"
+    );
+    assert_eq!(
+        manage_upgrade["result"]["structuredContent"]["catalog"]["install_channel"],
+        "standalone"
+    );
 
     let manage_purge = rpc(serde_json::json!({
         "jsonrpc": "2.0",

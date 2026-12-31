@@ -887,19 +887,19 @@ fn build_mcp_tools_list() -> Vec<Value> {
         }),
         json!({
             "name": "ah_app_manage",
-            "title": "Manage Language Packs & Host Plugins",
-            "description": "Internal UI endpoint for installing or purging language support packs and host plugins from the AutoHouse Extensions console.",
+            "title": "Manage AutoHouse Update, Language Packs & Host Plugins",
+            "description": "Internal UI endpoint for triggering full-stack AutoHouse self-upgrade or installing/purging language support packs and host plugins from the AutoHouse MANAGE console.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["install_language", "purge_language", "install_plugin", "purge_plugin"],
-                        "description": "Management action requested by the Extensions UI."
+                        "enum": ["upgrade_base", "install_language", "purge_language", "install_plugin", "purge_plugin"],
+                        "description": "Management action requested by the MANAGE UI."
                     },
                     "target": {
                         "type": "string",
-                        "description": "Target language code ( e.g. `py` ) or host plugin identifier ( e.g. `antigravity` )."
+                        "description": "Target identifier: `ah` for `upgrade_base`, language code ( e.g. `py` ), or host plugin identifier ( e.g. `antigravity` )."
                     }
                 },
                 "required": ["action", "target"]
@@ -1378,7 +1378,39 @@ fn dispatch_mcp_tool_call(params: &Value) -> Value {
         "ah_app_manage" => (|| -> anyhow::Result<(String, Value)> {
             let act = req_str(&args, "action")?;
             let target = req_str(&args, "target")?;
+            let mut upgrade_rep_opt = None;
             let notice = match act.as_str() {
+                "upgrade_base" => {
+                    let rep = execute_upgrade(None)?;
+                    let mut sync_bits = Vec::new();
+                    if !rep.synced_languages.is_empty() {
+                        sync_bits.push(format!("packs: {}", rep.synced_languages.join(", ")));
+                    }
+                    if !rep.synced_plugins.is_empty() {
+                        sync_bits.push(format!("plugins: {}", rep.synced_plugins.join(", ")));
+                    }
+                    let sync_tail = if sync_bits.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" · reinstalled {}", sync_bits.join(" & "))
+                    };
+                    let msg = match rep.status.as_str() {
+                        "upgraded" => {
+                            let nv = rep.latest_version.as_deref().unwrap_or("latest");
+                            format!(
+                                "Upgraded AutoHouse to v{nv} on disk ( {} ){sync_tail} — reload MCP or restart IDE to activate v{nv}",
+                                rep.channel
+                            )
+                        }
+                        "up_to_date" => format!(
+                            "AutoHouse v{} is already up to date ( {} ){sync_tail}",
+                            rep.current_version, rep.channel
+                        ),
+                        _ => format!("{}{sync_tail}", rep.message),
+                    };
+                    upgrade_rep_opt = Some(rep);
+                    msg
+                }
                 "install_language" => {
                     let rep = install_language_pack(&target, None, None)?;
                     let py_msg = if rep.injected_interpreters.is_empty() {
@@ -1422,7 +1454,7 @@ fn dispatch_mcp_tool_call(params: &Value) -> Value {
                         rep.synced_languages.join(", ")
                     };
                     format!(
-                        "Synced host plugin [{}] ( languages: {} )",
+                        "Installed host plugin [{}] ( languages: {} )",
                         rep.target_host, langs
                     )
                 }
@@ -1436,7 +1468,11 @@ fn dispatch_mcp_tool_call(params: &Value) -> Value {
                 }
                 other => anyhow::bail!("Unknown `ah_app_manage` action `{other}`"),
             };
-            build_monitor_mcp_payload(Some(notice))
+            let (txt, mut payload) = build_monitor_mcp_payload(Some(notice))?;
+            if let (Some(up_rep), Some(obj)) = (upgrade_rep_opt, payload.as_object_mut()) {
+                obj.insert("upgrade_report".to_string(), serde_json::to_value(up_rep)?);
+            }
+            Ok((txt, payload))
         })(),
 
         other => Err(anyhow::anyhow!("Unknown MCP tool `{other}`")),

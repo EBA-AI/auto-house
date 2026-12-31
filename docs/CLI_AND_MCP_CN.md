@@ -18,11 +18,11 @@
 | `ah -n [NOTE]` | `ah_end` / `@ah_round` | 末尾 `<agent-embed>` | 封存当前修改回合至 30 轮历史库（ 若命中已装语言包项目则同步执行静态门禁与 Git 自愈 ） |
 | `ah -u [<ID>] [--force]` | `ah_undo` | 侧边栏 `HISTORY` | 查看最近 30 轮持久化修改记录，或一键回退工作区代码至 `<ID>` 之前 |
 | `ah -i` | `ah_installed` | 侧边栏 `[2]` 胶囊 | 查询当前已安装的语言支持包列表 |
-| `ah -l [<LANG>] [PY_SCOPE]` | `ah_language` | 侧边栏 `MANAGE` | 查看扩展目录，或安装/同步语言包、离线运行时 Wheel 与隔离版检查器 |
-| `ah -p [<HOST>]` | `ah_plugin` | 侧边栏 `MANAGE` | 查看或安装/同步 AI 宿主插件（ 如 `antigravity` ） |
+| `ah -l [<LANG>] [PY_SCOPE]` | `ah_language` | 侧边栏 `MANAGE` | 查看扩展目录，或安装/重装语言包、离线运行时 Wheel 与隔离版检查器 |
+| `ah -p [<HOST>]` | `ah_plugin` | 侧边栏 `MANAGE` | 查看或安装/重装 AI 宿主插件（ 如 `antigravity` ） |
 | `ah --monitor` | `ah_monitor` | 侧边栏 `MON Console` | 输出或渲染内存守护进程、已装语言包与 30 轮红绿 Diff 监控快照 |
 | `ah --status` / `-m <MB>` / `--stop` | `ah_daemon` | 侧边栏 `[1]` 仪表 | 查询 SHA-256 缓存占用、动态调整内存上限（ 默认 `800 MB` ）或停止进程（ 默认闲置 `45` 分钟自动退出 ） |
-| `ah --upgrade` | `ah_upgrade` | 终端 / MCP 报告 | 通过 Homebrew 或强制 SHA-256 校验的 GitHub Releases 自升级 `ah` |
+| `ah --upgrade` | `ah_upgrade` | 侧边栏 `MANAGE` | 通过 Homebrew 或强制 SHA-256 校验的 GitHub Releases 自升级 `ah` 并自动同步已装语言包与插件 |
 | `ah --purge [<TARGET>] [-y]` | `ah_purge` | 侧边栏两步 `PURGE` | 精准卸载单个语言包（ `py` ）/ 插件（ `antigravity` ），或全量零残留自毁卸载整个软件 |
 
 ## 2. Python `[py]` 语言包工具（ 6 项 —— 执行 `ah -l py` 后激活 ）
