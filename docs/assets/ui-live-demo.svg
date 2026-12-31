@@ -389,7 +389,7 @@
   <text x="625.0" y="76" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
   <text x="679.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
   <text x="692.7" y="76" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse Monitor</text>
-  <rect x="818.9" y="63.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="843.9" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.8</text>
+  <rect x="818.9" y="63.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="843.9" y="75.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.9</text>
   <rect x="979.0" y="63.0" width="65.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="1011.5" y="75.43" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#fafafa">MANAGE →</text>
     <rect x="1055" y="55" width="8" height="344" fill="#1a1a1a"/><line x1="1055" y1="55" x2="1055" y2="399" stroke="#2e2e2e" stroke-width="1"/><rect x="1056" y="55" width="6" height="124" fill="#4b4b4b"/>
 

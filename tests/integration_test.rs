@@ -4453,6 +4453,43 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     let j_up_brew: serde_json::Value = serde_json::from_slice(&up_brew.stdout).unwrap();
     assert_eq!(j_up_brew["channel"], "homebrew");
     assert_eq!(j_up_brew["status"], "delegated_brew");
+    assert!(
+        j_up_brew["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("brew upgrade eba-ai/tap/auto-house"),
+        "expected tap-qualified brew upgrade fallback, got: {}",
+        j_up_brew["message"]
+    );
+
+    // Verify `INSTALL_RECEIPT.json` (`source.tap`) inside a Homebrew Cellar keg takes precedence over repo-derived tap
+    let fake_keg = sandbox_home.path().join("Cellar/auto-house/0.7.8");
+    let fake_keg_bin = fake_keg.join("bin");
+    fs::create_dir_all(&fake_keg_bin).unwrap();
+    let fake_cellar_ah = fake_keg_bin.join(exe_name);
+    fs::copy(&copied_ah, &fake_cellar_ah).unwrap();
+    fs::write(
+        fake_keg.join("INSTALL_RECEIPT.json"),
+        r#"{"source":{"tap":"custom-org/custom-tap","spec":"stable"}}"#,
+    )
+    .unwrap();
+    let up_receipt = Command::new(&fake_cellar_ah)
+        .env("HOME", sandbox_home.path())
+        .env("AH_UPGRADE_DRY_RUN", "1")
+        .args(["--upgrade", "-j"])
+        .output()
+        .unwrap();
+    assert!(up_receipt.status.success());
+    let j_up_receipt: serde_json::Value = serde_json::from_slice(&up_receipt.stdout).unwrap();
+    assert!(
+        j_up_receipt["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("brew upgrade custom-org/custom-tap/auto-house"),
+        "expected INSTALL_RECEIPT.json tap resolution, got: {}",
+        j_up_receipt["message"]
+    );
+    let _ = fs::remove_dir_all(sandbox_home.path().join("Cellar"));
 
     fs::write(
         sandbox_home.path().join(".zshrc"),

@@ -17,7 +17,7 @@
   <text x="77.0" y="22" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
   <text x="131.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
   <text x="144.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">AutoHouse Monitor</text>
-  <rect x="270.9" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="295.9" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.8</text>
+  <rect x="270.9" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="295.9" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.9</text>
   <rect x="443.0" y="9.0" width="65.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="475.5" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">MANAGE →</text>
   <rect x="519" y="1" width="8" height="442" fill="#1a1a1a"/><line x1="519" y1="1" x2="519" y2="443" stroke="#2e2e2e" stroke-width="1"/><rect x="520" y="1" width="6" height="148" fill="#4b4b4b"/>
 
@@ -55,7 +55,7 @@
   <text x="629.0" y="22" class="mono" font-size="11.5" font-weight="600" fill="#00ff66">Console</text>
   <text x="683.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#6a6a6a">·</text>
   <text x="696.7" y="22" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Language Packs &amp; Host Plugins</text>
-  <rect x="906.4" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="931.4" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.8</text>
+  <rect x="906.4" y="9.0" width="50.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="931.4" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#fafafa">v0.7.9</text>
   <rect x="989.0" y="9.0" width="71.0" height="18.0" fill="#0d2616" stroke="#00b347" stroke-width="1"/><text x="1024.5" y="21.50" text-anchor="middle" class="mono" font-size="10.0" font-weight="700" fill="#00ff66">← MONITOR</text>
   <rect x="1071" y="1" width="8" height="442" fill="#1a1a1a"/><line x1="1071" y1="1" x2="1071" y2="443" stroke="#2e2e2e" stroke-width="1"/><rect x="1072" y="1" width="6" height="132" fill="#4b4b4b"/>
 
@@ -73,7 +73,7 @@
   <rect x="563" y="119" width="2" height="132" fill="#00ff66"/>
   <rect x="573.0" y="128.0" width="27.0" height="18.0" fill="#0c2214" stroke="#1f6b3b" stroke-width="1"/><text x="586.5" y="140.57" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#00ff66">py</text>
   <text x="607.0" y="141" class="mono" font-size="11.5" font-weight="600" fill="#fafafa">Python</text>
-  <rect x="655.7" y="128.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="714.2" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.8</text>
+  <rect x="655.7" y="128.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="714.2" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.9</text>
   <rect x="924.0" y="128.0" width="79.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="963.5" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PYTHON</text>
   <rect x="1008.0" y="128.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="140.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
   <text x="573" y="162" class="mono" font-size="10.2" fill="#aeaeae">AST scanner, call tree, scoped editor, PEP 8/440/621 &amp; Ruff/Basedpyright...</text>
@@ -92,7 +92,7 @@
   <rect x="563" y="296" width="2" height="98" fill="#00ff66"/>
   <text x="573" y="318" class="mono" font-size="11.2" font-weight="600" fill="#fafafa">Google Antigravity</text>
   <text x="702.0" y="318" class="mono" font-size="10.2" fill="#8f8f8f">( antigravity )</text>
-  <rect x="801.5" y="305.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="860.0" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.8</text>
+  <rect x="801.5" y="305.0" width="117.0" height="18.0" fill="#0d2215" stroke="#22683b" stroke-width="1"/><text x="860.0" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#54d483">INSTALLED · v0.7.9</text>
   <rect x="924.0" y="305.0" width="79.0" height="18.0" fill="#0c0c0c" stroke="#4b4b4b" stroke-width="1"/><text x="963.5" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fafafa">SYNC PLUGIN</text>
   <rect x="1008.0" y="305.0" width="43.0" height="18.0" fill="#0c0c0c" stroke="#2e2e2e" stroke-width="1"/><text x="1029.5" y="317.32" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#8f8f8f">PURGE</text>
   <text x="573" y="339" class="mono" font-size="10.2" fill="#aeaeae">MCP server, MON Console, PreToolUse/Stop lifecycle gates, and dynamic...</text>

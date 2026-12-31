@@ -2,10 +2,14 @@
 
 [← Back Home](../README.md)
 
-## v0.7.8 ( Current )
+## v0.7.9 ( Current )
+
+- **Tap-Qualified Homebrew Self-Upgrade ( `ah --upgrade` )**: Resolved `Formulae found in multiple taps` conflicts when multiple Homebrew taps define `auto-house` by reading `<Cellar>/auto-house/<ver>/INSTALL_RECEIPT.json` ( `source.tap` ) or deriving `<owner>/tap/auto-house` ( e.g. `eba-ai/tap/auto-house` ) during `ah --upgrade`, with automatic bare-formula fallback when custom tap names differ.
+
+## v0.7.8
 
 - **Zero-Ellipsis Folded Symbol Inventory, Exact Line-Span Slicing & Small-Script Auto-Unfold ( `-s` / `ah_see` )**: Removed the 6-symbol `... ( total N defs )` preview cap from `# ... [omitted L...]` banners so 100% of folded definitions are listed with `@start-end` line spans alongside an in-band `# [hint:folded]` drill-down guide, added exact line-range selectors ( `file.py:L90-L130`, `file.py:90-130`, `file.py:L100` ) with `LINE SLICE` badge and `-st` overlap call-tree support, auto-unfolded small scripts ( `<= 80` lines or `< 15` folded lines ) in a single round-trip, and unified `-e` + `-t` + targeted `-s` prompting across MCP schemas, `AGENTS.md` / `SKILL.md`, and `PreToolUse` read-gate notices ( guiding the AI with `ah_see`'s token-efficiency and AST-anchor precision advantages rather than banning terminal usage ).
-- **`AH_HOME` Host-Plugin & Shell-RC Isolation Hardening**: Scoped default plugin resolution and `--purge` shell-RC cleanup to honor `AH_HOME`, `AH_RUNTIME_DIR`, `AH_DATA_DIR`, and `AH_PLUGINS_DIR` overrides so isolated test or dev runs never overwrite or delete the host machine's live `~/.gemini/config/plugins/auto-house` bundle or user shell RC files.
+- **`AH_HOME` Host-Plugin & Shell-RC Isolation Hardening**: Scoped default plugin resolution and `--purge` shell-RC cleanup to honor `AH_HOME`, `AH_RUNTIME_DIR`, `AH_DATA_DIR`, and `AH_PLUGINS_DIR` overrides so isolated test or dev runs never overwrite or delete the host machine's live `~/.gemini/config/plugins/auto-house` bundle or user shell RC files, and added Codex & Antigravity shared conversation history to the bilingual Roadmap.
 
 ## v0.7.7
 

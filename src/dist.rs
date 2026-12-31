@@ -1464,8 +1464,63 @@ fn prepare_binary_self_delete() -> (String, Option<PendingBinarySelfDelete>) {
     }
 }
 
+fn is_safe_homebrew_token(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
+/// Resolves the fully-qualified Homebrew formula coordinate ( e.g. `eba-ai/tap/auto-house` )
+/// so `ah --upgrade` never fails with `Formulae found in multiple taps` when legacy or third-party taps coexist:
+/// 1. Reads `<Cellar>/<formula>/<ver>/INSTALL_RECEIPT.json` (`source.tap`) when present (`from_receipt = true`);
+/// 2. Otherwise derives `<owner>/tap/auto-house` from `configured_github_repo()`, falling back to `"auto-house"`.
+fn resolve_homebrew_formula_spec(canon_exe: &Path) -> (String, bool) {
+    let formula_name = canon_exe
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .filter(|p| {
+            p.parent()
+                .and_then(|c| c.file_name())
+                .is_some_and(|n| n == "Cellar")
+        })
+        .and_then(|p| p.file_name())
+        .and_then(|n| n.to_str())
+        .filter(|n| is_safe_homebrew_token(n))
+        .unwrap_or("auto-house");
+
+    if let Some(keg_dir) = canon_exe.parent().and_then(Path::parent) {
+        let receipt_path = keg_dir.join("INSTALL_RECEIPT.json");
+        if let Ok(raw) = fs::read_to_string(&receipt_path)
+            && let Ok(val) = serde_json::from_str::<Value>(&raw)
+            && let Some(tap) = val
+                .get("source")
+                .and_then(|s| s.get("tap"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+            && let Some((tap_owner, tap_repo)) = tap.split_once('/')
+            && is_safe_homebrew_token(tap_owner)
+            && is_safe_homebrew_token(tap_repo)
+        {
+            if tap.eq_ignore_ascii_case("homebrew/core") {
+                return (formula_name.to_string(), true);
+            }
+            return (format!("{tap_owner}/{tap_repo}/{formula_name}"), true);
+        }
+    }
+
+    if let Some(repo) = configured_github_repo()
+        && let Some((owner, _)) = repo.split_once('/')
+        && is_safe_homebrew_token(owner)
+    {
+        return (format!("{owner}/tap/{formula_name}"), false);
+    }
+
+    (formula_name.to_string(), false)
+}
+
 /// Executes `ah --upgrade`:
-/// - When installed via Homebrew ( macOS / Linux ), delegates to `brew upgrade auto-house` and refreshes installed plugins.
+/// - When installed via Homebrew ( macOS / Linux ), delegates to `brew upgrade <tap>/auto-house` and refreshes installed plugins.
 /// - When standalone ( e.g. Windows PowerShell ), checks `configured_github_repo()` Releases API, verifies SHA-256, and replaces binary.
 pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeReport> {
     let cur_ver = env!("CARGO_PKG_VERSION").to_string();
@@ -1474,6 +1529,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
     let exe_disp = clean_win_verbatim_path(&canon_exe);
 
     if is_homebrew_cellar_exe(&canon_exe) {
+        let (mut formula_spec, from_receipt) = resolve_homebrew_formula_spec(&canon_exe);
         if env::var("AH_UPGRADE_DRY_RUN").as_deref() == Ok("1") {
             return Ok(UpgradeReport {
                 current_version: cur_ver,
@@ -1483,18 +1539,31 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
                 github_repo: configured_github_repo(),
                 executable: exe_disp,
                 synced_plugins: Vec::new(),
-                message: "Detected Homebrew installation ( dry-run: would execute `brew upgrade auto-house` ).".to_string(),
+                message: format!(
+                    "Detected Homebrew installation ( dry-run: would execute `brew upgrade {formula_spec}` )."
+                ),
             });
         }
 
-        let out = Command::new("brew")
-            .args(["upgrade", "auto-house"])
+        let mut out = Command::new("brew")
+            .args(["upgrade", &formula_spec])
             .output()
-            .context("Failed to invoke `brew upgrade auto-house`")?;
+            .with_context(|| format!("Failed to invoke `brew upgrade {formula_spec}`"))?;
+        if !out.status.success() && !from_receipt && formula_spec != "auto-house" {
+            let first_err = String::from_utf8_lossy(&out.stderr);
+            if first_err.contains("No available formula") || first_err.contains("No formulae found")
+            {
+                formula_spec = "auto-house".to_string();
+                out = Command::new("brew")
+                    .args(["upgrade", &formula_spec])
+                    .output()
+                    .context("Failed to invoke `brew upgrade auto-house`")?;
+            }
+        }
         if !out.status.success() {
             let stderr = String::from_utf8_lossy(&out.stderr);
             if !stderr.contains("already installed") {
-                bail!("`brew upgrade auto-house` failed: {}", stderr.trim());
+                bail!("`brew upgrade {formula_spec}` failed: {}", stderr.trim());
             }
         }
         let _ = stop_daemon();
@@ -1509,7 +1578,7 @@ pub fn execute_upgrade(custom_plugins_root: Option<&Path>) -> Result<UpgradeRepo
             github_repo: configured_github_repo(),
             executable: clean_win_verbatim_path(&new_brew_exe),
             synced_plugins,
-            message: "Executed `brew upgrade auto-house` via Homebrew.".to_string(),
+            message: format!("Executed `brew upgrade {formula_spec}` via Homebrew."),
         });
     }
 
