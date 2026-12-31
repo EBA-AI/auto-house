@@ -505,6 +505,26 @@ impl ProjectCallGraph {
                         }
                     }
                 }
+                TargetGraphSelector::LineRange {
+                    file_path,
+                    lines: [range_s, range_e],
+                } => {
+                    let before_len = target_set.len();
+                    if let Some(nids) = self.nodes_by_file.get(file_path) {
+                        for nid in nids {
+                            if let Some(info) = self.nodes.get(nid)
+                                && info.kind != "script"
+                                && info.lines[0] <= *range_e
+                                && info.lines[1] >= *range_s
+                            {
+                                target_set.insert(nid.clone());
+                            }
+                        }
+                    }
+                    if target_set.len() == before_len && self.nodes.contains_key(file_path) {
+                        target_set.insert(file_path.clone());
+                    }
+                }
             }
         }
 

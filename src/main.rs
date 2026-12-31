@@ -69,7 +69,7 @@ struct Cli {
     )]
     tree: bool,
 
-    /// Inspect source code of a script, class, function, or method ( default: current-level islands with child defs folded; add `-a` for full source )
+    /// Inspect source code of classes, functions, methods, line spans ( `file.py:L10-L60` ), or scripts ( child defs folded with full `@start-end` index; scripts `<= 80` lines auto-unfold; `-a` for full source )
     #[arg(
         short = 's',
         long = "see",

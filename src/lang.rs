@@ -38,6 +38,15 @@ fn is_valid_github_repo_slug(s: &str) -> bool {
         && s.split('/').all(|seg| !seg.trim().is_empty())
 }
 
+/// Returns `true` when any isolated AutoHouse home/runtime/data directory override is active
+/// ( `AH_HOME`, `AH_RUNTIME_DIR`, or `AH_DATA_DIR` ), ensuring isolated test/dev runs never
+/// touch the host user's live `~/.gemini/config/plugins` or shell RC files.
+pub fn has_isolated_home_override() -> bool {
+    ["AH_HOME", "AH_RUNTIME_DIR", "AH_DATA_DIR"]
+        .into_iter()
+        .any(|k| env::var(k).is_ok_and(|v| !v.trim().is_empty()))
+}
+
 /// Unified self-contained AutoHouse home root across macOS, Linux, and Windows:
 /// - Default: `~/.autohouse` ( Windows: `%USERPROFILE%\.autohouse`, fallback `%LOCALAPPDATA%\autohouse` )
 /// - Honors `AH_HOME`, `AH_RUNTIME_DIR`, or `AH_DATA_DIR` overrides for isolated testing.

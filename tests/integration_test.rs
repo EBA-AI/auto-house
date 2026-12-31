@@ -1016,27 +1016,151 @@ if __name__ == "__main__":
         "isolated leaf should be omitted:\n{tree_txt}"
     );
 
-    // 2. Test `ah -s main.py <PATH>` (default folded islands) vs `ah -sa main.py <PATH>` (full source)
-    let s_folded = Command::new(ah_bin)
+    // 2. Test `ah -s main.py <PATH>`: small scripts (`<= 80` lines) auto-unfold (`[full]`) in 1 round-trip,
+    //    while `> 80`-line scripts fold with `# [hint:folded]`, 100% `@start-end` symbol inventory (zero `...` truncation),
+    //    and exact `file.py:L<start>-L<end>` line-span slicing!
+    let s_small = Command::new(ah_bin)
         .env("AH_DATA_DIR", &isolated_data_dir)
         .args(["--no-daemon", "-s", "main.py"])
         .arg(root)
         .output()
         .unwrap();
-    assert!(s_folded.status.success());
-    let folded_txt = String::from_utf8_lossy(&s_folded.stdout);
-    assert!(folded_txt.contains("[folded]"), "folded:\n{folded_txt}");
-    assert!(folded_txt.contains("BOOT_TAG = \"v1\""));
-    assert!(folded_txt.contains("_ = [*local_setup()]"));
-    assert!(folded_txt.contains("OrderService().submit()"));
+    assert!(s_small.status.success());
+    let small_txt = String::from_utf8_lossy(&s_small.stdout);
     assert!(
-        folded_txt.contains("# ... [omitted L7-10: def local_setup] ..."),
-        "folded:\n{folded_txt}"
+        small_txt.contains("[full]"),
+        "small <=80-line script should auto-unfold:\n{small_txt}"
+    );
+    assert!(small_txt.contains("BOOT_TAG = \"v1\""));
+    assert!(small_txt.contains("BODY_LINE = 123"));
+    assert!(small_txt.contains("_ = [*local_setup()]"));
+    assert!(small_txt.contains("OrderService().submit()"));
+
+    // Build a >80-line 12-function script (`sew.py`, ~105 lines) to verify:
+    // (a) zero-ellipsis full `@start-end` listing across all 12 folded functions + `# [hint:folded]`,
+    // (b) exact line-range slicing (`sew.py:L75-L86`, `sew.py:75-86`, `sew.py:L78`) + `-st` overlap call tree,
+    // (c) clean error reporting on invalid line ranges (`L0-L5`, `L30-L10`).
+    let mut big_sew = String::from("from app.service import OrderService\n\nTOP_CFG = 1\n\n");
+    for idx in 1..=12 {
+        let body_marker = if idx == 10 {
+            "    HAIR_BIND_SLOT = \"head_back\"\n    OrderService().submit()\n"
+        } else {
+            "    val = idx_seed + 1\n    val += 2\n"
+        };
+        big_sew.push_str(&format!(
+            "def step_{idx:02}(idx_seed: int) -> int:\n{body_marker}    out = idx_seed * {idx}\n    return out\n\n\n"
+        ));
+    }
+    big_sew.push_str("FINAL_RUN = step_10(TOP_CFG)\n");
+    fs::write(root.join("sew.py"), &big_sew).unwrap();
+    assert!(
+        big_sew.lines().count() > 80,
+        "expected >80 lines in sew.py, got {}",
+        big_sew.lines().count()
+    );
+
+    let s_big_folded = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-s", "sew.py"])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(s_big_folded.status.success());
+    let big_folded_txt = String::from_utf8_lossy(&s_big_folded.stdout);
+    assert!(
+        big_folded_txt.contains("[folded]") && big_folded_txt.contains("# [hint:folded]"),
+        "expected [folded] + # [hint:folded]:\n{big_folded_txt}"
     );
     assert!(
-        !folded_txt.contains("BODY_LINE = 123"),
-        "inner body should be folded:\n{folded_txt}"
+        !big_folded_txt.contains("HAIR_BIND_SLOT"),
+        "folded >80-line script should fold inner bodies:\n{big_folded_txt}"
     );
+    assert!(
+        !big_folded_txt.contains("total 12 defs"),
+        "folded symbol list must never truncate with `... ( total N defs )`:\n{big_folded_txt}"
+    );
+    for idx in 1..=12 {
+        let needle = format!("def step_{idx:02} @");
+        assert!(
+            big_folded_txt.contains(&needle),
+            "missing folded symbol + @start-end span `{needle}` in:\n{big_folded_txt}"
+        );
+    }
+
+    // Exact line-range slicing (`L<start>-L<end>`, `<start>-<end>`, single-line `L<line>`, and `-st` overlap tree)
+    let step10_line = big_sew
+        .lines()
+        .position(|l| l.contains("HAIR_BIND_SLOT"))
+        .unwrap()
+        + 1;
+    let slice_spec = format!(
+        "sew.py:L{}-L{}",
+        step10_line.saturating_sub(2),
+        step10_line + 3
+    );
+    let s_slice = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-st", &slice_spec])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(
+        s_slice.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&s_slice.stderr)
+    );
+    let slice_txt = String::from_utf8_lossy(&s_slice.stdout);
+    assert!(
+        slice_txt.contains("[lines] [full]") && slice_txt.contains("HAIR_BIND_SLOT = \"head_back\""),
+        "expected exact line slice:\n{slice_txt}"
+    );
+    assert!(
+        !slice_txt.contains("TOP_CFG = 1"),
+        "line slice must not re-dump top of file:\n{slice_txt}"
+    );
+    assert!(
+        slice_txt.contains("step_10") && slice_txt.contains("OrderService.submit"),
+        "expected -st overlapping callable tree on line slice:\n{slice_txt}"
+    );
+
+    let bare_num_spec = format!("sew.py:{}..{}", step10_line, step10_line + 1);
+    let s_bare_slice = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-s", &bare_num_spec])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(s_bare_slice.status.success());
+    assert!(
+        String::from_utf8_lossy(&s_bare_slice.stdout).contains("HAIR_BIND_SLOT"),
+        "expected bare `start..end` slice support"
+    );
+
+    let single_line_spec = format!("sew.py:L{step10_line}");
+    let s_single = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-s", &single_line_spec])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(s_single.status.success());
+    assert!(String::from_utf8_lossy(&s_single.stdout).contains("HAIR_BIND_SLOT"));
+
+    let bad_zero = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-s", "sew.py:L0-L5"])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(!bad_zero.status.success());
+    let bad_rev = Command::new(ah_bin)
+        .env("AH_DATA_DIR", &isolated_data_dir)
+        .args(["--no-daemon", "-s", "sew.py:L30-L10"])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(!bad_rev.status.success());
+    fs::remove_file(root.join("sew.py")).unwrap();
 
     // Wrong class prefix (`BaseRepo.submit`) suggests `app.service.OrderService.submit` via trailing symbol match
     let wrong_cls = Command::new(ah_bin)
@@ -4034,8 +4158,22 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     );
 
     // ── Phase 3: MCP `ah_app_poll` version + `ah_app_manage` + Console Secondary View ──
+    // Also verify `AH_HOME` isolation never overwrites or deletes a real host `$HOME/.gemini/config/plugins/auto-house` or `$HOME/.zshrc`!
+    let mock_host_home = TempDir::new().unwrap();
+    let mock_host_plugin = mock_host_home
+        .path()
+        .join(".gemini/config/plugins/auto-house");
+    fs::create_dir_all(&mock_host_plugin).unwrap();
+    fs::write(mock_host_plugin.join("plugin.json"), r#"{"name":"auto-house"}"#).unwrap();
+    let sentinel_mcp_cfg = r#"{"mcpServers":{"ah":{"command":"/opt/homebrew/bin/ah","args":["--mcp"]}}}"#;
+    fs::write(mock_host_plugin.join("mcp_config.json"), sentinel_mcp_cfg).unwrap();
+    let sentinel_zshrc = "export PATH=\"$HOME/.autohouse/bin:$PATH\" # auto-house\n";
+    fs::write(mock_host_home.path().join(".zshrc"), sentinel_zshrc).unwrap();
+
     let mut mcp = Command::new(ah_bin)
         .arg("--mcp")
+        .env("HOME", mock_host_home.path())
+        .env("USERPROFILE", mock_host_home.path())
         .env("AH_HOME", home_tmp.path())
         .env("AH_OFFLINE", "1")
         .env("AH_SKIP_PYTHON_PIP", "1")
@@ -4118,6 +4256,36 @@ fn test_v070_dynamic_language_packs_wheel_injection_plugin_sync_console_extensio
     );
     drop(mcp_in);
     let _ = mcp.wait();
+
+    assert_eq!(
+        fs::read_to_string(mock_host_plugin.join("mcp_config.json")).unwrap(),
+        sentinel_mcp_cfg,
+        "AH_HOME-isolated ah_app_manage must never overwrite host $HOME/.gemini/config/plugins/auto-house"
+    );
+    let iso_purge_home = TempDir::new().unwrap();
+    let iso_bin_dir = iso_purge_home.path().join("bin");
+    fs::create_dir_all(&iso_bin_dir).unwrap();
+    let iso_copied_ah = iso_bin_dir.join(if cfg!(windows) { "ah.exe" } else { "ah" });
+    fs::copy(ah_bin, &iso_copied_ah).unwrap();
+    let iso_full_purge = Command::new(&iso_copied_ah)
+        .env("HOME", mock_host_home.path())
+        .env("USERPROFILE", mock_host_home.path())
+        .env("AH_HOME", iso_purge_home.path())
+        .env("AH_SKIP_PYTHON_PIP", "1")
+        .args(["--purge", "-y"])
+        .output()
+        .unwrap();
+    assert!(iso_full_purge.status.success());
+    assert_eq!(
+        fs::read_to_string(mock_host_plugin.join("mcp_config.json")).unwrap(),
+        sentinel_mcp_cfg,
+        "AH_HOME-isolated `ah --purge -y` must never delete host $HOME/.gemini/config/plugins/auto-house"
+    );
+    assert_eq!(
+        fs::read_to_string(mock_host_home.path().join(".zshrc")).unwrap(),
+        sentinel_zshrc,
+        "AH_HOME-isolated `ah --purge -y` must never mutate host $HOME/.zshrc"
+    );
 
     // ── Phase 4: Isolated `packs/py/tools` checker auto-provisioning + Targeted `ah --purge py` & `ah --purge antigravity` ──
     let mut l_chk_cmd = Command::new(ah_bin);
@@ -6548,8 +6716,11 @@ fn test_read_file_gate_ui_error_non_hanging_and_scroll_track() {
     let deny_reason = deny_py_read["reason"].as_str().unwrap_or("");
     assert!(
         deny_reason.contains("[AutoHouse Guardrail Active — Not a Tool Error]")
-            && deny_reason.contains("ah_see"),
-        "expected friendly guardrail read_file denial guiding AI to ah_see, got: {deny_reason}"
+            && deny_reason.contains("ah_elements")
+            && deny_reason.contains("ah_tree")
+            && deny_reason.contains("ah_see")
+            && deny_reason.contains(":L10-L60"),
+        "expected friendly guardrail read_file denial guiding AI to -e + -t + ah_see together, got: {deny_reason}"
     );
 
     // 2. `PreToolUse` allows `read_file` on auxiliary non-`.py` files (`pyproject.toml`) AND unmanaged `.py` scratch files

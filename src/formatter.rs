@@ -338,6 +338,13 @@ fn write_see_targets(out: &mut String, targets: &[SeeTargetItem]) {
             "# [see] {} ({}) @{}-{} [{}] [{}]{doc_suffix}",
             item.id, item.file_path, item.lines[0], item.lines[1], item.kind, mode
         );
+        if item.folded {
+            let _ = writeln!(
+                out,
+                "# [hint:folded] Drill into any folded symbol or line span via `ah_see` ( e.g. `target: \"{}:<symbol>\"` or `\"{}:L<start>-L<end>\"`, comma-separated ) or `show_all: true` ( `-sa` ) — recommended over raw terminal dumps for `< 1ms` cached speed, lower token usage, and exact AST / `ah_change` anchor alignment.",
+                item.file_path, item.file_path
+            );
+        }
         if item.rendered_source.is_empty() {
             let _ = writeln!(out, "# (empty)");
         } else {

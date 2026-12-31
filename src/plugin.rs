@@ -259,6 +259,14 @@ fn write_plugin_bundle_files(
 }
 
 fn default_antigravity_plugins_root() -> Result<PathBuf> {
+    if let Ok(v) = env::var("AH_PLUGINS_DIR")
+        && !v.trim().is_empty()
+    {
+        return Ok(PathBuf::from(v.trim()));
+    }
+    if crate::lang::has_isolated_home_override() {
+        return Ok(crate::lang::autohouse_home_dir().join("plugins"));
+    }
     let home = user_home_dir().context(
         "Could not determine user home directory ( `HOME` on macOS/Linux or `USERPROFILE` on Windows )",
     )?;
@@ -1856,7 +1864,7 @@ fn handle_pre_tool_use_hook(conv_id: &str, payload: &Value) -> Value {
             return deny_with_guardrail_notice(
                 tool_name,
                 format!(
-                    "AutoHouse [{}] token-saving read policy: direct native `{tool_name}` on managed {} source file ( `{target_path}` in `{proj_root}` ) is blocked to prevent blind full-file token burn. Use `ah_see` ( `-s` for folded source islands by default, `show_all: true` / `-sa` for full lines & edit anchors, or `include_tree: true` / `-st` ) instead.",
+                    "AutoHouse [{}] token-saving read policy: direct native `{tool_name}` on managed {} source file ( `{target_path}` in `{proj_root}` ) is blocked to prevent blind full-file token burn. Pair `ah_elements` ( `-e` ) and `ah_tree` ( `-t` ) on `{proj_root}` to grasp project symbols & call topology in < 1ms, then call `ah_see` ( `-s` ) on specific objects or line spans ( e.g. `target: \"Class.method,func\"` or `\"file.py:L10-L60\"`, `show_all: true` / `-sa` for full unomitted source, or `include_tree: true` / `-st` ) — recommended over raw terminal file reads for < 1ms memory-cached speed, lower token consumption, and exact AST / `ah_change` anchor alignment.",
                     pack.code, pack.name
                 ),
             );
@@ -2791,7 +2799,7 @@ Multi-language AST coding governance and structural workflow engine for AI-drive
 AutoHouse keeps AI edits structurally grounded, token-efficient, lint-verified, and reversible across 30 persistent modification rounds — with zero restrictions on unmanaged directories.\n\n\
 ## Core Capabilities\n\
 - **Per-Round Architecture Context ( `-e` + `-t` )**: Enforces a `< 1ms` SHA-256 cached structural scan and call-flow topology review once per round before modifying any file inside a managed project.\n\
-- **Enforced Token-Saving Source Reads & Exact References ( `-s` / `-r` )**: Blocks blind native full-file reads on managed source files, folding child definitions by default ( `-s` ), expanding edit anchors on demand ( `-sa` ), pruning target call trees ( `-st` ), and locating exact AST references across modules ( `-r` ).\n\
+- **Enforced Token-Saving Source Reads & Exact References ( `-s` / `-r` )**: Blocks blind native full-file reads on managed source files, pairing `-e` + `-t` with targeted `-s` symbol and `file.py:L10-L60` line-span slices ( auto-unfolding `<= 80`-line small scripts and listing 100% of folded definitions with `@start-end` line spans ), expanding full source on demand ( `-sa` ), pruning target call trees ( `-st` ), and locating exact AST references across modules ( `-r` ).\n\
 - **Optional Language-Agnostic Subagent Full-Project Audit & Goal Sweep ( `-f` / `ah_global` )**: Streams every readable file across any project language from File 1 to File N in `780`-line / `40 KB`-capped slices inside 1 isolated Subagent — `-f` ( `ah_final` ) runs unbiased full-project defect audits and locks `-n` / `-b` until clean, whereas `ah_global` ( MCP & Plugin exclusive ) focuses strictly on one specified target goal without locking or unlocking `-n` / `-b` ( do NOT invoke `ah_final` or `ah_global` during urgent hotfixes or time-critical rescue tasks, as sequential File 1..N streaming is significantly more time-consuming ).\n\
 - **Anchor-Verified Scoped Editing, Friendly Guardrails & Optional Init ( `-c` )**: Protects managed source files via object-scoped line + 8-char `head`/`tail` anchor verification with inline Red/Green Diff and non-hanging `Guardrail Intercepted` cards, plus optional project scaffolding ( `pyproject.toml`, `VERSION.md`, `README.md`, `.gitignore`, `<pkg>/__init__.py` `__version__` ).\n\
 - **Quality Gates & Non-Mandatory Cohesion Advisories ( `-n` / `-b` )**: Automatically heals shared-filesystem Git anomalies ( macOS / Linux / Windows ), enforces language quality & failsafe checks ( PEP 8/440/621, `<= 60`-char `@ah`, `ruff`, `basedpyright` ), and emits non-mandatory advisories on naming overlap, physical adjacency, prefix front-loading, logic overlap, and conditional version updates.\n\
@@ -2801,7 +2809,7 @@ AutoHouse keeps AI edits structurally grounded, token-efficient, lint-verified, 
 | :--- | :--- | :--- | :--- |\n\
 | Structural Scan | `ah_elements` | `ah -e` | Packages, imports, variables, classes, methods, and cohesion advisories |\n\
 | Call Topology | `ah_tree` | `ah -t` | End-to-end call-flow tree with `@ref` deduplication and `↺` cycle markers |\n\
-| Source Slice | `ah_see` | `ah -s` / `-sa` / `-st` | Enforced folded or full symbol source with optional pruned call tree |\n\
+| Source Slice | `ah_see` | `ah -s` / `-sa` / `-st` | Symbol, `file.py:L10-L60` line-span, or folded/full source with optional pruned call tree |\n\
 | Symbol Refs | `ah_refs` | `ah -r` | Exact AST reference & call-site locator across 6 symbol kinds |\n\
 | Full-Project Audit | `ah_final` | `ah -f` | Language-agnostic Subagent file-by-file stream with SHA-256 fallback capture |\n\
 | Goal-Focused Sweep | `ah_global` | *( MCP & Plugin )* | Single-goal Subagent file-by-file stream ( never locks or unlocks `-n` / `-b` ) |\n\

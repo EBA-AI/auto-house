@@ -17,8 +17,9 @@ use crate::daemon::{flush_daemon_cache_if_running, stop_daemon};
 use crate::history::{list_rounds, persistent_data_dir};
 use crate::lang::{
     InstalledPackRecord, autohouse_home_dir, clean_win_verbatim_path, configured_github_repo,
-    default_user_autohouse_home_dir, find_supported_pack, is_pack_installed,
-    load_installed_pack_record, packs_dir, supported_language_packs, user_home_dir,
+    default_user_autohouse_home_dir, find_supported_pack, has_isolated_home_override,
+    is_pack_installed, load_installed_pack_record, packs_dir, supported_language_packs,
+    user_home_dir,
 };
 use crate::model::{
     ExtensionsCatalogReport, LanguageCatalogEntry, LanguageInstallReport, PluginCatalogEntry,
@@ -1228,9 +1229,7 @@ pub fn execute_purge(
         packs_dir(),
         autohouse_home_dir(),
     ];
-    let has_test_isolation = env::var_os("AH_HOME").is_some()
-        || env::var_os("AH_RUNTIME_DIR").is_some()
-        || env::var_os("AH_DATA_DIR").is_some();
+    let has_test_isolation = has_isolated_home_override();
     if !has_test_isolation {
         data_dirs.push(default_user_autohouse_home_dir());
         if let Some(uh) = user_home_dir() {
@@ -1350,6 +1349,9 @@ fn purge_single_host_plugin(host: &str, custom_plugins_root: Option<&Path>) -> R
 
 fn clean_user_path_configs() -> Vec<String> {
     let mut cleaned = Vec::new();
+    if has_isolated_home_override() {
+        return cleaned;
+    }
     let Some(home) = user_home_dir() else {
         return cleaned;
     };
@@ -1390,8 +1392,7 @@ fn clean_user_path_configs() -> Vec<String> {
 
     #[cfg(windows)]
     {
-        if env::var_os("AH_HOME").is_none() && env::var_os("AH_RUNTIME_DIR").is_none() {
-            let ps = r#"
+        let ps = r#"
 $u = [Environment]::GetEnvironmentVariable('Path', 'User')
 if ($u -and $u -match '\.autohouse\\bin') {
   $parts = $u -split ';' | Where-Object { $_ -and ($_ -notmatch '\.autohouse\\bin') }
@@ -1399,15 +1400,14 @@ if ($u -and $u -match '\.autohouse\\bin') {
   Write-Output 'HKCU\Environment\Path'
 }
 "#;
-            if let Ok(out) = Command::new("powershell")
-                .args(["-NoProfile", "-Command", ps])
-                .output()
-                && out.status.success()
-            {
-                let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                if !s.is_empty() {
-                    cleaned.push(s);
-                }
+        if let Ok(out) = Command::new("powershell")
+            .args(["-NoProfile", "-Command", ps])
+            .output()
+            && out.status.success()
+        {
+            let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !s.is_empty() {
+                cleaned.push(s);
             }
         }
     }

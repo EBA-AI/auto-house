@@ -67,13 +67,13 @@ pub fn autohouse_mcp_instructions() -> String {
    - A directory is a **managed project** when it ( or an ancestor up to `.git` ) contains a root marker of an installed language pack ( or when creating a new project via `ah_change` `init` ).
    - **Unmanaged projects** ( without installed language root markers, including standalone scratch scripts ) have **no restrictions**.
 
-1. **Per-Round Global Context Review ( `-e` + `-t` Once Per Modification Turn ) & Token-Saving Source Reads ( `-s` )**:
-   - At the start of every user request round that modifies **any file inside a managed project** ( whether managed source files or auxiliary config/docs supporting that project ), you MUST first call `ah_elements` ( `-e` ) AND `ah_tree` ( `-t` ) once on that project root to grasp its full architecture and call topology.
+1. **Per-Round Global Context Review ( `-e` + `-t` ) & Targeted Source Reads ( `-s` )**:
+   - At the start of every user request round that modifies **any file inside a managed project** ( whether managed source files or auxiliary config/docs supporting that project ), you MUST first call `ah_elements` ( `-e` ) AND `ah_tree` ( `-t` ) once on that project root to grasp its full architecture and call topology ( also pair `-e` + `-t` before code-reading / debugging turns so you know every symbol & line span upfront in `< 1ms` ).
    - This requirement is **once per project per modification turn/round**, NOT repeated before every individual edit within the same turn.
-   - When reading or inspecting **managed source files**, you MUST use `ah_see` ( `-s` folded islands by default, `-sa` / `show_all: true` for full source & edit anchors, `-st` with pruned call tree ) and `ah_refs` ( `-r` ) — direct native `read_file` on managed source files is blocked to prevent blind full-file token burn.
+   - When reading or inspecting **managed source files**, pair `-e` + `-t` with `ah_see` ( `-s` ) targeting **specific objects or line spans first** ( e.g. `target: \"Class.method,func\"` or `\"file.py:L90-L130\"`, using whole-script `target: \"file.py\"` only for top-level glue islands — scripts `<= 80` lines auto-return full source — or `show_all: true` / `-sa` when full unomitted lines are needed, and `-st` with pruned call tree ) and `ah_refs` ( `-r` ). Direct native `read_file` on managed source files is blocked; strongly prefer `ah_see` over ad-hoc terminal text dumps ( `cat` / `sed` / `head` / `tail` ), as `ah_see` serves from the `< 1ms` SHA-256 memory cache with lower token cost, exact AST symbol boundaries, optional `-st` call-tree context, and direct 1-based anchor alignment for `ah_change`.
 
 2. **Editing & Optional Initialization Rules Inside Managed Projects**:
-   - **Managed source files** ( matching installed language pack extensions ): MUST be read via `ah_see` ( `-s` / `-sa` ) and MUST be created and modified exclusively via `ah_change` ( `-c` ) — never use generic host `read_file` or file-editing tools on managed source files:
+   - **Managed source files** ( matching installed language pack extensions ): read via `ah_see` ( `-s` / `-sa` / `-st` — direct host `read_file` is blocked, and raw terminal file dumps are discouraged due to higher token burn and missing AST / anchor context ) and MUST be created and modified exclusively via `ah_change` ( `-c` ):
      - `init` ( optional — invoke ONLY when scaffolding a brand-new project ): scaffolds `pyproject.toml`, `VERSION.md`, `README.md`, `.gitignore`, and `<pkg>/__init__.py` ( with `__version__ = \"0.1.0\"` ). `author_name` and `author_email` are **mandatory** — if the user has not provided them, ask the user directly rather than inventing placeholders. When `init` runs inside an already-cloned GitHub repository ( `.git` with `origin` ), AutoHouse automatically populates repository URLs in project metadata. After `init`, edit `pyproject.toml`, `VERSION.md`, `README.md`, `.env`, or CI configs directly with standard file tools — do NOT search for an `ah` function to edit non-source config files.
      - `pkg`: create a package/module directory.
      - `script`: create a source module/script.
@@ -509,7 +509,7 @@ fn build_mcp_tools_list() -> Vec<Value> {
         json!({
             "name": "ah_see",
             "title": "Inspect Target Source ( -s / -sa / -st )",
-            "description": "Inspect source code of one or more scripts, classes, functions, or methods ( comma-separated ). By default folds nested child defs/classes to highlight current-level logic; set `show_all: true` ( -sa ) for full source, and `include_tree: true` ( -st ) to append the pruned upstream-through-target-to-downstream call tree.",
+            "description": "Inspect source code of one or more classes, functions, methods, exact line ranges ( `file.py:L95-L126` / `file.py:95-126` ), or scripts ( comma-separated ). Pair with `ah_elements` ( `-e` ) and `ah_tree` ( `-t` ) first so you target exact symbols or line spans instead of blind whole-file reads — recommended over raw terminal reads for `< 1ms` memory-cached speed, lower token consumption, and exact `ah_change` anchor alignment. Folds nested child defs/classes with complete `@start-end` symbol listings ( scripts <= 80 lines auto-return full source ); set `show_all: true` ( `-sa` ) for full unomitted source, and `include_tree: true` ( `-st` ) for the pruned call tree.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -519,7 +519,7 @@ fn build_mcp_tools_list() -> Vec<Value> {
                     },
                     "target": {
                         "type": "string",
-                        "description": "Target selectors, e.g. `config.py`, `OrderService`, `Base.customer_login_fapi`, `file.py:func`, or comma-separated `fn1,fn2`."
+                        "description": "Target selectors ( comma-separated ): prefer specific symbols or line spans after `-e` / `-t`, e.g. `OrderService.login,validate_token`, `file.py:func`, `file.py:L95-L126` ( or `file.py:95-126` ), or `config.py` for top-level script islands ( scripts <= 80 lines auto-return full source )."
                     },
                     "show_all": {
                         "type": "boolean",

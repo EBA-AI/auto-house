@@ -31,7 +31,7 @@ Every CLI capability in `ah` ( `16` flags ) has an exact 1-to-1 counterpart in `
 | :--- | :--- | :--- | :--- |
 | `ah -e <PATH>` | `ah_elements` | Inline `-e` Card | Scan packages, categorized imports, variables, classes, methods, `!raises` & `<= 60`-char `@ah` summaries |
 | `ah -t <PATH>` | `ah_tree` | Inline `-t` Card | Build cross-module call-flow topology tree with `@ref` deduplication & `↺` cycle markers |
-| `ah -s / -sa / -st / -sat` | `ah_see` | Inline `-s` Card | Inspect child-folded logic islands or full source ( `-a` ), optionally with pruned call tree ( `-t` ) |
+| `ah -s / -sa / -st / -sat` | `ah_see` | Inline `-s` Card | Inspect symbol / `file.py:L10-L60` line-span slices, child-folded logic islands ( listing 100% of folded defs with `@start-end`; scripts `<= 80` lines auto-unfold ), or full source ( `-a` ), optionally with pruned call tree ( `-t` ) |
 | `ah -r <SYM> <PATH>` | `ah_refs` | Inline `-r` Card | Locate exact AST lexical & MRO symbol references ( zero string/comment false positives ) |
 | `ah -c init\|pkg\|script\|add\|edit` | `ah_change` | Inline `-c` Diff | Optional cloned-repo `init`, `pkg`, `script`, sibling-clustered `add` & 8-char anchor-verified `edit` |
 | `ah -b [--check-only]` / `ah -y` | `ah_build` | Inline `-b` Pipeline | Format PEP 8 spacing, run static + `ruff` / `basedpyright` gates, build `dist/` & two-step GitHub release |

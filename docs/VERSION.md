@@ -2,7 +2,12 @@
 
 [← Back Home](../README.md)
 
-## v0.7.7 ( Current )
+## v0.7.8 ( Current )
+
+- **Zero-Ellipsis Folded Symbol Inventory, Exact Line-Span Slicing & Small-Script Auto-Unfold ( `-s` / `ah_see` )**: Removed the 6-symbol `... ( total N defs )` preview cap from `# ... [omitted L...]` banners so 100% of folded definitions are listed with `@start-end` line spans alongside an in-band `# [hint:folded]` drill-down guide, added exact line-range selectors ( `file.py:L90-L130`, `file.py:90-130`, `file.py:L100` ) with `LINE SLICE` badge and `-st` overlap call-tree support, auto-unfolded small scripts ( `<= 80` lines or `< 15` folded lines ) in a single round-trip, and unified `-e` + `-t` + targeted `-s` prompting across MCP schemas, `AGENTS.md` / `SKILL.md`, and `PreToolUse` read-gate notices ( guiding the AI with `ah_see`'s token-efficiency and AST-anchor precision advantages rather than banning terminal usage ).
+- **`AH_HOME` Host-Plugin & Shell-RC Isolation Hardening**: Scoped default plugin resolution and `--purge` shell-RC cleanup to honor `AH_HOME`, `AH_RUNTIME_DIR`, `AH_DATA_DIR`, and `AH_PLUGINS_DIR` overrides so isolated test or dev runs never overwrite or delete the host machine's live `~/.gemini/config/plugins/auto-house` bundle or user shell RC files.
+
+## v0.7.7
 
 - **Non-Bypassable `<= 60`-Char `# @ah:` Contract Parity**: Removed the `# ah: ignore` length-exemption branch from `# @ah:` legacy comment parsing so zero-dependency `# @ah:` summaries enforce the exact same non-bypassable `<= 60`-char single-line limit as `.whl` `@ah("...")` decorators ( while retaining `# ah: ignore` for PEP 8 naming and indentation overrides ).
 

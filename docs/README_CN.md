@@ -127,6 +127,7 @@ ah --purge                                   # 支持 `ah --purge py|antigravity
 
 - [ ] **适配 Codex**：支持 Codex 宿主插件挂载与回合生命周期门禁。
 - [ ] **新增 JS / TS 语言包**：支持 JavaScript / TypeScript 的 AST 全局视野、调用树与双锚点修改。
+- [ ] **Codex 与 Antigravity 共享对话记录**：打通 Codex 与 Antigravity 间的历史对话记录共享与跨宿主上下文续接。
 
 ## 文档导航
 

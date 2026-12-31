@@ -10,7 +10,7 @@
 
 - **根目录判定标志**：仅当目标目录（ 或向上至 `.git` 的父目录 ）存在 `pyproject.toml`、`setup.py`、`setup.cfg`、`requirements.txt` 或 `Pipfile`（ 或通过 `ah -c init` 初始化新项目 ）时，才会被识别为受管 Python 项目。
 - **非受管目录零干扰**：纯 Rust、TypeScript、Go、C++ 等其它语言仓库或独立临时脚本**没有任何扫描与编辑限制**。
-- **每轮修改与源码读取治理流（ 配合 Antigravity 插件时 ）**：修改受管 Python 项目内任意文件前，AI 每轮只需先调用一次 `ah_elements`（ `-e` ）与 `ah_tree`（ `-t` ）掌握全局架构；读取 `.py` / `.pyi` 源码强制通过默认折叠省 Token 的 `ah_see`（ `-s` / `-sa`，直接全文件 `read_file` 会被自动拦截 ）；修改 `.py` / `.pyi` 源码强制通过 `ah_change`（ `-c` ），而 `pyproject.toml`、`README.md`、`.env` 等辅助文件在完成首扫后可直接使用任意常规工具读写。
+- **每轮修改与源码读取治理流（ 配合 Antigravity 插件时 ）**：在受管 Python 项目内，AI 每轮修改（ 以及代码排查阅读 ）前先组合调用 `ah_elements`（ `-e` ）与 `ah_tree`（ `-t` ）毫秒级掌握全局符号与调用拓扑，再通过 `ah_see`（ `-s` ）按符号或 `file.py:L10-L60` 行段精准读取源码（ `<= 80` 行小脚本自动全量展开，折叠横幅无省略号完整列出全部被折叠对象及 `@起-止` 行号，`-sa` 展开全文；直接全文件 `read_file` 会被自动拦截，同时向 AI 阐明 `ah_see` 相比终端裸读在 `< 1ms` 内存缓存、Token 节省与 AST 锚点精度上的优势，不建议走终端裸读源码 ）；修改 `.py` / `.pyi` 源码强制通过 `ah_change`（ `-c` ），而 `pyproject.toml`、`README.md`、`.env` 等辅助文件在完成首扫后可直接使用任意常规工具读写。
 
 ## 2. 离线 `auto-house` 注释包与隔离检查器环境
 

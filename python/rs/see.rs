@@ -10,10 +10,17 @@ use crate::model::{
 };
 use crate::parser::extract_foldable_child_defs;
 
+/// Scripts with `<= SMALL_SCRIPT_AUTO_FULL_MAX_LINES` lines return complete source without folding
+/// so AI agents never waste an extra round-trip on tiny modules.
+pub const SMALL_SCRIPT_AUTO_FULL_MAX_LINES: usize = 80;
+
+/// Minimum total lines that script-level folding must save before collapsing child definitions.
+const MIN_SCRIPT_FOLD_SAVED_LINES: usize = 15;
+
 #[derive(Debug, Clone)]
 pub struct ResolvedSeeBundle {
     pub report: SeeReport,
-    /// File paths + line spans of matched targets so `-st` maps scripts, classes, and functions seamlessly.
+    /// File paths + line spans of matched targets so `-st` maps scripts, classes, functions, and line slices seamlessly.
     pub target_match_keys: Vec<TargetGraphSelector>,
 }
 
@@ -29,6 +36,19 @@ pub enum TargetGraphSelector {
     Callable {
         file_path: String,
         start_line: usize,
+    },
+    LineRange {
+        file_path: String,
+        lines: [usize; 2],
+    },
+}
+
+enum ResolvedQuery<'a> {
+    Target(&'a IndexedTarget),
+    LineRange {
+        script: &'a IndexedTarget,
+        start_line: usize,
+        end_line: usize,
     },
 }
 
@@ -63,7 +83,7 @@ pub fn build_see_bundle(
 
     if queries.is_empty() {
         bail!(
-            "`-s` / `--see` requires at least one target name ( e.g. `main.py`, `func_name`, `Class.method` )"
+            "`-s` / `--see` requires at least one target selector ( e.g. `Class.method`, `func_name`, `file.py:L10-L50`, or `main.py` )"
         );
     }
 
@@ -75,43 +95,63 @@ pub fn build_see_bundle(
     let mut target_match_keys = Vec::new();
 
     for query in &queries {
-        let matched = resolve_single_query(query, &scan.project_root, &index)?;
-        let dedup_key = (matched.file_path.clone(), matched.kind, matched.lines);
-        if !seen_keys.insert(dedup_key) {
-            continue;
-        }
+        match resolve_single_query(query, &scan.project_root, &index)? {
+            ResolvedQuery::Target(matched) => {
+                let dedup_key = (matched.file_path.clone(), matched.kind, matched.lines);
+                if !seen_keys.insert(dedup_key) {
+                    continue;
+                }
 
-        match matched.kind {
-            "script" => {
-                target_match_keys.push(TargetGraphSelector::Script {
-                    file_path: matched.file_path.clone(),
-                });
-            }
-            "class" => {
-                target_match_keys.push(TargetGraphSelector::Class {
-                    file_path: matched.file_path.clone(),
-                    class_prefix: matched.symbol_path.clone(),
-                });
-            }
-            _ => {
-                if !matched.def_spans.is_empty() {
-                    for span in &matched.def_spans {
-                        target_match_keys.push(TargetGraphSelector::Callable {
+                match matched.kind {
+                    "script" => {
+                        target_match_keys.push(TargetGraphSelector::Script {
                             file_path: matched.file_path.clone(),
-                            start_line: span[0],
                         });
                     }
-                } else if let Some(lines) = matched.lines {
-                    target_match_keys.push(TargetGraphSelector::Callable {
-                        file_path: matched.file_path.clone(),
-                        start_line: lines[0],
-                    });
+                    "class" => {
+                        target_match_keys.push(TargetGraphSelector::Class {
+                            file_path: matched.file_path.clone(),
+                            class_prefix: matched.symbol_path.clone(),
+                        });
+                    }
+                    _ => {
+                        if !matched.def_spans.is_empty() {
+                            for span in &matched.def_spans {
+                                target_match_keys.push(TargetGraphSelector::Callable {
+                                    file_path: matched.file_path.clone(),
+                                    start_line: span[0],
+                                });
+                            }
+                        } else if let Some(lines) = matched.lines {
+                            target_match_keys.push(TargetGraphSelector::Callable {
+                                file_path: matched.file_path.clone(),
+                                start_line: lines[0],
+                            });
+                        }
+                    }
                 }
+
+                let item = slice_target_source(project_root, matched, show_all)?;
+                items.push(item);
+            }
+            ResolvedQuery::LineRange {
+                script,
+                start_line,
+                end_line,
+            } => {
+                let item =
+                    slice_line_range_source(project_root, script, start_line, end_line, query)?;
+                let dedup_key = (item.file_path.clone(), "lines", Some(item.lines));
+                if !seen_keys.insert(dedup_key) {
+                    continue;
+                }
+                target_match_keys.push(TargetGraphSelector::LineRange {
+                    file_path: item.file_path.clone(),
+                    lines: item.lines,
+                });
+                items.push(item);
             }
         }
-
-        let item = slice_target_source(project_root, matched, show_all)?;
-        items.push(item);
     }
 
     Ok(ResolvedSeeBundle {
@@ -310,18 +350,121 @@ fn index_method(
     );
 }
 
+enum ParsedLineSpec {
+    Valid(usize, usize),
+    Invalid(String),
+    NotLineSpec,
+}
+
+fn parse_line_range_spec(raw_spec: &str, raw_query: &str) -> ParsedLineSpec {
+    let s = raw_spec.trim();
+    if s.is_empty() {
+        return ParsedLineSpec::NotLineSpec;
+    }
+
+    fn strip_l(part: &str) -> Option<&str> {
+        let t = part.trim();
+        let rest = t
+            .strip_prefix('L')
+            .or_else(|| t.strip_prefix('l'))
+            .unwrap_or(t);
+        if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+            Some(rest)
+        } else {
+            None
+        }
+    }
+
+    if let Some((lhs, rhs)) = s.split_once("..").or_else(|| s.split_once('-')) {
+        let (Some(l_digits), Some(r_digits)) = (strip_l(lhs), strip_l(rhs)) else {
+            return ParsedLineSpec::NotLineSpec;
+        };
+        let (Ok(start), Ok(end)) = (l_digits.parse::<usize>(), r_digits.parse::<usize>()) else {
+            return ParsedLineSpec::Invalid(format!("Invalid line range in `{raw_query}`"));
+        };
+        if start == 0 || end == 0 {
+            return ParsedLineSpec::Invalid(format!(
+                "Line numbers in `{raw_query}` are 1-based and must be >= 1"
+            ));
+        }
+        if start > end {
+            return ParsedLineSpec::Invalid(format!(
+                "Invalid line range in `{raw_query}`: start line L{start} exceeds end line L{end}"
+            ));
+        }
+        return ParsedLineSpec::Valid(start, end);
+    }
+
+    if let Some(digits) = strip_l(s) {
+        let Ok(line) = digits.parse::<usize>() else {
+            return ParsedLineSpec::Invalid(format!("Invalid line number in `{raw_query}`"));
+        };
+        if line == 0 {
+            return ParsedLineSpec::Invalid(format!(
+                "Line numbers in `{raw_query}` are 1-based and must be >= 1"
+            ));
+        }
+        return ParsedLineSpec::Valid(line, line);
+    }
+
+    ParsedLineSpec::NotLineSpec
+}
+
+fn resolve_script_for_file_part<'a>(
+    raw_query: &str,
+    fp: &str,
+    index: &'a [IndexedTarget],
+) -> Result<&'a IndexedTarget> {
+    let fp_stem = fp.trim_end_matches(".py").trim_end_matches(".pyi");
+    let exact: Vec<&IndexedTarget> = index
+        .iter()
+        .filter(|it| it.kind == "script" && it.file_path == fp)
+        .collect();
+    if exact.len() == 1 {
+        return Ok(exact[0]);
+    }
+    let cands: Vec<&IndexedTarget> = index
+        .iter()
+        .filter(|it| {
+            it.kind == "script"
+                && (it.file_path == fp
+                    || it.file_path.ends_with(&format!("/{fp}"))
+                    || it.file_stem == fp_stem
+                    || it.module_name == fp)
+        })
+        .collect();
+    pick_unique_or_report(raw_query, cands, index)
+}
+
 fn resolve_single_query<'a>(
     raw_query: &str,
     project_root: &str,
     index: &'a [IndexedTarget],
-) -> Result<&'a IndexedTarget> {
+) -> Result<ResolvedQuery<'a>> {
     let q = raw_query.trim().trim_start_matches("./").replace('\\', "/");
 
-    // 0. Colon syntax `path/to/file.py:Symbol.method` or `file.py:func` ( preserving Windows `C:/...` drive prefix )
+    // 0. Colon syntax `path/to/file.py:Symbol.method`, `file.py:func`, or `file.py:L95-L126` / `file.py:95-126`
     if let Some((file_part, sym_part)) = crate::lang::split_target_file_and_symbol(&q) {
         let fp_rel = crate::lang::relativize_selector_path_to_root(file_part, project_root);
         let fp = fp_rel.as_str();
         let sp = sym_part.trim();
+        let has_range_sep = sp.contains('-') || sp.contains("..");
+
+        if has_range_sep {
+            match parse_line_range_spec(sp, raw_query) {
+                ParsedLineSpec::Valid(start_line, end_line) => {
+                    let script = resolve_script_for_file_part(raw_query, fp, index)?;
+                    return Ok(ResolvedQuery::LineRange {
+                        script,
+                        start_line,
+                        end_line,
+                    });
+                }
+                ParsedLineSpec::Invalid(err) => bail!("{err}"),
+                ParsedLineSpec::NotLineSpec => {}
+            }
+        }
+
         let file_matches: Vec<&IndexedTarget> = index
             .iter()
             .filter(|it| {
@@ -338,14 +481,32 @@ fn resolve_single_query<'a>(
             .filter(|it| it.symbol_path == sp)
             .collect();
         if !exact_sp.is_empty() {
-            return pick_unique_or_report(raw_query, exact_sp, index);
+            return pick_unique_or_report(raw_query, exact_sp, index).map(ResolvedQuery::Target);
         }
         let suffix_sp: Vec<&IndexedTarget> = file_matches
             .iter()
             .copied()
             .filter(|it| dotted_ends_with(&it.symbol_path, sp))
             .collect();
-        return pick_unique_or_report(raw_query, suffix_sp, index);
+        if !suffix_sp.is_empty() {
+            return pick_unique_or_report(raw_query, suffix_sp, index).map(ResolvedQuery::Target);
+        }
+
+        // Fallback for single-line `file.py:100` / `file.py:L100` when no symbol named `L100` exists
+        match parse_line_range_spec(sp, raw_query) {
+            ParsedLineSpec::Valid(start_line, end_line) => {
+                let script = resolve_script_for_file_part(raw_query, fp, index)?;
+                return Ok(ResolvedQuery::LineRange {
+                    script,
+                    start_line,
+                    end_line,
+                });
+            }
+            ParsedLineSpec::Invalid(err) => bail!("{err}"),
+            ParsedLineSpec::NotLineSpec => {}
+        }
+
+        return pick_unique_or_report(raw_query, suffix_sp, index).map(ResolvedQuery::Target);
     }
 
     let q_rel = crate::lang::relativize_selector_path_to_root(&q, project_root);
@@ -357,7 +518,7 @@ fn resolve_single_query<'a>(
             .filter(|it| it.kind == "script" && it.file_path == q_rel)
             .collect();
         if exact_script.len() == 1 {
-            return Ok(exact_script[0]);
+            return Ok(ResolvedQuery::Target(exact_script[0]));
         }
         let suffix_script: Vec<&IndexedTarget> = index
             .iter()
@@ -366,7 +527,7 @@ fn resolve_single_query<'a>(
                     && (it.file_path == q_rel || it.file_path.ends_with(&format!("/{q_rel}")))
             })
             .collect();
-        return pick_unique_or_report(raw_query, suffix_script, index);
+        return pick_unique_or_report(raw_query, suffix_script, index).map(ResolvedQuery::Target);
     }
 
     // Normalize `dir/file.func` or `pkg/mod.py.func` into dotted path if `/` was used without `.py` / `.pyi`
@@ -384,7 +545,7 @@ fn resolve_single_query<'a>(
         })
         .collect();
     if tier1.len() == 1 {
-        return Ok(tier1[0]);
+        return Ok(ResolvedQuery::Target(tier1[0]));
     }
     if tier1.len() > 1 {
         let non_script: Vec<&IndexedTarget> = tier1
@@ -393,9 +554,9 @@ fn resolve_single_query<'a>(
             .filter(|it| it.kind != "script" && it.id == q_dotted)
             .collect();
         if non_script.len() == 1 {
-            return Ok(non_script[0]);
+            return Ok(ResolvedQuery::Target(non_script[0]));
         }
-        return pick_unique_or_report(raw_query, tier1, index);
+        return pick_unique_or_report(raw_query, tier1, index).map(ResolvedQuery::Target);
     }
 
     // Tier 2: Exact symbol match (callable/class preferred when bare name collides with a script stem,
@@ -410,11 +571,10 @@ fn resolve_single_query<'a>(
         })
         .collect();
     if tier2_symbol.len() == 1 {
-        return Ok(tier2_symbol[0]);
+        return Ok(ResolvedQuery::Target(tier2_symbol[0]));
     }
     if tier2_symbol.len() > 1 {
-        // Check if narrowing to exact `symbol_path == q_dotted` yields 1 unique item? No, if 2 modules define `validate`, both have `symbol_path == "validate"` -> must report ambiguity!
-        return pick_unique_or_report(raw_query, tier2_symbol, index);
+        return pick_unique_or_report(raw_query, tier2_symbol, index).map(ResolvedQuery::Target);
     }
 
     // Tier 3: Bare module / script stem match (e.g. `ah -s config <PATH>` when no function/class is named `config`)
@@ -427,7 +587,7 @@ fn resolve_single_query<'a>(
                     || dotted_ends_with(&it.module_name, &q_dotted))
         })
         .collect();
-    pick_unique_or_report(raw_query, tier3_script, index)
+    pick_unique_or_report(raw_query, tier3_script, index).map(ResolvedQuery::Target)
 }
 
 fn dotted_ends_with(haystack: &str, suffix: &str) -> bool {
@@ -505,6 +665,51 @@ fn pick_unique_or_report<'a>(
     }
 }
 
+fn slice_line_range_source(
+    project_root: &Path,
+    script: &IndexedTarget,
+    start_line: usize,
+    end_line: usize,
+    raw_query: &str,
+) -> Result<SeeTargetItem> {
+    let full_path = project_root.join(&script.file_path);
+    let bytes = fs::read(&full_path)
+        .with_context(|| format!("Failed to read source file {}", full_path.display()))?;
+    let source = String::from_utf8_lossy(&bytes);
+    let all_lines: Vec<&str> = source.lines().collect();
+    let total_lines = all_lines.len();
+
+    if total_lines == 0 {
+        bail!(
+            "Cannot slice `{raw_query}`: `{}` is empty ( 0 lines )",
+            script.file_path
+        );
+    }
+    if start_line > total_lines {
+        bail!(
+            "Line range `{raw_query}` starts at L{start_line}, beyond end of `{}` ( {total_lines} lines )",
+            script.file_path
+        );
+    }
+    let clamped_end = end_line.min(total_lines);
+    let slice_text = all_lines[start_line - 1..clamped_end].join("\n");
+
+    Ok(SeeTargetItem {
+        id: format!("{}:L{start_line}-L{clamped_end}", script.file_path),
+        kind: "lines".to_string(),
+        file_path: script.file_path.clone(),
+        lines: [start_line, clamped_end],
+        folded: false,
+        summary: None,
+        rendered_source: slice_text.clone(),
+        segments: vec![SourceSegment {
+            lines: [start_line, clamped_end],
+            code: slice_text,
+        }],
+        omitted: Vec::new(),
+    })
+}
+
 fn slice_target_source(
     project_root: &Path,
     target: &IndexedTarget,
@@ -536,7 +741,11 @@ fn slice_target_source(
         None => [1, total_lines],
     };
 
-    let raw_child_spans = if show_all {
+    let auto_full_small_script =
+        target.kind == "script" && total_lines <= SMALL_SCRIPT_AUTO_FULL_MAX_LINES;
+    let effective_show_all = show_all || auto_full_small_script;
+
+    let raw_child_spans = if effective_show_all {
         Vec::new()
     } else if target.def_spans.len() > 1 {
         let mut combined = Vec::new();
@@ -560,7 +769,7 @@ fn slice_target_source(
         .filter(|(s, e, _)| *s >= start_line && *e <= end_line && *s <= *e)
         .collect();
 
-    if show_all || child_spans.is_empty() {
+    if effective_show_all || child_spans.is_empty() {
         let slice_text = all_lines[start_line - 1..end_line].join("\n");
         return Ok(SeeTargetItem {
             id: target.id.clone(),
@@ -578,22 +787,42 @@ fn slice_target_source(
         });
     }
 
-    // Merge consecutive child `def`/`class` spans that have ONLY blank/whitespace lines between them.
-    let mut merged: Vec<(usize, usize, Vec<String>)> = Vec::new();
+    // Merge consecutive child `def`/`class` spans separated strictly by blank/whitespace lines,
+    // retaining every symbol's exact `(sym_start, sym_end, label)` with zero truncation.
+    let mut merged: Vec<(usize, usize, Vec<(usize, usize, String)>)> = Vec::new();
     for (s, e, label) in child_spans {
-        if let Some(last) = merged.last_mut() {
-            // Handle overlapping spans or spans separated strictly by blank lines
-            if s <= last.1 + 1
+        if let Some(last) = merged.last_mut()
+            && (s <= last.1 + 1
                 || all_lines[last.1..s - 1]
                     .iter()
-                    .all(|line| line.trim().is_empty())
-            {
-                last.1 = last.1.max(e);
-                last.2.push(label);
-                continue;
-            }
+                    .all(|line| line.trim().is_empty()))
+        {
+            last.1 = last.1.max(e);
+            last.2.push((s, e, label));
+            continue;
         }
-        merged.push((s, e, vec![label]));
+        merged.push((s, e, vec![(s, e, label)]));
+    }
+
+    if target.kind == "script" {
+        let omitted_line_total: usize = merged.iter().map(|(s, e, _)| e - s + 1).sum();
+        if omitted_line_total < MIN_SCRIPT_FOLD_SAVED_LINES {
+            let slice_text = all_lines[start_line - 1..end_line].join("\n");
+            return Ok(SeeTargetItem {
+                id: target.id.clone(),
+                kind: target.kind.to_string(),
+                file_path: target.file_path.clone(),
+                lines: [start_line, end_line],
+                folded: false,
+                summary: target.summary.clone(),
+                rendered_source: slice_text.clone(),
+                segments: vec![SourceSegment {
+                    lines: [start_line, end_line],
+                    code: slice_text,
+                }],
+                omitted: Vec::new(),
+            });
+        }
     }
 
     let mut segments = Vec::new();
@@ -601,11 +830,9 @@ fn slice_target_source(
     let mut rendered_parts = Vec::new();
     let mut cursor = start_line;
 
-    for (om_start, om_end, symbols) in merged {
+    for (om_start, om_end, sym_entries) in merged {
         if cursor < om_start {
             let seg_lines = &all_lines[cursor - 1..om_start - 1];
-            // Only emit a visible segment if it contains at least one non-blank character,
-            // or preserve exact spacing cleanly around omission markers.
             if seg_lines.iter().any(|l| !l.trim().is_empty()) {
                 let code = seg_lines.join("\n");
                 rendered_parts.push(code.clone());
@@ -621,14 +848,15 @@ fn slice_target_source(
         let indent_len = first_line_str.len() - first_line_str.trim_start().len();
         let pad = &first_line_str[..indent_len];
 
-        let preview = format_omitted_symbols_preview(&symbols);
+        let formatted_symbols = format_omitted_symbols_full(&sym_entries);
+        let preview = formatted_symbols.join(", ");
         rendered_parts.push(format!(
             "{pad}# ... [omitted L{om_start}-{om_end}: {preview}] ..."
         ));
 
         omitted.push(OmittedSpan {
             lines: [om_start, om_end],
-            symbols,
+            symbols: formatted_symbols,
         });
 
         cursor = om_end + 1;
@@ -661,15 +889,18 @@ fn slice_target_source(
     })
 }
 
-fn format_omitted_symbols_preview(symbols: &[String]) -> String {
-    const MAX_PREVIEW: usize = 6;
-    if symbols.len() <= MAX_PREVIEW {
-        symbols.join(", ")
-    } else {
-        format!(
-            "{}, ... ( total {} defs )",
-            symbols[..MAX_PREVIEW].join(", "),
-            symbols.len()
-        )
+fn format_omitted_symbols_full(entries: &[(usize, usize, String)]) -> Vec<String> {
+    if entries.len() == 1 {
+        return vec![entries[0].2.clone()];
     }
+    entries
+        .iter()
+        .map(|(s, e, label)| {
+            if s == e {
+                format!("{label} @{s}")
+            } else {
+                format!("{label} @{s}-{e}")
+            }
+        })
+        .collect()
 }

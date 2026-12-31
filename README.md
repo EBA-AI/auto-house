@@ -127,6 +127,7 @@ ah --purge                                   # Granular `ah --purge py|antigravi
 
 - [ ] **Codex Host Support**: Host plugin integration & turn-gate hooks for Codex.
 - [ ] **JS / TS Language Pack**: AST structural vision, call-flow topology & anchor-locked edits for JavaScript / TypeScript.
+- [ ] **Codex & Antigravity Shared Conversation History**: Cross-host conversation history & context handoff between Codex and Antigravity.
 
 ## Documentation
 
